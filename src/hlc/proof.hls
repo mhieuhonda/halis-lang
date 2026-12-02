@@ -262,16 +262,10 @@ nz: map[str, bool]) -> void {
     let r: int = node.right
     let ln: ExprN = ctx.exprs[l]
     let rn: ExprN = ctx.exprs[r]
-    # var OP int-literal
-    if ln.kind == "ident" && is_int_param(f, ln.name) && rn.kind == "int" {
-        seed_bound(facts, ln.name, op, rn.ival, true)
-        return
-    }
-    if rn.kind == "ident" && is_int_param(f, rn.name) && ln.kind == "int" {
-        seed_bound(facts, rn.name, op, ln.ival, false)
-        return
-    }
-    # var != 0 with the var an int param (both orders). v0.30.0-alpha:
+    # var != 0 with the var an int param (both orders) — checked BEFORE
+    # the generic literal branch, whose early return used to swallow
+    # the form (seed_bound knows no `!=`), so a `requires b != 0` never
+    # seeded nz and no division was ever proven by it. v0.30.0-alpha:
     # nz is a map so branches can join (AND) and reassignment can kill.
     if op == "!=" && ln.kind == "int" && ln.ival == 0 && rn.kind == "ident" {
         if is_int_param(f, rn.name) {
@@ -283,6 +277,15 @@ nz: map[str, bool]) -> void {
         if is_int_param(f, ln.name) {
             nz.set(ln.name, true)
         }
+        return
+    }
+    # var OP int-literal
+    if ln.kind == "ident" && is_int_param(f, ln.name) && rn.kind == "int" {
+        seed_bound(facts, ln.name, op, rn.ival, true)
+        return
+    }
+    if rn.kind == "ident" && is_int_param(f, rn.name) && ln.kind == "int" {
+        seed_bound(facts, rn.name, op, ln.ival, false)
         return
     }
     # var < s.len() / var <= s.len() — symbolic upper bound on the var.
@@ -716,7 +719,37 @@ facts_lenhi: map[str, str], nz: map[str, bool], depth: int) -> void {
         let mut a2: int = 0
         while a2 < n.args.len() {
             let arm: MatchArm = ctx.match_arms.get(n.args.get(a2))
-            annotate_exprs(ctx, arm.body, facts, facts_lenhi, nz, depth + 1)
+            # The facts are keyed by variable NAME and an arm's payload
+            # bindings are a fresh scope: `E.A(i) => xs[i]` binds a NEW
+            # i that merely shadows an outer one. Walk the body on
+            # copies with every bound name at TOP and its value-derived
+            # facts (nz / minlen / len bounds) dead, or the outer i's
+            # requires-seeded range proves the arm's access.
+            let mut bound: bool = false
+            let mut bi: int = 0
+            while bi < arm.bindings.len() {
+                if arm.bindings.get(bi) != "_" {
+                    bound = true
+                }
+                bi = bi + 1
+            }
+            if !bound {
+                annotate_exprs(ctx, arm.body, facts, facts_lenhi, nz, depth + 1)
+            } else {
+                let af: map[str, IVal] = copy_facts(facts)
+                let alh: map[str, str] = copy_lenhi(facts_lenhi)
+                let anz: map[str, bool] = copy_nz(nz)
+                let mut bi2: int = 0
+                while bi2 < arm.bindings.len() {
+                    let bn: str = arm.bindings.get(bi2)
+                    if bn != "_" {
+                        af.set(bn, iv_top())
+                        invalidate_value_facts(anz, alh, bn)
+                    }
+                    bi2 = bi2 + 1
+                }
+                annotate_exprs(ctx, arm.body, af, alh, anz, depth + 1)
+            }
             a2 = a2 + 1
         }
         annotate_exprs(ctx, n.left, facts, facts_lenhi, nz, depth + 1)
@@ -747,29 +780,52 @@ fn const_range_count(ctx: Ctx, e: int) -> int {
     return 0
 }
 
-# Deep-scan-20 soundness fix: collect identifiers whose length is
-# MUTATED by a list.pop()/list.push() method call anywhere inside the
-# expression. `let _ = xs.pop()` used to keep the requires-seeded
-# minlen and prove bounds checks dead on a list that had just shrunk —
-# the native -O fast build then emitted an unchecked out-of-bounds
-# access. Mirror of boot/proof.py _collect_len_mutators.
-fn collect_len_mutators(ctx: Ctx, e: int, out: list[str], depth: int) -> void {
-    if e < 0 || depth > 64 {
-        return
+# expr_may_shrink_len: can this expression tree SHRINK a list — a
+# list.pop on any receiver, a call into a fn whose body may (transitively)
+# do so (ctx.len_shrink_memo, see compute_len_shrink_summaries), or a
+# spawn (the task runs a user body on its own schedule)? The len facts
+# are keyed by variable NAME, and a list reached through an alias
+# (`let ys = xs`) or a stashed reference shrinks just the same, so the
+# answer is program-wide, not per receiver.
+fn expr_may_shrink_len(ctx: Ctx, e: int, depth: int) -> bool {
+    if e < 0 {
+        return false
+    }
+    if depth > 64 {
+        return true
     }
     let n: ExprN = ctx.exprs[e]
-    if n.kind == "method" && (n.mop == "list.pop" || n.mop == "list.push") {
-        let t: ExprN = ctx.exprs[n.left]
-        if t.kind == "ident" {
-            out.push(t.name)
-        }
+    if n.kind == "method" && n.mop == "list.pop" {
+        return true
     }
-    collect_len_mutators(ctx, n.left, out, depth + 1)
-    collect_len_mutators(ctx, n.right, out, depth + 1)
+    if n.muser {
+        # A generic call's mkey is the MANGLED instantiation name, which
+        # has no entry until codegen materialises the body — the summary
+        # of the generic fn itself (the call node's name) covers every
+        # instantiation: its body's pops and callee tags do not depend on
+        # the type arguments.
+        let mut key: str = n.mkey
+        if n.kind == "call" && ctx.fns.has(n.name) {
+            key = n.name
+        }
+        return ctx.len_shrink_memo.get_or(key, 2) == 2
+    }
+    if n.kind == "call" && (n.mkey == "spawn" || n.mkey == "async_spawn"
+    || n.mkey == "gen_spawn") {
+        return true
+    }
+    if expr_may_shrink_len(ctx, n.left, depth + 1) {
+        return true
+    }
+    if expr_may_shrink_len(ctx, n.right, depth + 1) {
+        return true
+    }
     if n.kind != "match" {
         let mut i: int = 0
         while i < n.args.len() {
-            collect_len_mutators(ctx, n.args.get(i), out, depth + 1)
+            if expr_may_shrink_len(ctx, n.args.get(i), depth + 1) {
+                return true
+            }
             i = i + 1
         }
     } else {
@@ -778,10 +834,156 @@ fn collect_len_mutators(ctx: Ctx, e: int, out: list[str], depth: int) -> void {
         let mut a2: int = 0
         while a2 < n.args.len() {
             let arm: MatchArm = ctx.match_arms.get(n.args.get(a2))
-            collect_len_mutators(ctx, arm.body, out, depth + 1)
+            if expr_may_shrink_len(ctx, arm.body, depth + 1) {
+                return true
+            }
             a2 = a2 + 1
         }
-        collect_len_mutators(ctx, n.left, out, depth + 1)
+    }
+    return false
+}
+
+# stmt_may_shrink_len: the statement's own expressions (not its nested
+# bodies). asm! counts: the prover cannot see through it.
+fn stmt_may_shrink_len(ctx: Ctx, s: StmtN) -> bool {
+    if s.kind == "asm" {
+        return true
+    }
+    if expr_may_shrink_len(ctx, s.value, 0) {
+        return true
+    }
+    if expr_may_shrink_len(ctx, s.cond, 0) {
+        return true
+    }
+    if expr_may_shrink_len(ctx, s.e, 0) {
+        return true
+    }
+    if expr_may_shrink_len(ctx, s.iter, 0) {
+        return true
+    }
+    return expr_may_shrink_len(ctx, s.target, 0)
+}
+
+# stmts_may_shrink_len: any statement of the block, bodies included.
+fn stmts_may_shrink_len(ctx: Ctx, stmts: list[int], depth: int) -> bool {
+    if depth > 32 {
+        return true
+    }
+    let mut si: int = 0
+    while si < stmts.len() {
+        let s: StmtN = ctx.stmts.get(stmts.get(si))
+        if stmt_may_shrink_len(ctx, s) {
+            return true
+        }
+        if s.kind == "if" || s.kind == "while" || s.kind == "for" {
+            if stmts_may_shrink_len(ctx, s.body, depth + 1) {
+                return true
+            }
+            if stmts_may_shrink_len(ctx, s.else_body, depth + 1) {
+                return true
+            }
+        }
+        si = si + 1
+    }
+    return false
+}
+
+# compute_len_shrink_summaries: the LEAST fixpoint of "a call to this fn
+# may shrink some list" over ctx.fn_order (1 = cannot, 2 = may). Starts
+# from "no fn shrinks" and propagates along call edges until nothing
+# changes, so a recursive cycle that never pops stays "cannot" while a
+# pop anywhere below a call chain marks the whole chain. Rebinding a
+# list-typed local or param (`xs = []`) is the CALLEE's binding only —
+# the caller's list is untouched — and does not count. An extern "C" fn
+# has no body to read: it may shrink, always.
+fn compute_len_shrink_summaries(ctx: Ctx) -> void {
+    let mut i: int = 0
+    while i < ctx.fn_order.len() {
+        let key0: str = ctx.fn_order.get(i)
+        if ctx.fns.get_or(key0, dummy_fn()).is_extern {
+            ctx.len_shrink_memo.set(key0, 2)
+        } else {
+            ctx.len_shrink_memo.set(key0, 1)
+        }
+        i = i + 1
+    }
+    let mut round: int = 0
+    let mut changed: bool = true
+    while changed && round <= ctx.fn_order.len() {
+        changed = false
+        let mut fi: int = 0
+        while fi < ctx.fn_order.len() {
+            let key: str = ctx.fn_order.get(fi)
+            if ctx.len_shrink_memo.get_or(key, 1) != 2 {
+                let f: FnInfo = ctx.fns.get_or(key, dummy_fn())
+                if stmts_may_shrink_len(ctx, f.body, 0) {
+                    ctx.len_shrink_memo.set(key, 2)
+                    changed = true
+                }
+            }
+            fi = fi + 1
+        }
+        round = round + 1
+    }
+}
+
+# wipe_len_facts: a list may have shrunk. Every minimum-length fact drops
+# to 0 and every symbolic len bound dies at once — the name-keyed maps
+# cannot tell WHICH list the pop reached (aliases, stashed references,
+# a callee's own locals), so nothing len-derived survives.
+fn wipe_len_facts(facts_lenhi: map[str, str]) -> void {
+    let keys: list[str] = facts_lenhi.keys()
+    let mut i: int = 0
+    while i < keys.len() {
+        let k: str = keys.get(i)
+        if is_minlen_key(k) {
+            facts_lenhi.set(k, "0")
+        } else {
+            facts_lenhi.set(k, "")
+        }
+        i = i + 1
+    }
+}
+
+# collect_assigned_names: every binding a block (re)writes — let names
+# and assignment targets that are plain identifiers, nested bodies
+# included.
+fn collect_assigned_names(ctx: Ctx, stmts: list[int], out: list[str], depth: int) -> void {
+    if depth > 32 {
+        return
+    }
+    let mut si: int = 0
+    while si < stmts.len() {
+        let s: StmtN = ctx.stmts.get(stmts.get(si))
+        if s.kind == "let" && s.name != "" && !list_has(out, s.name) {
+            out.push(s.name)
+        }
+        if s.kind == "assign" && s.target >= 0 {
+            let tgt: ExprN = ctx.exprs[s.target]
+            if tgt.kind == "ident" && !list_has(out, tgt.name) {
+                out.push(tgt.name)
+            }
+        }
+        if s.kind == "if" || s.kind == "while" || s.kind == "for" {
+            collect_assigned_names(ctx, s.body, out, depth + 1)
+            collect_assigned_names(ctx, s.else_body, out, depth + 1)
+        }
+        si = si + 1
+    }
+}
+
+# kill_assigned_facts: at a loop head, every name the body may rebind
+# has already been rebound when the second iteration starts — its nz
+# fact, its minimum length and its len bounds are dead there (the int
+# intervals get the same treatment through TOP in the callers).
+fn kill_assigned_facts(ctx: Ctx, stmts: list[int], nz: map[str, bool],
+facts_lenhi: map[str, str]) -> void {
+    let names: list[str] = []
+    collect_assigned_names(ctx, stmts, names, 0)
+    let mut i: int = 0
+    while i < names.len() {
+        invalidate_value_facts(nz, facts_lenhi, names.get(i))
+        i = i + 1
     }
 }
 
@@ -816,6 +1018,24 @@ facts_lenhi: map[str, str], nz: map[str, bool], depth: int) -> void {
             # The condition is annotated with the invariant INSIDE this
             # branch (not with the entry facts below).
             let body: list[int] = s.body
+            # Soundness: the loop head is reached at entry AND after
+            # every body run, so whatever the body (or the condition's
+            # own side effects) may change is dead at the head — for the
+            # exploratory rounds no less than the final pass, which all
+            # annotate body accesses that precede the changing
+            # statement. A list that may shrink kills every len fact
+            # (aliases are invisible to the name-keyed maps); a name the
+            # body rebinds loses its nz / len facts.
+            if expr_may_shrink_len(ctx, s.cond, 0) || stmts_may_shrink_len(ctx, body, 0) {
+                wipe_len_facts(facts_lenhi)
+            }
+            kill_assigned_facts(ctx, body, nz, facts_lenhi)
+            # The exploratory rounds start from the entry facts, which
+            # hold on the first iteration only: they may not record a
+            # refinement-guard elision (rp_elided is sticky) — only the
+            # final pass under the invariant may.
+            let saved_dry: bool = ctx.proof_dry
+            ctx.proof_dry = true
             # Round 1: exact body outcome from the entry facts.
             let w1: map[str, IVal] = copy_facts(facts)
             let lh1: map[str, str] = copy_lenhi(facts_lenhi)
@@ -876,14 +1096,18 @@ facts_lenhi: map[str, str], nz: map[str, bool], depth: int) -> void {
                 }
                 round = round + 1
             }
-            # Annotate the CONDITION with the invariant (it is evaluated
-            # before every iteration, with loop-modified values), then
-            # the final body pass under the invariant.
-            annotate_exprs(ctx, s.cond, finv, facts_lenhi, nz, 0)
+            # The final body pass under the invariant, then the CONDITION:
+            # it is evaluated before every iteration — the entry state
+            # and every post-body state — so it sees the int invariant
+            # (finv) plus whatever the body did to the len / nz facts
+            # (a body that pops a list or zeroes a divisor changes the
+            # next evaluation; the entry maps used to be used here).
+            ctx.proof_dry = saved_dry
             let wfin: map[str, IVal] = copy_facts(finv)
             let lhfin: map[str, str] = copy_lenhi(facts_lenhi)
             let nzfin: map[str, bool] = copy_nz(nz)
             annotate_stmts(ctx, body, wfin, lhfin, nzfin, depth + 1)
+            annotate_exprs(ctx, s.cond, finv, lhfin, nzfin, 0)
             # Post-loop state: facts := finv (stale keys go TOP - maps
             # cannot delete entries). The lenhi/nz maps follow the same
             # law (deep-scan-33): the body's invalidations — pop/push/
@@ -926,8 +1150,21 @@ facts_lenhi: map[str, str], nz: map[str, bool], depth: int) -> void {
         }
         if s.kind == "for" {
             # The iter expression sees the entry facts (it is evaluated
-            # once, before the loop).
+            # once, before the loop) — unless it may itself shrink a
+            # list, which kills the len facts first like any statement.
+            if expr_may_shrink_len(ctx, s.iter, 0) {
+                wipe_len_facts(facts_lenhi)
+            }
             annotate_exprs(ctx, s.iter, facts, facts_lenhi, nz, 0)
+            # Soundness: the body's second iteration starts where its
+            # first ended, so the len / nz facts of everything the body
+            # may shrink or rebind are dead at the top of the body (the
+            # same law as the while head below; the maps are shared
+            # here, so the kill holds after the loop too).
+            if stmts_may_shrink_len(ctx, s.body, 0) {
+                wipe_len_facts(facts_lenhi)
+            }
+            kill_assigned_facts(ctx, s.body, nz, facts_lenhi)
             let f_body2: map[str, IVal] = copy_facts(facts)
             # SOUNDNESS: int vars assigned inside the loop can change
             # across iterations — their entry facts may not hold at
@@ -972,7 +1209,18 @@ facts_lenhi: map[str, str], nz: map[str, bool], depth: int) -> void {
             si = si + 1
             continue
         }
-        # Annotate the statement's expressions FIRST (pre-state facts).
+        # Soundness (list shrink): a pop anywhere in this statement's
+        # expressions — or a call into a fn that may pop — kills every
+        # len-derived fact BEFORE the statement's own expressions are
+        # annotated: an access evaluated after the shrink inside the
+        # same statement (`let a = xs.pop() + xs[0]`, a pop in the
+        # condition of an `if` whose branch indexes) must not see the
+        # stale minimum length. (A push only grows: every lower bound
+        # and every `i < len` bound survives it, so it kills nothing.)
+        if stmt_may_shrink_len(ctx, s) {
+            wipe_len_facts(facts_lenhi)
+        }
+        # Annotate the statement's expressions (pre-state int facts).
         annotate_exprs(ctx, s.value, facts, facts_lenhi, nz, 0)
         annotate_exprs(ctx, s.cond, facts, facts_lenhi, nz, 0)
         annotate_exprs(ctx, s.e, facts, facts_lenhi, nz, 0)
@@ -982,26 +1230,6 @@ facts_lenhi: map[str, str], nz: map[str, bool], depth: int) -> void {
             if tgt.kind == "index" {
                 annotate_exprs(ctx, tgt.right, facts, facts_lenhi, nz, 0)
             }
-        }
-        # Deep-scan-20 soundness fix: list.pop()/list.push() inside this
-        # statement (expr statement, let value, condition, index expr)
-        # mutates the receiver's length — invalidate its value-derived
-        # facts exactly like a reassignment would. Mirror of the
-        # boot/proof.py fix.
-        let muts: list[str] = []
-        collect_len_mutators(ctx, s.value, muts, 0)
-        collect_len_mutators(ctx, s.cond, muts, 0)
-        collect_len_mutators(ctx, s.e, muts, 0)
-        if s.target >= 0 {
-            let tgt3: ExprN = ctx.exprs[s.target]
-            if tgt3.kind == "index" {
-                collect_len_mutators(ctx, tgt3.right, muts, 0)
-            }
-        }
-        let mut mi2: int = 0
-        while mi2 < muts.len() {
-            invalidate_value_facts(nz, facts_lenhi, muts.get(mi2))
-            mi2 = mi2 + 1
         }
         # Update facts from let / assign. Deep-scan-10 (Stage-17
         # perfection): the VALUE-fact invalidation (nz / minlen /
@@ -1020,7 +1248,7 @@ facts_lenhi: map[str, str], nz: map[str, bool], depth: int) -> void {
                 # tighten to the post-guard interval (sound: execution
                 # only reaches past the guard when the pred held).
                 if s.rpred != "" && !ctx.stmts.get(stmts.get(si)).rp_elided {
-                    if refine_pred_proves(ctx, s.rpred_e, riv) {
+                    if !ctx.proof_dry && refine_pred_proves(ctx, s.rpred_e, riv) {
                         ctx.stmts[stmts.get(si)].rp_elided = true
                     }
                     facts.set(s.name, refine_pred_interval(ctx, s.rpred_e, riv))
@@ -1037,7 +1265,7 @@ facts_lenhi: map[str, str], nz: map[str, bool], depth: int) -> void {
                 if tgt2.t == "int" {
                     let aiv: IVal = expr_interval(ctx, s.value, facts, 0)
                     if s.rpred != "" && !ctx.stmts.get(stmts.get(si)).rp_elided {
-                        if refine_pred_proves(ctx, s.rpred_e, aiv) {
+                        if !ctx.proof_dry && refine_pred_proves(ctx, s.rpred_e, aiv) {
                             ctx.stmts[stmts.get(si)].rp_elided = true
                         }
                         facts.set(tgt2.name, refine_pred_interval(ctx, s.rpred_e, aiv))
@@ -1049,7 +1277,7 @@ facts_lenhi: map[str, str], nz: map[str, bool], depth: int) -> void {
             }
         }
         if s.kind == "return" && s.rpred != "" && s.value >= 0
-        && !ctx.stmts.get(stmts.get(si)).rp_elided {
+        && !ctx.stmts.get(stmts.get(si)).rp_elided && !ctx.proof_dry {
             # Stage 98: interval-proven return refinement.
             let rviv: IVal = expr_interval(ctx, s.value, facts, 0)
             if refine_pred_proves(ctx, s.rpred_e, rviv) {
@@ -1261,6 +1489,13 @@ fn join_nz(nz: map[str, bool], a: map[str, bool], b: map[str, bool]) -> void {
 # div_safe).
 fn invalidate_value_facts(nz: map[str, bool], facts_lenhi: map[str, str], tname: str) -> void {
     nz.set(tname, false)
+    # The name's OWN len bound dies too: `i` may itself be the index
+    # variable of a symbolic bound (`requires i < xs.len()`), and after
+    # `i = 5` that bound says nothing about the new value (it used to
+    # survive, proving xs[i] on a one-element list).
+    if facts_lenhi.has(tname) {
+        facts_lenhi.set(tname, "")
+    }
     let mlkey: str = "~ml~" + tname
     if facts_lenhi.has(mlkey) {
         facts_lenhi.set(mlkey, "0")
