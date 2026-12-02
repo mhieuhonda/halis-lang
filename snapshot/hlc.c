@@ -38082,15 +38082,7 @@ hl_str* usf_gen_match_expr(Ctx* u_ctx_p, int64_t u_e_p) {
     }
     hl_str* u_ename __attribute__((cleanup(hl_cleanup_str))) = usf_type_base(hl_retain(u_scrut_t));
     hl_str* u_scrut_c __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 653L)))->f_left);
-    hl_map* u_saved_locals __attribute__((cleanup(hl_cleanup_map))) = hl_map_new(hl_str_release);
-    hl_list* u_saved_keys __attribute__((cleanup(hl_cleanup_list))) = hl_map_keys((u_ctx)->f_gen_locals);
-    int64_t u_si = 0;
-    while ((u_si < hl_list_len(u_saved_keys))) {
-        hl_str* u_sk __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_saved_keys, u_si, 673L)));
-        hl_map_set(u_saved_locals, hl_retain(u_sk), ((hl_str*)hl_map_get_own((u_ctx)->f_gen_locals, u_sk, (hl_str*)&HLC_LIT_1)));
-        u_si = hl_add_i64(u_si, 1, 675L);
-    }
-    bool u_scrut_fresh = usf_expr_fresh(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 682L)))->f_left);
+    bool u_scrut_fresh = usf_expr_fresh(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 677L)))->f_left);
     hl_str* u_tmp_name __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_tmp(hl_retain(u_ctx), (hl_str*)&HLC_LIT_5146);
     hl_list* u_block __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_7322 = hl_list_new(hl_str_release);
@@ -38126,7 +38118,7 @@ hl_str* usf_gen_match_expr(Ctx* u_ctx_p, int64_t u_e_p) {
         hl_str* hlc_h_7346 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
         hl_list_push(u_block, hl_str_concat_grow(hlc_h_7345, hlc_h_7346));
     }
-    hl_str* u_match_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 701L)))->f_t);
+    hl_str* u_match_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 696L)))->f_t);
     hl_str* hlc_h_7347 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124;
     bool u_is_never = hl_str_eq(u_match_t, hlc_h_7347);
     hl_str* hlc_h_7348 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_2;
@@ -38142,9 +38134,16 @@ hl_str* usf_gen_match_expr(Ctx* u_ctx_p, int64_t u_e_p) {
     hl_list_push(u_block, (hl_str*)&HLC_LIT_5148);
     bool u_has_wildcard = false;
     int64_t u_i = 0;
-    while ((u_i < hl_list_len(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 711L)))->f_args))) {
-        int64_t u_arm_idx = hl_list_get_i64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 712L)))->f_args, u_i, 712L);
-        MatchArm* u_arm __attribute__((cleanup(hl_cleanup_MatchArm))) = hl_retain((MatchArm*)hl_unbox_ptr(hl_list_get((u_ctx)->f_match_arms, u_arm_idx, 713L)));
+    while ((u_i < hl_list_len(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 706L)))->f_args))) {
+        int64_t u_arm_idx = hl_list_get_i64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 707L)))->f_args, u_i, 707L);
+        MatchArm* u_arm __attribute__((cleanup(hl_cleanup_MatchArm))) = hl_retain((MatchArm*)hl_unbox_ptr(hl_list_get((u_ctx)->f_match_arms, u_arm_idx, 708L)));
+        hl_map* u_arm_locals __attribute__((cleanup(hl_cleanup_map))) = hl_map_new(hl_str_release);
+        hl_list* u_arm_keys __attribute__((cleanup(hl_cleanup_list))) = hl_map_keys((u_ctx)->f_gen_locals);
+        int64_t u_aki = 0;
+        while ((u_aki < hl_list_len(u_arm_keys))) {
+            hl_map_set(u_arm_locals, hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_arm_keys, u_aki, 713L))), ((hl_str*)hl_map_get_own((u_ctx)->f_gen_locals, (hl_str*)hl_unbox_ptr(hl_list_get(u_arm_keys, u_aki, 713L)), (hl_str*)&HLC_LIT_1)));
+            u_aki = hl_add_i64(u_aki, 1, 714L);
+        }
         hl_str* hlc_h_7353 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_306;
         if (hl_str_eq((u_arm)->f_pat_kind, hlc_h_7353)) {
             u_has_wildcard = true;
@@ -38186,22 +38185,22 @@ hl_str* usf_gen_match_expr(Ctx* u_ctx_p, int64_t u_e_p) {
             hl_list_push(u_block, hl_str_concat_grow(hlc_h_7374, hlc_h_7375));
             EnumInfo* u_en __attribute__((cleanup(hl_cleanup_EnumInfo))) = ((EnumInfo*)hl_map_get_own((u_ctx)->f_enums, u_ename, usf_dummy_enum()));
             int64_t u_vi = 0;
-            int64_t u_vidx = hl_neg_i64(1, 740L);
+            int64_t u_vidx = hl_neg_i64(1, 742L);
             while ((u_vi < hl_list_len((u_en)->f_variants))) {
-                if (hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get((u_en)->f_variants, u_vi, 742L)), (u_arm)->f_variant)) {
+                if (hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get((u_en)->f_variants, u_vi, 744L)), (u_arm)->f_variant)) {
                     u_vidx = u_vi;
                 }
-                u_vi = hl_add_i64(u_vi, 1, 745L);
+                u_vi = hl_add_i64(u_vi, 1, 747L);
             }
-            hl_list* u_payloads __attribute__((cleanup(hl_cleanup_list))) = hl_retain((hl_list*)hl_unbox_ptr(hl_list_get((u_en)->f_payloads, u_vidx, 747L)));
+            hl_list* u_payloads __attribute__((cleanup(hl_cleanup_list))) = hl_retain((hl_list*)hl_unbox_ptr(hl_list_get((u_en)->f_payloads, u_vidx, 749L)));
             hl_list* u_typeparams __attribute__((cleanup(hl_cleanup_list))) = hl_retain((u_en)->f_typeparams);
             hl_list* u_targs __attribute__((cleanup(hl_cleanup_list))) = usf_type_args(hl_retain(u_scrut_t));
             int64_t u_bi = 0;
             while ((u_bi < hl_list_len((u_arm)->f_bindings))) {
-                hl_str* u_bname __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_arm)->f_bindings, u_bi, 753L)));
+                hl_str* u_bname __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_arm)->f_bindings, u_bi, 755L)));
                 hl_str* hlc_h_7376 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_305;
                 if ((!hl_str_eq(u_bname, hlc_h_7376))) {
-                    hl_str* u_pt __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_payloads, u_bi, 755L)));
+                    hl_str* u_pt __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_payloads, u_bi, 757L)));
                     hl_str* u_inst_pt __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
                     if ((hl_list_len(u_typeparams) > 0)) {
                         { hl_str* __hl_old = u_inst_pt; u_inst_pt = usf_instantiate_type(hl_retain(u_pt), hl_retain(u_typeparams), hl_retain(u_targs)); hl_str_release(__hl_old); }
@@ -38229,7 +38228,7 @@ hl_str* usf_gen_match_expr(Ctx* u_ctx_p, int64_t u_e_p) {
                     hl_str* hlc_h_7394 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
                     hl_list_push(u_block, hl_str_concat_grow(hlc_h_7393, hlc_h_7394));
                 }
-                u_bi = hl_add_i64(u_bi, 1, 769L);
+                u_bi = hl_add_i64(u_bi, 1, 771L);
             }
             hl_str* hlc_h_7395 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124;
             if (((!hl_str_eq((u_arm)->f_body_t, hlc_h_7395)) && ({ hl_str* hlc_h_7396 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_2; (!hl_str_eq((u_arm)->f_body_t, hlc_h_7396)); }))) {
@@ -38255,7 +38254,11 @@ hl_str* usf_gen_match_expr(Ctx* u_ctx_p, int64_t u_e_p) {
             }
             hl_list_push(u_block, (hl_str*)&HLC_LIT_1487);
         }
-        u_i = hl_add_i64(u_i, 1, 788L);
+        { Ctx* hlc_fb_7405 = u_ctx;
+          hl_map* __hl_old = hlc_fb_7405->f_gen_locals;
+          hlc_fb_7405->f_gen_locals = hl_retain(u_arm_locals);
+          hl_map_release(__hl_old); }
+        u_i = hl_add_i64(u_i, 1, 791L);
     }
     if ((!u_has_wildcard)) {
         hl_list_push(u_block, (hl_str*)&HLC_LIT_5156);
@@ -38264,10 +38267,6 @@ hl_str* usf_gen_match_expr(Ctx* u_ctx_p, int64_t u_e_p) {
         hl_list_push(u_block, (hl_str*)&HLC_LIT_5157);
     }
     hl_list_push(u_block, (hl_str*)&HLC_LIT_5142);
-    { Ctx* hlc_fb_7405 = u_ctx;
-      hl_map* __hl_old = hlc_fb_7405->f_gen_locals;
-      hlc_fb_7405->f_gen_locals = hl_retain(u_saved_locals);
-      hl_map_release(__hl_old); }
     hl_str* hlc_h_7406 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4958;
     return hl_str_join(u_block, hlc_h_7406);
 }
@@ -38275,17 +38274,17 @@ hl_str* usf_gen_match_expr(Ctx* u_ctx_p, int64_t u_e_p) {
 hl_str* usf_gen_qmark_expr(Ctx* u_ctx_p, int64_t u_e_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     int64_t u_e = u_e_p;
-    hl_str* u_inner_t __attribute__((cleanup(hl_cleanup_str))) = usf_inst_t(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 818L)))->f_left, 818L)))->f_t));
+    hl_str* u_inner_t __attribute__((cleanup(hl_cleanup_str))) = usf_inst_t(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 814L)))->f_left, 814L)))->f_t));
     hl_str* u_ename __attribute__((cleanup(hl_cleanup_str))) = usf_type_base(hl_retain(u_inner_t));
     if (usf_is_ptr_t(hl_retain(u_ctx), hl_retain(u_inner_t))) {
         usf_collect_insts(hl_retain(u_ctx), hl_retain(u_inner_t));
     }
-    hl_str* u_inner_c __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 823L)))->f_left);
-    hl_str* u_ok_v __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 824L)))->f_ok_variant);
-    hl_str* u_err_v __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 825L)))->f_err_variant);
-    hl_str* u_success_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 826L)))->f_t);
+    hl_str* u_inner_c __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 819L)))->f_left);
+    hl_str* u_ok_v __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 820L)))->f_ok_variant);
+    hl_str* u_err_v __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 821L)))->f_err_variant);
+    hl_str* u_success_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 822L)))->f_t);
     hl_str* u_tmp_name __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_tmp(hl_retain(u_ctx), (hl_str*)&HLC_LIT_5158);
-    bool u_inner_fresh = usf_expr_fresh(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 839L)))->f_left);
+    bool u_inner_fresh = usf_expr_fresh(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 835L)))->f_left);
     hl_list* u_block __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_7407 = hl_list_new(hl_str_release);
     hlc_ll_7407;
@@ -38380,7 +38379,7 @@ void usf_gen_tail_jump(Ctx* u_ctx_p, int64_t u_e_p, hl_str* u_ind_p) {
     int64_t u_e = u_e_p;
     hl_str* u_ind __attribute__((cleanup(hl_cleanup_str))) = u_ind_p;
     FnInfo* u_f __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, (u_ctx)->f_cur_fn, usf_dummy_fn()));
-    ExprN* u_n __attribute__((cleanup(hl_cleanup_ExprN))) = hl_retain((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 877L)));
+    ExprN* u_n __attribute__((cleanup(hl_cleanup_ExprN))) = hl_retain((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 873L)));
     hl_str* hlc_h_7474 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_208;
     hl_list_push((u_ctx)->f_out, hl_str_concat(u_ind, hlc_h_7474));
     hl_list* u_temps __attribute__((cleanup(hl_cleanup_list))) = ({
@@ -38393,30 +38392,30 @@ void usf_gen_tail_jump(Ctx* u_ctx_p, int64_t u_e_p, hl_str* u_ind_p) {
         hl_list_push(u_temps, hl_retain(u_tmp));
         hl_str* hlc_h_7476 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4288;
         hl_str* hlc_h_7477 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, hlc_h_7476);
-        hl_str* hlc_h_7478 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_f)->f_ptypes, u_i, 884L))));
+        hl_str* hlc_h_7478 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_f)->f_ptypes, u_i, 880L))));
         hl_str* hlc_h_7479 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7477, hlc_h_7478);
         hl_str* hlc_h_7480 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
         hl_str* hlc_h_7481 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7479, hlc_h_7480);
         hl_str* hlc_h_7482 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7481, u_tmp);
         hl_str* hlc_h_7483 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4773;
         hl_str* hlc_h_7484 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7482, hlc_h_7483);
-        hl_str* hlc_h_7485 __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), hl_list_get_i64((u_n)->f_args, u_i, 885L));
+        hl_str* hlc_h_7485 __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), hl_list_get_i64((u_n)->f_args, u_i, 881L));
         hl_str* hlc_h_7486 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7484, hlc_h_7485);
         hl_str* hlc_h_7487 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
         hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_7486, hlc_h_7487));
-        u_i = hl_add_i64(u_i, 1, 886L);
+        u_i = hl_add_i64(u_i, 1, 882L);
     }
     int64_t u_j = 0;
     while ((u_j < hl_list_len(u_temps))) {
         hl_str* hlc_h_7488 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4288;
         hl_str* hlc_h_7489 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, hlc_h_7488);
-        hl_str* hlc_h_7490 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7489, (hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_tail_params, u_j, 890L)));
+        hl_str* hlc_h_7490 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7489, (hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_tail_params, u_j, 886L)));
         hl_str* hlc_h_7491 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4773;
         hl_str* hlc_h_7492 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7490, hlc_h_7491);
-        hl_str* hlc_h_7493 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7492, (hl_str*)hl_unbox_ptr(hl_list_get(u_temps, u_j, 890L)));
+        hl_str* hlc_h_7493 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7492, (hl_str*)hl_unbox_ptr(hl_list_get(u_temps, u_j, 886L)));
         hl_str* hlc_h_7494 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
         hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_7493, hlc_h_7494));
-        u_j = hl_add_i64(u_j, 1, 891L);
+        u_j = hl_add_i64(u_j, 1, 887L);
     }
     hl_str* hlc_h_7495 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5165;
     hl_str* hlc_h_7496 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, hlc_h_7495);
@@ -38431,7 +38430,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     int64_t u_sidx = u_sidx_p;
     hl_str* u_ind __attribute__((cleanup(hl_cleanup_str))) = u_ind_p;
-    StmtN* u_s __attribute__((cleanup(hl_cleanup_StmtN))) = hl_retain((StmtN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_stmts, u_sidx, 898L)));
+    StmtN* u_s __attribute__((cleanup(hl_cleanup_StmtN))) = hl_retain((StmtN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_stmts, u_sidx, 894L)));
     if ((((u_ctx)->f_debug_mode && ({ hl_str* hlc_h_7500 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_ctx)->f_cur_map_file, hlc_h_7500)); })) && ((u_s)->f_line > 0))) {
         hl_str* hlc_h_7501 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5166;
         hl_str* hlc_h_7502 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_s)->f_line);
@@ -38440,13 +38439,13 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
         hl_str* hlc_h_7505 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7503, hlc_h_7504);
         hl_str* hlc_h_7506 __attribute__((cleanup(hl_cleanup_str))) = usf_c_path_lit(hl_retain((u_ctx)->f_cur_map_file));
         hl_str* u_mk __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7505, hlc_h_7506);
-        if (((hl_list_len((u_ctx)->f_out) == 0) || (!hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_out, hl_sub_i64(hl_list_len((u_ctx)->f_out), 1, 914L), 914L)), u_mk)))) {
+        if (((hl_list_len((u_ctx)->f_out) == 0) || (!hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_out, hl_sub_i64(hl_list_len((u_ctx)->f_out), 1, 910L), 910L)), u_mk)))) {
             hl_list_push((u_ctx)->f_out, hl_retain(u_mk));
         }
     }
     hl_str* hlc_h_7507 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4;
     if (hl_str_eq((u_s)->f_kind, hlc_h_7507)) {
-        if ((usf_is_stack_var(hl_retain(u_ctx), hl_retain((u_s)->f_name)) && ({ hl_str* hlc_h_7508 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_302; hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 926L)))->f_kind, hlc_h_7508); }))) {
+        if ((usf_is_stack_var(hl_retain(u_ctx), hl_retain((u_s)->f_name)) && ({ hl_str* hlc_h_7508 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_302; hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 922L)))->f_kind, hlc_h_7508); }))) {
             usf_collect_hoist(hl_retain(u_ctx), (u_s)->f_value);
             usf_hoist_all(hl_retain(u_ctx), hl_retain((u_ctx)->f_out), hl_retain(u_ind));
             hl_str* u_cn __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_local(hl_retain(u_ctx), hl_retain((u_s)->f_name));
@@ -38464,8 +38463,8 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
             hl_str* hlc_h_7518 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5167;
             hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_7517, hlc_h_7518));
             int64_t u_i = 0;
-            while ((u_i < hl_list_len(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 946L)))->f_args))) {
-                int64_t u_aidx = hl_list_get_i64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 947L)))->f_args, u_i, 947L);
+            while ((u_i < hl_list_len(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 942L)))->f_args))) {
+                int64_t u_aidx = hl_list_get_i64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 943L)))->f_args, u_i, 943L);
                 hl_str* u_v __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), u_aidx);
                 hl_str* hlc_h_7519 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, u_cn);
                 hl_str* hlc_h_7520 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_50;
@@ -38477,7 +38476,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                 hl_str* hlc_h_7526 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7525, u_v);
                 hl_str* hlc_h_7527 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
                 hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_7526, hlc_h_7527));
-                u_i = hl_add_i64(u_i, 1, 950L);
+                u_i = hl_add_i64(u_i, 1, 946L);
             }
             usf_flush_null_after(hl_retain(u_ctx), hl_retain(u_ind));
             usf_clear_hoists(hl_retain(u_ctx));
@@ -38489,7 +38488,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
         bool u_fresh = usf_expr_fresh(hl_retain(u_ctx), (u_s)->f_value);
         hl_str* u_v_2 __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr_maybe_inline(hl_retain(u_ctx), (u_s)->f_value, hl_retain(u_ind));
         hl_str* hlc_h_7528 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124;
-        if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 971L)))->f_t, hlc_h_7528)) {
+        if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 967L)))->f_t, hlc_h_7528)) {
             hl_str* hlc_h_7529 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, u_v_2);
             hl_str* hlc_h_7530 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
             hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_7529, hlc_h_7530));
@@ -38598,7 +38597,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                 usf_hoist_all(hl_retain(u_ctx), hl_retain((u_ctx)->f_out), hl_retain(u_ind));
                 hl_str* u_c __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), (u_s)->f_cond);
                 hl_str* hlc_h_7602 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124;
-                if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_cond, 1018L)))->f_t, hlc_h_7602)) {
+                if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_cond, 1014L)))->f_t, hlc_h_7602)) {
                     hl_str* hlc_h_7603 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, u_c);
                     hl_str* hlc_h_7604 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
                     hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_7603, hlc_h_7604));
@@ -38616,9 +38615,9 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                     hl_str* hlc_h_7611 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7610, (u_ctx)->f_cur_fn);
                     hl_str* hlc_h_7612 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_56;
                     hl_str* hlc_h_7613 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7611, hlc_h_7612);
-                    hl_str* hlc_h_7614 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_add_i64((u_ctx)->f_pgo_fn_branch_n, 1, 1034L));
+                    hl_str* hlc_h_7614 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_add_i64((u_ctx)->f_pgo_fn_branch_n, 1, 1030L));
                     hl_str* u_false_id __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7613, hlc_h_7614);
-                    (u_ctx)->f_pgo_fn_branch_n = hl_add_i64((u_ctx)->f_pgo_fn_branch_n, 2, 1035L);
+                    (u_ctx)->f_pgo_fn_branch_n = hl_add_i64((u_ctx)->f_pgo_fn_branch_n, 2, 1031L);
                     int64_t u_true_idx = usf_pgo_site(hl_retain(u_ctx), hl_retain(u_true_id));
                     int64_t u_false_idx = usf_pgo_site(hl_retain(u_ctx), hl_retain(u_false_id));
                     hl_str* u_cond_c __attribute__((cleanup(hl_cleanup_str))) = hl_retain(u_c);
@@ -38676,7 +38675,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                 if (hl_str_eq((u_s)->f_kind, hlc_h_7639)) {
                     usf_collect_hoist(hl_retain(u_ctx), (u_s)->f_cond);
                     hl_str* hlc_h_7640 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124;
-                    if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_cond, 1070L)))->f_t, hlc_h_7640)) {
+                    if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_cond, 1066L)))->f_t, hlc_h_7640)) {
                         hl_str* u_nc __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), (u_s)->f_cond);
                         hl_str* hlc_h_7641 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, u_nc);
                         hl_str* hlc_h_7642 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
@@ -38690,7 +38689,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                         hl_str* hlc_h_7646 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7644, hlc_h_7645);
                         hl_str* hlc_h_7647 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_ctx)->f_pgo_fn_loop_n);
                         hl_str* u_backedge_id __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7646, hlc_h_7647);
-                        (u_ctx)->f_pgo_fn_loop_n = hl_add_i64((u_ctx)->f_pgo_fn_loop_n, 1, 1096L);
+                        (u_ctx)->f_pgo_fn_loop_n = hl_add_i64((u_ctx)->f_pgo_fn_loop_n, 1, 1092L);
                         int64_t u_backedge_idx = usf_pgo_site(hl_retain(u_ctx), hl_retain(u_backedge_id));
                         int64_t u_lhint = usf_pgo_loop_hint(hl_retain(u_ctx), hl_retain(u_backedge_id));
                         hl_list* hlc_h_7648 __attribute__((cleanup(hl_cleanup_list))) = hl_map_keys((u_ctx)->f_hoist_map);
@@ -38765,11 +38764,11 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                     hl_str* hlc_h_7682 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_10;
                     if (hl_str_eq((u_s)->f_kind, hlc_h_7682)) {
                         hl_str* hlc_h_7683 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_63;
-                        if ((hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_iter, 1138L)))->f_kind, hlc_h_7683) && usf_is_stack_var(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_iter, 1138L)))->f_name)))) {
+                        if ((hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_iter, 1134L)))->f_kind, hlc_h_7683) && usf_is_stack_var(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_iter, 1134L)))->f_name)))) {
                             hl_str* u_iv __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_tmp(hl_retain(u_ctx), (hl_str*)&HLC_LIT_5185);
                             hl_str* u_cn_3 __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_local(hl_retain(u_ctx), hl_retain((u_s)->f_name));
-                            hl_str* u_arr __attribute__((cleanup(hl_cleanup_str))) = usf_local_c(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_iter, 1141L)))->f_name));
-                            int64_t u_cap_2 = usf_stack_cap_of(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_iter, 1142L)))->f_name));
+                            hl_str* u_arr __attribute__((cleanup(hl_cleanup_str))) = usf_local_c(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_iter, 1137L)))->f_name));
+                            int64_t u_cap_2 = usf_stack_cap_of(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_iter, 1138L)))->f_name));
                             hl_str* hlc_h_7684 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_208;
                             hl_list_push((u_ctx)->f_out, hl_str_concat(u_ind, hlc_h_7684));
                             hl_str* hlc_h_7685 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5186;
@@ -38783,7 +38782,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                             hl_str* hlc_h_7692 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7690, hlc_h_7691);
                             hl_str* hlc_h_7693 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_ctx)->f_pgo_fn_loop_n);
                             hl_str* u_backedge_id_2 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7692, hlc_h_7693);
-                            (u_ctx)->f_pgo_fn_loop_n = hl_add_i64((u_ctx)->f_pgo_fn_loop_n, 1, 1149L);
+                            (u_ctx)->f_pgo_fn_loop_n = hl_add_i64((u_ctx)->f_pgo_fn_loop_n, 1, 1145L);
                             int64_t u_backedge_idx_2 = usf_pgo_site(hl_retain(u_ctx), hl_retain(u_backedge_id_2));
                             int64_t u_lhint_2 = usf_pgo_loop_hint(hl_retain(u_ctx), hl_retain(u_backedge_id_2));
                             hl_str* hlc_h_7694 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5187;
@@ -38885,7 +38884,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                         hl_str* hlc_h_7759 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7757, hlc_h_7758);
                         hl_str* hlc_h_7760 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_ctx)->f_pgo_fn_loop_n);
                         hl_str* u_backedge_id_3 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7759, hlc_h_7760);
-                        (u_ctx)->f_pgo_fn_loop_n = hl_add_i64((u_ctx)->f_pgo_fn_loop_n, 1, 1192L);
+                        (u_ctx)->f_pgo_fn_loop_n = hl_add_i64((u_ctx)->f_pgo_fn_loop_n, 1, 1188L);
                         int64_t u_backedge_idx_3 = usf_pgo_site(hl_retain(u_ctx), hl_retain(u_backedge_id_3));
                         int64_t u_lhint_3 = usf_pgo_loop_hint(hl_retain(u_ctx), hl_retain(u_backedge_id_3));
                         hl_str* hlc_h_7761 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5187;
@@ -39018,7 +39017,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                         if (hl_str_eq((u_s)->f_kind, hlc_h_7860)) {
                             hl_str* hlc_h_7861 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
                             if ((!hl_str_eq((u_ctx)->f_lto_splice_label, hlc_h_7861))) {
-                                if (((u_s)->f_value == hl_neg_i64(1, 1242L))) {
+                                if (((u_s)->f_value == hl_neg_i64(1, 1238L))) {
                                     usf_flush_null_after(hl_retain(u_ctx), hl_retain(u_ind));
                                     hl_str* hlc_h_7862 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5201;
                                     hl_str* hlc_h_7863 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, hlc_h_7862);
@@ -39027,7 +39026,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                                     hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_7864, hlc_h_7865));
                                 } else {
                                     hl_str* hlc_h_7866 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124;
-                                    if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1245L)))->f_t, hlc_h_7866)) {
+                                    if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1241L)))->f_t, hlc_h_7866)) {
                                         hl_str* u_nv __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr_maybe_inline(hl_retain(u_ctx), (u_s)->f_value, hl_retain(u_ind));
                                         hl_str* hlc_h_7867 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, u_nv);
                                         hl_str* hlc_h_7868 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
@@ -39035,9 +39034,9 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                                     } else {
                                         hl_str* u_v_3 __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr_maybe_inline(hl_retain(u_ctx), (u_s)->f_value, hl_retain(u_ind));
                                         bool u_fresh_2 = usf_expr_fresh(hl_retain(u_ctx), (u_s)->f_value);
-                                        hl_str* u_rv __attribute__((cleanup(hl_cleanup_str))) = usf_own_wrap(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1251L)))->f_t), hl_retain(u_v_3), u_fresh_2);
+                                        hl_str* u_rv __attribute__((cleanup(hl_cleanup_str))) = usf_own_wrap(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1247L)))->f_t), hl_retain(u_v_3), u_fresh_2);
                                         if ((hl_list_len((u_ctx)->f_null_after) > 0)) {
-                                            hl_str* u_rt __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1253L)))->f_t);
+                                            hl_str* u_rt __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1249L)))->f_t);
                                             hl_str* u_rt_c __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_rt));
                                             hl_str* u_tmp __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_tmp(hl_retain(u_ctx), (hl_str*)&HLC_LIT_5202);
                                             hl_str* hlc_h_7869 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5171;
@@ -39083,7 +39082,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                                     }
                                 }
                             } else {
-                                if (((u_s)->f_value == hl_neg_i64(1, 1266L))) {
+                                if (((u_s)->f_value == hl_neg_i64(1, 1262L))) {
                                     hl_str* hlc_h_7900 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5203;
                                     hl_list_push((u_ctx)->f_out, hl_str_concat(u_ind, hlc_h_7900));
                                 } else {
@@ -39095,13 +39094,13 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                                         usf_hoist_all(hl_retain(u_ctx), hl_retain((u_ctx)->f_out), hl_retain(u_ind));
                                         hl_str* u_v_4 __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr_maybe_inline(hl_retain(u_ctx), (u_s)->f_value, hl_retain(u_ind));
                                         hl_str* hlc_h_7902 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124;
-                                        if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1302L)))->f_t, hlc_h_7902)) {
+                                        if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1298L)))->f_t, hlc_h_7902)) {
                                             hl_str* hlc_h_7903 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, u_v_4);
                                             hl_str* hlc_h_7904 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
                                             hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_7903, hlc_h_7904));
                                         } else {
                                             bool u_fresh_3 = usf_expr_fresh(hl_retain(u_ctx), (u_s)->f_value);
-                                            hl_str* u_rv_2 __attribute__((cleanup(hl_cleanup_str))) = usf_own_wrap(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1314L)))->f_t), hl_retain(u_v_4), u_fresh_3);
+                                            hl_str* u_rv_2 __attribute__((cleanup(hl_cleanup_str))) = usf_own_wrap(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1310L)))->f_t), hl_retain(u_v_4), u_fresh_3);
                                             bool u_want_ens = false;
                                             if (((u_ctx)->f_contracts_mode && ({ hl_str* hlc_h_7905 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_ctx)->f_cur_fn, hlc_h_7905)); }))) {
                                                 FnInfo* u_ef __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, (u_ctx)->f_cur_fn, usf_dummy_fn()));
@@ -39112,7 +39111,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                                             hl_str* hlc_h_7906 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
                                             bool u_want_ref = ((!hl_str_eq((u_s)->f_rpred, hlc_h_7906)) && (!(u_s)->f_rp_elided));
                                             if ((u_want_ens || u_want_ref)) {
-                                                hl_str* u_rt_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1336L)))->f_t);
+                                                hl_str* u_rt_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1332L)))->f_t);
                                                 hl_str* u_rt_c_2 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_rt_2));
                                                 hl_str* u_tmp_2 __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_tmp(hl_retain(u_ctx), (hl_str*)&HLC_LIT_5202);
                                                 hl_str* hlc_h_7907 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5171;
@@ -39164,7 +39163,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                                                 hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_7940, hlc_h_7941));
                                             } else {
                                                 if ((hl_list_len((u_ctx)->f_null_after) > 0)) {
-                                                    hl_str* u_rt_3 __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1356L)))->f_t);
+                                                    hl_str* u_rt_3 __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 1352L)))->f_t);
                                                     hl_str* u_rt_c_3 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_rt_3));
                                                     hl_str* hlc_h_7942 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_2;
                                                     if (hl_str_eq(u_rt_3, hlc_h_7942)) {
@@ -39219,18 +39218,18 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                                     if (hl_str_eq((u_s)->f_kind, hlc_h_7968)) {
                                         usf_collect_hoist(hl_retain(u_ctx), (u_s)->f_e);
                                         usf_hoist_all(hl_retain(u_ctx), hl_retain((u_ctx)->f_out), hl_retain(u_ind));
-                                        if ((usf_is_ptr_t(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_e, 1381L)))->f_t)) && usf_expr_fresh(hl_retain(u_ctx), (u_s)->f_e))) {
+                                        if ((usf_is_ptr_t(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_e, 1377L)))->f_t)) && usf_expr_fresh(hl_retain(u_ctx), (u_s)->f_e))) {
                                             hl_str* u_tmp_4 __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_tmp(hl_retain(u_ctx), (hl_str*)&HLC_LIT_5210);
                                             hl_str* hlc_h_7969 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5171;
                                             hl_str* hlc_h_7970 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, hlc_h_7969);
-                                            hl_str* hlc_h_7971 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_e, 1383L)))->f_t));
+                                            hl_str* hlc_h_7971 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_e, 1379L)))->f_t));
                                             hl_str* hlc_h_7972 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7970, hlc_h_7971);
                                             hl_str* hlc_h_7973 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
                                             hl_str* hlc_h_7974 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7972, hlc_h_7973);
                                             hl_str* hlc_h_7975 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7974, u_tmp_4);
                                             hl_str* hlc_h_7976 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4251;
                                             hl_str* hlc_h_7977 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7975, hlc_h_7976);
-                                            hl_str* hlc_h_7978 __attribute__((cleanup(hl_cleanup_str))) = usf_cleanup_fn_for(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_e, 1384L)))->f_t));
+                                            hl_str* hlc_h_7978 __attribute__((cleanup(hl_cleanup_str))) = usf_cleanup_fn_for(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_e, 1380L)))->f_t));
                                             hl_str* hlc_h_7979 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7977, hlc_h_7978);
                                             hl_str* hlc_h_7980 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4252;
                                             hl_str* hlc_h_7981 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_7979, hlc_h_7980);
@@ -39252,7 +39251,7 @@ void usf_gen_stmt(Ctx* u_ctx_p, int64_t u_sidx_p, hl_str* u_ind_p) {
                                             usf_gen_asm(hl_retain(u_ctx), hl_retain(u_s), hl_retain(u_ind));
                                         } else {
                                             hl_str* hlc_h_7989 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5211;
-                                            hl_panic_at(hl_str_concat_grow(hlc_h_7989, (u_s)->f_kind), 1413L);
+                                            hl_panic_at(hl_str_concat_grow(hlc_h_7989, (u_s)->f_kind), 1409L);
                                         }
                                     }
                                 }
@@ -39269,8 +39268,8 @@ hl_str* usf_asm_list_base_c(Ctx* u_ctx_p, int64_t u_lst_e_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     int64_t u_lst_e = u_lst_e_p;
     hl_str* hlc_h_7990 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_63;
-    if ((hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lst_e, 1483L)))->f_kind, hlc_h_7990) && usf_is_stack_var(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lst_e, 1483L)))->f_name)))) {
-        return usf_local_c(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lst_e, 1484L)))->f_name));
+    if ((hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lst_e, 1479L)))->f_kind, hlc_h_7990) && usf_is_stack_var(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lst_e, 1479L)))->f_name)))) {
+        return usf_local_c(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lst_e, 1480L)))->f_name));
     }
     return usf_gen_expr(hl_retain(u_ctx), u_lst_e);
 }
@@ -39303,11 +39302,11 @@ hl_str* usf_asm_regvar_register(Ctx* u_ctx_p, AsmOperand* u_op_p) {
         if (hl_str_eq(u_c, hlc_h_8001)) {
             return hl_retain(u_c);
         }
-        u_i = hl_add_i64(u_i, 1, 1537L);
+        u_i = hl_add_i64(u_i, 1, 1533L);
     }
     if (((usf_asm_reg_width(hl_retain(u_c)) == 64) && (usf_asm_list_index(usf_asm_gp64(), hl_retain(u_c)) >= 0))) {
         hl_str* hlc_h_8002 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_47;
-        if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op)->f_expr_idx, 1541L)))->f_t, hlc_h_8002)) {
+        if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op)->f_expr_idx, 1537L)))->f_t, hlc_h_8002)) {
             return hl_retain(u_c);
         }
     }
@@ -39320,12 +39319,12 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
     hl_str* u_ind __attribute__((cleanup(hl_cleanup_str))) = u_ind_p;
     int64_t u_k = 0;
     while ((u_k < hl_list_len((u_s)->f_asm_operands))) {
-        AsmOperand* u_op __attribute__((cleanup(hl_cleanup_AsmOperand))) = hl_retain((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_k, 1556L)));
+        AsmOperand* u_op __attribute__((cleanup(hl_cleanup_AsmOperand))) = hl_retain((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_k, 1552L)));
         hl_str* hlc_h_8003 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_11;
         if (hl_str_eq((u_op)->f_dir, hlc_h_8003)) {
             usf_collect_hoist(hl_retain(u_ctx), (u_op)->f_expr_idx);
         }
-        u_k = hl_add_i64(u_k, 1, 1560L);
+        u_k = hl_add_i64(u_k, 1, 1556L);
     }
     usf_hoist_all(hl_retain(u_ctx), hl_retain((u_ctx)->f_out), hl_retain(u_ind));
     hl_list* u_temp_names __attribute__((cleanup(hl_cleanup_list))) = ({
@@ -39370,23 +39369,23 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
         hl_list_push(u_temp_lists, (hl_str*)&HLC_LIT_1);
         hl_list_push(u_temp_indices, (hl_str*)&HLC_LIT_1);
         hl_list_push(u_regvar_cls, (hl_str*)&HLC_LIT_1);
-        u_j0 = hl_add_i64(u_j0, 1, 1602L);
+        u_j0 = hl_add_i64(u_j0, 1, 1598L);
     }
     int64_t u_jr = 0;
     while ((u_jr < hl_list_len((u_s)->f_asm_operands))) {
-        AsmOperand* u_op_2 __attribute__((cleanup(hl_cleanup_AsmOperand))) = hl_retain((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_jr, 1615L)));
+        AsmOperand* u_op_2 __attribute__((cleanup(hl_cleanup_AsmOperand))) = hl_retain((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_jr, 1611L)));
         hl_str* u_reg __attribute__((cleanup(hl_cleanup_str))) = usf_asm_regvar_register(hl_retain(u_ctx), hl_retain(u_op_2));
         hl_str* hlc_h_8013 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
         if ((!hl_str_eq(u_reg, hlc_h_8013))) {
-            hl_str* u_elem_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1618L)))->f_t);
+            hl_str* u_elem_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1614L)))->f_t);
             hl_str* u_rv __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_tmp(hl_retain(u_ctx), (hl_str*)&HLC_LIT_5212);
             hl_str* u_cty __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4141;
             hl_str* hlc_h_8014 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_46;
             if (hl_str_eq(u_elem_t, hlc_h_8014)) {
                 { hl_str* __hl_old = u_cty; u_cty = (hl_str*)&HLC_LIT_4142; hl_str_release(__hl_old); }
-                hl_list_set(u_regvar_cls, u_jr, (hl_str*)&HLC_LIT_794, 1623L);
+                hl_list_set(u_regvar_cls, u_jr, (hl_str*)&HLC_LIT_794, 1619L);
             } else {
-                hl_list_set(u_regvar_cls, u_jr, (hl_str*)&HLC_LIT_811, 1625L);
+                hl_list_set(u_regvar_cls, u_jr, (hl_str*)&HLC_LIT_811, 1621L);
             }
             hl_str* u_narrow_ty __attribute__((cleanup(hl_cleanup_str))) = usf_asm_operand_c_type(hl_retain(u_reg), hl_retain((u_s)->f_asm_template));
             hl_str* hlc_h_8015 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
@@ -39414,11 +39413,11 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                 hl_str* hlc_h_8034 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4568;
                 hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8033, hlc_h_8034));
             } else {
-                hl_str* u_ek __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1645L)))->f_kind);
+                hl_str* u_ek __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1641L)))->f_kind);
                 hl_str* u_init_c __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
                 hl_str* hlc_h_8035 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_63;
                 if (hl_str_eq(u_ek, hlc_h_8035)) {
-                    hl_str* u_lname __attribute__((cleanup(hl_cleanup_str))) = usf_local_c(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1648L)))->f_name));
+                    hl_str* u_lname __attribute__((cleanup(hl_cleanup_str))) = usf_local_c(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1644L)))->f_name));
                     hl_str* hlc_h_8036 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_287;
                     if (hl_str_eq((u_op_2)->f_dir, hlc_h_8036)) {
                         hl_str* hlc_h_8037 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
@@ -39437,7 +39436,7 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                 } else {
                     hl_str* hlc_h_8043 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_211;
                     if (hl_str_eq(u_ek, hlc_h_8043)) {
-                        hl_str* u_base_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1663L)))->f_left, 1663L)))->f_t);
+                        hl_str* u_base_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1659L)))->f_left, 1659L)))->f_t);
                         hl_str* u_bt __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_tmp(hl_retain(u_ctx), (hl_str*)&HLC_LIT_5217);
                         hl_str* hlc_h_8044 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_base_t));
                         hl_str* hlc_h_8045 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, hlc_h_8044);
@@ -39446,11 +39445,11 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                         hl_str* hlc_h_8048 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8047, u_bt);
                         hl_str* hlc_h_8049 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4773;
                         hl_str* hlc_h_8050 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8048, hlc_h_8049);
-                        hl_str* hlc_h_8051 __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1665L)))->f_left);
+                        hl_str* hlc_h_8051 __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1661L)))->f_left);
                         hl_str* hlc_h_8052 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8050, hlc_h_8051);
                         hl_str* hlc_h_8053 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
                         hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8052, hlc_h_8053));
-                        hl_str* u_f_c __attribute__((cleanup(hl_cleanup_str))) = usf_c_field_name(hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1666L)))->f_name));
+                        hl_str* u_f_c __attribute__((cleanup(hl_cleanup_str))) = usf_c_field_name(hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1662L)))->f_name));
                         hl_str* hlc_h_8054 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_287;
                         if (hl_str_eq((u_op_2)->f_dir, hlc_h_8054)) {
                             hl_str* hlc_h_8055 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
@@ -39470,12 +39469,12 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                         hl_list_push(u_temp_wb_b, hl_retain(u_f_c));
                         hl_list_push_i64(u_temp_wb_stack, 0);
                     } else {
-                        hl_str* u_lst_c __attribute__((cleanup(hl_cleanup_str))) = usf_asm_list_base_c(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1677L)))->f_left);
-                        hl_str* u_idx_c __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1678L)))->f_right);
+                        hl_str* u_lst_c __attribute__((cleanup(hl_cleanup_str))) = usf_asm_list_base_c(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1673L)))->f_left);
+                        hl_str* u_idx_c __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1674L)))->f_right);
                         hl_str* hlc_h_8064 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_63;
-                        bool u_stk = (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1679L)))->f_left, 1679L)))->f_kind, hlc_h_8064) && usf_is_stack_var(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1679L)))->f_left, 1679L)))->f_name)));
-                        hl_list_set(u_temp_lists, u_jr, hl_retain(u_lst_c), 1680L);
-                        hl_list_set(u_temp_indices, u_jr, hl_retain(u_idx_c), 1681L);
+                        bool u_stk = (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1675L)))->f_left, 1675L)))->f_kind, hlc_h_8064) && usf_is_stack_var(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1675L)))->f_left, 1675L)))->f_name)));
+                        hl_list_set(u_temp_lists, u_jr, hl_retain(u_lst_c), 1676L);
+                        hl_list_set(u_temp_indices, u_jr, hl_retain(u_idx_c), 1677L);
                         hl_str* hlc_h_8065 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_287;
                         if (hl_str_eq((u_op_2)->f_dir, hlc_h_8065)) {
                             if (u_stk) {
@@ -39490,11 +39489,11 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                                 hl_str* hlc_h_8074 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8073, u_idx_c);
                                 hl_str* hlc_h_8075 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
                                 hl_str* hlc_h_8076 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8074, hlc_h_8075);
-                                hl_str* hlc_h_8077 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(usf_stack_cap_of(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1684L)))->f_left, 1684L)))->f_name)));
+                                hl_str* hlc_h_8077 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(usf_stack_cap_of(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1680L)))->f_left, 1680L)))->f_name)));
                                 hl_str* hlc_h_8078 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8076, hlc_h_8077);
                                 hl_str* hlc_h_8079 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
                                 hl_str* hlc_h_8080 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8078, hlc_h_8079);
-                                hl_str* hlc_h_8081 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1684L)))->f_line);
+                                hl_str* hlc_h_8081 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1680L)))->f_line);
                                 hl_str* hlc_h_8082 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8080, hlc_h_8081);
                                 hl_str* hlc_h_8083 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4783;
                                 { hl_str* __hl_old = u_init_c; u_init_c = hl_str_concat_grow(hlc_h_8082, hlc_h_8083); hl_str_release(__hl_old); }
@@ -39515,7 +39514,7 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                                     hl_str* hlc_h_8095 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8094, u_idx_c);
                                     hl_str* hlc_h_8096 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
                                     hl_str* hlc_h_8097 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8095, hlc_h_8096);
-                                    hl_str* hlc_h_8098 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1688L)))->f_line);
+                                    hl_str* hlc_h_8098 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1684L)))->f_line);
                                     hl_str* hlc_h_8099 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8097, hlc_h_8098);
                                     hl_str* hlc_h_8100 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5219;
                                     { hl_str* __hl_old = u_init_c; u_init_c = hl_str_concat_grow(hlc_h_8099, hlc_h_8100); hl_str_release(__hl_old); }
@@ -39531,7 +39530,7 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                                     hl_str* hlc_h_8109 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8108, u_idx_c);
                                     hl_str* hlc_h_8110 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
                                     hl_str* hlc_h_8111 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8109, hlc_h_8110);
-                                    hl_str* hlc_h_8112 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1690L)))->f_line);
+                                    hl_str* hlc_h_8112 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_2)->f_expr_idx, 1686L)))->f_line);
                                     hl_str* hlc_h_8113 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8111, hlc_h_8112);
                                     hl_str* hlc_h_8114 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4783;
                                     hl_str* hlc_h_8115 __attribute__((cleanup(hl_cleanup_str))) = usf_gen_unbox(hl_retain(u_ctx), hl_retain(u_elem_t), hl_str_concat_grow(hlc_h_8113, hlc_h_8114));
@@ -39582,26 +39581,26 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                     hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8140, hlc_h_8141));
                 }
             }
-            hl_list_set(u_temp_names, u_jr, hl_retain(u_rv), 1711L);
+            hl_list_set(u_temp_names, u_jr, hl_retain(u_rv), 1707L);
         }
-        u_jr = hl_add_i64(u_jr, 1, 1713L);
+        u_jr = hl_add_i64(u_jr, 1, 1709L);
     }
     int64_t u_j = 0;
     while ((u_j < hl_list_len((u_s)->f_asm_operands))) {
-        AsmOperand* u_op_3 __attribute__((cleanup(hl_cleanup_AsmOperand))) = hl_retain((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_j, 1719L)));
+        AsmOperand* u_op_3 __attribute__((cleanup(hl_cleanup_AsmOperand))) = hl_retain((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_j, 1715L)));
         hl_str* hlc_h_8142 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_11;
-        if (((!hl_str_eq((u_op_3)->f_dir, hlc_h_8142)) && ({ hl_str* hlc_h_8143 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_names, u_j, 1720L)), hlc_h_8143); }))) {
-            hl_str* u_ek_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_3)->f_expr_idx, 1721L)))->f_kind);
+        if (((!hl_str_eq((u_op_3)->f_dir, hlc_h_8142)) && ({ hl_str* hlc_h_8143 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_names, u_j, 1716L)), hlc_h_8143); }))) {
+            hl_str* u_ek_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_3)->f_expr_idx, 1717L)))->f_kind);
             hl_str* hlc_h_8144 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_256;
             if (hl_str_eq(u_ek_2, hlc_h_8144)) {
-                int64_t u_lhs_e = ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_3)->f_expr_idx, 1724L)))->f_left;
-                int64_t u_idx_e = ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_3)->f_expr_idx, 1725L)))->f_right;
+                int64_t u_lhs_e = ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_3)->f_expr_idx, 1720L)))->f_left;
+                int64_t u_idx_e = ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_3)->f_expr_idx, 1721L)))->f_right;
                 hl_str* u_lst_c_2 __attribute__((cleanup(hl_cleanup_str))) = usf_asm_list_base_c(hl_retain(u_ctx), u_lhs_e);
                 hl_str* u_idx_c_2 __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), u_idx_e);
                 hl_str* hlc_h_8145 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_63;
-                bool u_stk_2 = (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lhs_e, 1728L)))->f_kind, hlc_h_8145) && usf_is_stack_var(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lhs_e, 1728L)))->f_name)));
+                bool u_stk_2 = (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lhs_e, 1724L)))->f_kind, hlc_h_8145) && usf_is_stack_var(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lhs_e, 1724L)))->f_name)));
                 hl_str* u_tmp __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_tmp(hl_retain(u_ctx), (hl_str*)&HLC_LIT_5222);
-                hl_str* u_elem_t_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_3)->f_expr_idx, 1730L)))->f_t);
+                hl_str* u_elem_t_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_3)->f_expr_idx, 1726L)))->f_t);
                 hl_str* u_c_t __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_elem_t_2));
                 hl_str* hlc_h_8146 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_287;
                 if (hl_str_eq((u_op_3)->f_dir, hlc_h_8146)) {
@@ -39618,11 +39617,11 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                         hl_str* hlc_h_8155 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8154, u_idx_c_2);
                         hl_str* hlc_h_8156 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
                         hl_str* hlc_h_8157 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8155, hlc_h_8156);
-                        hl_str* hlc_h_8158 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(usf_stack_cap_of(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lhs_e, 1736L)))->f_name)));
+                        hl_str* hlc_h_8158 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(usf_stack_cap_of(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lhs_e, 1732L)))->f_name)));
                         hl_str* hlc_h_8159 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8157, hlc_h_8158);
                         hl_str* hlc_h_8160 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
                         hl_str* hlc_h_8161 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8159, hlc_h_8160);
-                        hl_str* hlc_h_8162 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lhs_e, 1736L)))->f_line);
+                        hl_str* hlc_h_8162 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lhs_e, 1732L)))->f_line);
                         hl_str* hlc_h_8163 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8161, hlc_h_8162);
                         hl_str* hlc_h_8164 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4783;
                         { hl_str* __hl_old = u_old_v; u_old_v = hl_str_concat_grow(hlc_h_8163, hlc_h_8164); hl_str_release(__hl_old); }
@@ -39640,7 +39639,7 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                             hl_str* hlc_h_8173 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8172, u_idx_c_2);
                             hl_str* hlc_h_8174 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
                             hl_str* hlc_h_8175 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8173, hlc_h_8174);
-                            hl_str* hlc_h_8176 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lhs_e, 1740L)))->f_line);
+                            hl_str* hlc_h_8176 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lhs_e, 1736L)))->f_line);
                             hl_str* hlc_h_8177 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8175, hlc_h_8176);
                             hl_str* hlc_h_8178 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4783;
                             { hl_str* __hl_old = u_old_v; u_old_v = hl_str_concat_grow(hlc_h_8177, hlc_h_8178); hl_str_release(__hl_old); }
@@ -39652,7 +39651,7 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                             hl_str* hlc_h_8183 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8182, u_idx_c_2);
                             hl_str* hlc_h_8184 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
                             hl_str* hlc_h_8185 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8183, hlc_h_8184);
-                            hl_str* hlc_h_8186 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lhs_e, 1742L)))->f_line);
+                            hl_str* hlc_h_8186 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_lhs_e, 1738L)))->f_line);
                             hl_str* hlc_h_8187 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8185, hlc_h_8186);
                             hl_str* hlc_h_8188 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4783;
                             { hl_str* __hl_old = u_old_v; u_old_v = usf_gen_unbox(hl_retain(u_ctx), hl_retain(u_elem_t_2), hl_str_concat_grow(hlc_h_8187, hlc_h_8188)); hl_str_release(__hl_old); }
@@ -39675,9 +39674,9 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                     hl_str* hlc_h_8201 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
                     hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8200, hlc_h_8201));
                 }
-                hl_list_set(u_temp_names, u_j, hl_retain(u_tmp), 1754L);
-                hl_list_set(u_temp_lists, u_j, hl_retain(u_lst_c_2), 1755L);
-                hl_list_set(u_temp_indices, u_j, hl_retain(u_idx_c_2), 1756L);
+                hl_list_set(u_temp_names, u_j, hl_retain(u_tmp), 1750L);
+                hl_list_set(u_temp_lists, u_j, hl_retain(u_lst_c_2), 1751L);
+                hl_list_set(u_temp_indices, u_j, hl_retain(u_idx_c_2), 1752L);
                 hl_list_push_i64(u_temp_setters, u_j);
                 hl_list_push_i64(u_temp_wb_kind, 1);
                 hl_list_push(u_temp_wb_a, (hl_str*)&HLC_LIT_1);
@@ -39689,7 +39688,7 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                 }
             }
         }
-        u_j = hl_add_i64(u_j, 1, 1768L);
+        u_j = hl_add_i64(u_j, 1, 1764L);
     }
     hl_list* u_outputs __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_8202 = hl_list_new(hl_str_release);
@@ -39701,11 +39700,11 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
 });
     int64_t u_j_out = 0;
     while ((u_j_out < hl_list_len((u_s)->f_asm_operands))) {
-        AsmOperand* u_op_4 __attribute__((cleanup(hl_cleanup_AsmOperand))) = hl_retain((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_j_out, 1781L)));
+        AsmOperand* u_op_4 __attribute__((cleanup(hl_cleanup_AsmOperand))) = hl_retain((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_j_out, 1777L)));
         hl_str* hlc_h_8204 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_11;
         if ((!hl_str_eq((u_op_4)->f_dir, hlc_h_8204))) {
             hl_str* u_cstr __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-            hl_str* u_cls __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_regvar_cls, u_j_out, 1784L)));
+            hl_str* u_cls __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_regvar_cls, u_j_out, 1780L)));
             hl_str* hlc_h_8205 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
             if ((!hl_str_eq(u_cls, hlc_h_8205))) {
                 { hl_str* __hl_old = u_cstr; u_cstr = hl_retain(u_cls); hl_str_release(__hl_old); }
@@ -39730,7 +39729,7 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                 { hl_str* __hl_old = u_cstr; u_cstr = usf_translate_asm_constraint(hl_retain(u_ctx), hl_retain(u_op_4)); hl_str_release(__hl_old); }
             }
             hl_str* u_ce __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-            hl_str* u_tmp_name __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_names, u_j_out, 1805L)));
+            hl_str* u_tmp_name __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_names, u_j_out, 1801L)));
             hl_str* hlc_h_8212 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
             if ((!hl_str_eq(u_tmp_name, hlc_h_8212))) {
                 { hl_str* __hl_old = u_ce; u_ce = hl_retain(u_tmp_name); hl_str_release(__hl_old); }
@@ -39745,15 +39744,15 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
             hl_str* hlc_h_8218 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
             hl_list_push(u_outputs, hl_str_concat_grow(hlc_h_8217, hlc_h_8218));
         }
-        u_j_out = hl_add_i64(u_j_out, 1, 1817L);
+        u_j_out = hl_add_i64(u_j_out, 1, 1813L);
     }
     int64_t u_j2 = 0;
     while ((u_j2 < hl_list_len((u_s)->f_asm_operands))) {
-        AsmOperand* u_op_5 __attribute__((cleanup(hl_cleanup_AsmOperand))) = hl_retain((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_j2, 1822L)));
+        AsmOperand* u_op_5 __attribute__((cleanup(hl_cleanup_AsmOperand))) = hl_retain((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_j2, 1818L)));
         hl_str* hlc_h_8219 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_11;
         if (hl_str_eq((u_op_5)->f_dir, hlc_h_8219)) {
             hl_str* u_cstr_2 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-            hl_str* u_cls_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_regvar_cls, u_j2, 1825L)));
+            hl_str* u_cls_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_regvar_cls, u_j2, 1821L)));
             hl_str* hlc_h_8220 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
             if ((!hl_str_eq(u_cls_2, hlc_h_8220))) {
                 { hl_str* __hl_old = u_cstr_2; u_cstr_2 = hl_retain(u_cls_2); hl_str_release(__hl_old); }
@@ -39762,8 +39761,8 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
             }
             hl_str* u_ce_2 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
             hl_str* hlc_h_8221 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-            if ((!hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_names, u_j2, 1833L)), hlc_h_8221))) {
-                { hl_str* __hl_old = u_ce_2; u_ce_2 = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_names, u_j2, 1834L))); hl_str_release(__hl_old); }
+            if ((!hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_names, u_j2, 1829L)), hlc_h_8221))) {
+                { hl_str* __hl_old = u_ce_2; u_ce_2 = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_names, u_j2, 1830L))); hl_str_release(__hl_old); }
             } else {
                 { hl_str* __hl_old = u_ce_2; u_ce_2 = usf_gen_expr(hl_retain(u_ctx), (u_op_5)->f_expr_idx); hl_str_release(__hl_old); }
             }
@@ -39788,7 +39787,7 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
             hl_str* hlc_h_8234 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
             hl_list_push(u_inputs, hl_str_concat_grow(hlc_h_8233, hlc_h_8234));
         }
-        u_j2 = hl_add_i64(u_j2, 1, 1846L);
+        u_j2 = hl_add_i64(u_j2, 1, 1842L);
     }
     hl_list* u_clobbers __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_8235 = hl_list_new(hl_str_release);
@@ -39803,10 +39802,10 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
     int64_t u_uc = 0;
     while ((u_uc < hl_list_len((u_s)->f_asm_clobbers))) {
         hl_str* hlc_h_8236 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_52;
-        hl_str* hlc_h_8237 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8236, (hl_str*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_clobbers, u_uc, 1879L)));
+        hl_str* hlc_h_8237 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8236, (hl_str*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_clobbers, u_uc, 1875L)));
         hl_str* hlc_h_8238 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_52;
         hl_list_push(u_clobbers, hl_str_concat_grow(hlc_h_8237, hlc_h_8238));
-        u_uc = hl_add_i64(u_uc, 1, 1880L);
+        u_uc = hl_add_i64(u_uc, 1, 1876L);
     }
     hl_str* u_translated __attribute__((cleanup(hl_cleanup_str))) = usf_translate_asm_template(hl_retain((u_s)->f_asm_template));
     hl_str* u_volatile_kw __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5227;
@@ -39841,11 +39840,11 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
     }
     int64_t u_si = 0;
     while ((u_si < hl_list_len(u_temp_setters))) {
-        int64_t u_op_idx = hl_list_get_i64(u_temp_setters, u_si, 1918L);
-        AsmOperand* u_op_6 __attribute__((cleanup(hl_cleanup_AsmOperand))) = hl_retain((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_op_idx, 1919L)));
-        hl_str* u_tmp_name_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_names, u_op_idx, 1920L)));
-        int64_t u_wb_kind = hl_list_get_i64(u_temp_wb_kind, u_si, 1921L);
-        hl_str* u_elem_t_3 __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_6)->f_expr_idx, 1922L)))->f_t);
+        int64_t u_op_idx = hl_list_get_i64(u_temp_setters, u_si, 1914L);
+        AsmOperand* u_op_6 __attribute__((cleanup(hl_cleanup_AsmOperand))) = hl_retain((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_op_idx, 1915L)));
+        hl_str* u_tmp_name_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_names, u_op_idx, 1916L)));
+        int64_t u_wb_kind = hl_list_get_i64(u_temp_wb_kind, u_si, 1917L);
+        hl_str* u_elem_t_3 __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_6)->f_expr_idx, 1918L)))->f_t);
         hl_str* u_val_c __attribute__((cleanup(hl_cleanup_str))) = hl_retain(u_tmp_name_2);
         hl_str* hlc_h_8252 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_47;
         if (hl_str_eq(u_elem_t_3, hlc_h_8252)) {
@@ -39855,11 +39854,11 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
             { hl_str* __hl_old = u_val_c; u_val_c = hl_str_concat_grow(hlc_h_8254, hlc_h_8255); hl_str_release(__hl_old); }
         }
         if ((u_wb_kind == 1)) {
-            hl_str* u_lst_c_3 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_lists, u_op_idx, 1931L)));
-            hl_str* u_idx_c_3 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_indices, u_op_idx, 1932L)));
-            if ((hl_list_get_i64(u_temp_wb_stack, u_si, 1933L) == 1)) {
-                hl_str* u_root_name __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_6)->f_expr_idx, 1936L)))->f_left, 1936L)))->f_name);
-                hl_str* u_set_suffix __attribute__((cleanup(hl_cleanup_str))) = usf_stack_elem_suffix(usf_list_elem_t(hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_6)->f_expr_idx, 1937L)))->f_left, 1937L)))->f_t)));
+            hl_str* u_lst_c_3 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_lists, u_op_idx, 1927L)));
+            hl_str* u_idx_c_3 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_temp_indices, u_op_idx, 1928L)));
+            if ((hl_list_get_i64(u_temp_wb_stack, u_si, 1929L) == 1)) {
+                hl_str* u_root_name __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_6)->f_expr_idx, 1932L)))->f_left, 1932L)))->f_name);
+                hl_str* u_set_suffix __attribute__((cleanup(hl_cleanup_str))) = usf_stack_elem_suffix(usf_list_elem_t(hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_6)->f_expr_idx, 1933L)))->f_left, 1933L)))->f_t)));
                 hl_str* hlc_h_8256 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5078;
                 hl_str* hlc_h_8257 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, hlc_h_8256);
                 hl_str* hlc_h_8258 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8257, u_set_suffix);
@@ -39878,7 +39877,7 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                 hl_str* hlc_h_8271 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8270, u_val_c);
                 hl_str* hlc_h_8272 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
                 hl_str* hlc_h_8273 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8271, hlc_h_8272);
-                hl_str* hlc_h_8274 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_6)->f_expr_idx, 1938L)))->f_line);
+                hl_str* hlc_h_8274 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_6)->f_expr_idx, 1934L)))->f_line);
                 hl_str* hlc_h_8275 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8273, hlc_h_8274);
                 hl_str* hlc_h_8276 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4575;
                 hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8275, hlc_h_8276));
@@ -39900,7 +39899,7 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                     hl_str* hlc_h_8289 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8288, u_val_c);
                     hl_str* hlc_h_8290 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
                     hl_str* hlc_h_8291 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8289, hlc_h_8290);
-                    hl_str* hlc_h_8292 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_6)->f_expr_idx, 1948L)))->f_line);
+                    hl_str* hlc_h_8292 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_6)->f_expr_idx, 1944L)))->f_line);
                     hl_str* hlc_h_8293 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8291, hlc_h_8292);
                     hl_str* hlc_h_8294 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4575;
                     hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8293, hlc_h_8294));
@@ -39917,7 +39916,7 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                     hl_str* hlc_h_8303 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8302, u_boxed);
                     hl_str* hlc_h_8304 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
                     hl_str* hlc_h_8305 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8303, hlc_h_8304);
-                    hl_str* hlc_h_8306 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_6)->f_expr_idx, 1951L)))->f_line);
+                    hl_str* hlc_h_8306 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op_6)->f_expr_idx, 1947L)))->f_line);
                     hl_str* hlc_h_8307 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8305, hlc_h_8306);
                     hl_str* hlc_h_8308 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4575;
                     hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8307, hlc_h_8308));
@@ -39925,17 +39924,17 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
             }
         } else {
             if ((u_wb_kind == 2)) {
-                hl_str* hlc_h_8309 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, (hl_str*)hl_unbox_ptr(hl_list_get(u_temp_wb_a, u_si, 1955L)));
+                hl_str* hlc_h_8309 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, (hl_str*)hl_unbox_ptr(hl_list_get(u_temp_wb_a, u_si, 1951L)));
                 hl_str* hlc_h_8310 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4773;
                 hl_str* hlc_h_8311 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8309, hlc_h_8310);
                 hl_str* hlc_h_8312 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8311, u_val_c);
                 hl_str* hlc_h_8313 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
                 hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8312, hlc_h_8313));
             } else {
-                hl_str* hlc_h_8314 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, (hl_str*)hl_unbox_ptr(hl_list_get(u_temp_wb_a, u_si, 1957L)));
+                hl_str* hlc_h_8314 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, (hl_str*)hl_unbox_ptr(hl_list_get(u_temp_wb_a, u_si, 1953L)));
                 hl_str* hlc_h_8315 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_71;
                 hl_str* hlc_h_8316 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8314, hlc_h_8315);
-                hl_str* hlc_h_8317 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8316, (hl_str*)hl_unbox_ptr(hl_list_get(u_temp_wb_b, u_si, 1957L)));
+                hl_str* hlc_h_8317 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8316, (hl_str*)hl_unbox_ptr(hl_list_get(u_temp_wb_b, u_si, 1953L)));
                 hl_str* hlc_h_8318 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4773;
                 hl_str* hlc_h_8319 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8317, hlc_h_8318);
                 hl_str* hlc_h_8320 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8319, u_val_c);
@@ -39943,7 +39942,7 @@ void usf_gen_asm(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                 hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8320, hlc_h_8321));
             }
         }
-        u_si = hl_add_i64(u_si, 1, 1959L);
+        u_si = hl_add_i64(u_si, 1, 1955L);
     }
     usf_flush_null_after(hl_retain(u_ctx), hl_retain(u_ind));
     usf_clear_hoists(hl_retain(u_ctx));
@@ -40006,7 +40005,7 @@ hl_str* usf_translate_asm_constraint(Ctx* u_ctx_p, AsmOperand* u_op_p) {
         hl_str* hlc_h_8337 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_756;
         if (hl_str_eq(u_c, hlc_h_8337)) {
             hl_str* hlc_h_8338 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_46;
-            if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op)->f_expr_idx, 2022L)))->f_t, hlc_h_8338)) {
+            if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_op)->f_expr_idx, 2018L)))->f_t, hlc_h_8338)) {
                 { hl_str* __hl_old = u_body; u_body = (hl_str*)&HLC_LIT_794; hl_str_release(__hl_old); }
             } else {
                 { hl_str* __hl_old = u_body; u_body = (hl_str*)&HLC_LIT_811; hl_str_release(__hl_old); }
@@ -40036,15 +40035,15 @@ hl_str* usf_translate_asm_template(hl_str* u_template_p) {
     while ((u_i < hl_str_len(u_template))) {
         int64_t u_c = hl_str_byte_at(u_template, u_i);
         if ((u_c == 123)) {
-            if (((hl_add_i64(u_i, 1, 2063L) < hl_str_len(u_template)) && (hl_str_byte_at(u_template, hl_add_i64(u_i, 1, 2063L)) == 123))) {
+            if (((hl_add_i64(u_i, 1, 2059L) < hl_str_len(u_template)) && (hl_str_byte_at(u_template, hl_add_i64(u_i, 1, 2059L)) == 123))) {
                 hl_list_push(u_parts, (hl_str*)&HLC_LIT_208);
-                u_i = hl_add_i64(u_i, 2, 2065L);
+                u_i = hl_add_i64(u_i, 2, 2061L);
             } else {
-                int64_t u_j = hl_add_i64(u_i, 1, 2068L);
+                int64_t u_j = hl_add_i64(u_i, 1, 2064L);
                 while (((u_j < hl_str_len(u_template)) && (hl_str_byte_at(u_template, u_j) != 125))) {
-                    u_j = hl_add_i64(u_j, 1, 2070L);
+                    u_j = hl_add_i64(u_j, 1, 2066L);
                 }
-                hl_str* u_body __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_template, hl_add_i64(u_i, 1, 2073L), u_j);
+                hl_str* u_body __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_template, hl_add_i64(u_i, 1, 2069L), u_j);
                 int64_t u_n = hl_str_to_int(u_body);
                 if ((u_n >= 0)) {
                     hl_str* hlc_h_8342 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_299;
@@ -40054,36 +40053,36 @@ hl_str* usf_translate_asm_template(hl_str* u_template_p) {
                     hl_str* hlc_h_8344 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_299;
                     hl_list_push(u_parts, hl_str_concat_grow(hlc_h_8344, u_body));
                 }
-                u_i = hl_add_i64(u_j, 1, 2087L);
+                u_i = hl_add_i64(u_j, 1, 2083L);
             }
         } else {
             if ((u_c == 125)) {
-                if (((hl_add_i64(u_i, 1, 2090L) < hl_str_len(u_template)) && (hl_str_byte_at(u_template, hl_add_i64(u_i, 1, 2090L)) == 125))) {
+                if (((hl_add_i64(u_i, 1, 2086L) < hl_str_len(u_template)) && (hl_str_byte_at(u_template, hl_add_i64(u_i, 1, 2086L)) == 125))) {
                     hl_list_push(u_parts, (hl_str*)&HLC_LIT_209);
-                    u_i = hl_add_i64(u_i, 2, 2092L);
+                    u_i = hl_add_i64(u_i, 2, 2088L);
                 } else {
                     hl_list_push(u_parts, (hl_str*)&HLC_LIT_209);
-                    u_i = hl_add_i64(u_i, 1, 2096L);
+                    u_i = hl_add_i64(u_i, 1, 2092L);
                 }
             } else {
                 if ((u_c == 34)) {
                     hl_list_push(u_parts, (hl_str*)&HLC_LIT_4160);
-                    u_i = hl_add_i64(u_i, 1, 2101L);
+                    u_i = hl_add_i64(u_i, 1, 2097L);
                 } else {
                     if ((u_c == 92)) {
                         hl_list_push(u_parts, (hl_str*)&HLC_LIT_4161);
-                        u_i = hl_add_i64(u_i, 1, 2105L);
+                        u_i = hl_add_i64(u_i, 1, 2101L);
                     } else {
                         if ((u_c == 37)) {
                             hl_list_push(u_parts, (hl_str*)&HLC_LIT_299);
-                            u_i = hl_add_i64(u_i, 1, 2121L);
+                            u_i = hl_add_i64(u_i, 1, 2117L);
                         } else {
-                            if ((((u_c == 36) && (hl_add_i64(u_i, 1, 2122L) < hl_str_len(u_template))) && (hl_str_byte_at(u_template, hl_add_i64(u_i, 1, 2122L)) == 123))) {
-                                int64_t u_j_2 = hl_add_i64(u_i, 2, 2127L);
+                            if ((((u_c == 36) && (hl_add_i64(u_i, 1, 2118L) < hl_str_len(u_template))) && (hl_str_byte_at(u_template, hl_add_i64(u_i, 1, 2118L)) == 123))) {
+                                int64_t u_j_2 = hl_add_i64(u_i, 2, 2123L);
                                 while (((u_j_2 < hl_str_len(u_template)) && (hl_str_byte_at(u_template, u_j_2) != 125))) {
-                                    u_j_2 = hl_add_i64(u_j_2, 1, 2129L);
+                                    u_j_2 = hl_add_i64(u_j_2, 1, 2125L);
                                 }
-                                hl_str* u_body_2 __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_template, hl_add_i64(u_i, 2, 2131L), u_j_2);
+                                hl_str* u_body_2 __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_template, hl_add_i64(u_i, 2, 2127L), u_j_2);
                                 int64_t u_n_2 = hl_str_to_int(u_body_2);
                                 if ((u_n_2 >= 0)) {
                                     hl_str* hlc_h_8345 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5232;
@@ -40093,10 +40092,10 @@ hl_str* usf_translate_asm_template(hl_str* u_template_p) {
                                     hl_str* hlc_h_8347 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5232;
                                     hl_list_push(u_parts, hl_str_concat_grow(hlc_h_8347, u_body_2));
                                 }
-                                u_i = hl_add_i64(u_j_2, 1, 2142L);
+                                u_i = hl_add_i64(u_j_2, 1, 2138L);
                             } else {
-                                hl_list_push(u_parts, hl_str_slice(u_template, u_i, hl_add_i64(u_i, 1, 2148L)));
-                                u_i = hl_add_i64(u_i, 1, 2149L);
+                                hl_list_push(u_parts, hl_str_slice(u_template, u_i, hl_add_i64(u_i, 1, 2144L)));
+                                u_i = hl_add_i64(u_i, 1, 2145L);
                             }
                         }
                     }
@@ -40141,21 +40140,21 @@ hl_str* usf_c_str_literal(hl_str* u_s_p) {
                         } else {
                             if (((u_c < 32) || (u_c > 126))) {
                                 hl_str* hlc_h_8350 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4164;
-                                hl_str* hlc_h_8351 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_mod_i64(hl_div_i64(u_c, 64, 2189L), 8, 2189L));
+                                hl_str* hlc_h_8351 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_mod_i64(hl_div_i64(u_c, 64, 2185L), 8, 2185L));
                                 hl_str* hlc_h_8352 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8350, hlc_h_8351);
-                                hl_str* hlc_h_8353 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_mod_i64(hl_div_i64(u_c, 8, 2189L), 8, 2189L));
+                                hl_str* hlc_h_8353 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_mod_i64(hl_div_i64(u_c, 8, 2185L), 8, 2185L));
                                 hl_str* hlc_h_8354 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8352, hlc_h_8353);
-                                hl_str* hlc_h_8355 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_mod_i64(u_c, 8, 2189L));
+                                hl_str* hlc_h_8355 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_mod_i64(u_c, 8, 2185L));
                                 hl_list_push(u_parts, hl_str_concat_grow(hlc_h_8354, hlc_h_8355));
                             } else {
-                                hl_list_push(u_parts, hl_str_slice(u_s, u_i, hl_add_i64(u_i, 1, 2191L)));
+                                hl_list_push(u_parts, hl_str_slice(u_s, u_i, hl_add_i64(u_i, 1, 2187L)));
                             }
                         }
                     }
                 }
             }
         }
-        u_i = hl_add_i64(u_i, 1, 2193L);
+        u_i = hl_add_i64(u_i, 1, 2189L);
     }
     hl_list_push(u_parts, (hl_str*)&HLC_LIT_52);
     hl_str* hlc_h_8356 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
@@ -40168,8 +40167,8 @@ void usf_gen_stmts(Ctx* u_ctx_p, hl_list* u_stmts_p, hl_str* u_ind_p) {
     hl_str* u_ind __attribute__((cleanup(hl_cleanup_str))) = u_ind_p;
     int64_t u_i = 0;
     while ((u_i < hl_list_len(u_stmts))) {
-        usf_gen_stmt(hl_retain(u_ctx), hl_list_get_i64(u_stmts, u_i, 2202L), hl_retain(u_ind));
-        u_i = hl_add_i64(u_i, 1, 2203L);
+        usf_gen_stmt(hl_retain(u_ctx), hl_list_get_i64(u_stmts, u_i, 2198L), hl_retain(u_ind));
+        u_i = hl_add_i64(u_i, 1, 2199L);
     }
 }
 
@@ -40182,9 +40181,9 @@ void usf_gen_assign(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
     usf_collect_hoist(hl_retain(u_ctx), u_tgt);
     usf_hoist_all(hl_retain(u_ctx), hl_retain((u_ctx)->f_out), hl_retain(u_ind));
     hl_str* hlc_h_8357 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_63;
-    if ((((((((hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2227L)))->f_kind, hlc_h_8357) && ({ hl_str* hlc_h_8358 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_48; hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2228L)))->f_t, hlc_h_8358); })) && ({ hl_str* hlc_h_8359 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (hl_str_eq((u_s)->f_rpred, hlc_h_8359) || (u_s)->f_rp_elided); })) && ({ hl_str* hlc_h_8360 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_231; hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2230L)))->f_kind, hlc_h_8360); })) && ({ hl_str* hlc_h_8361 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_295; hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2231L)))->f_op, hlc_h_8361); })) && ({ hl_str* hlc_h_8362 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124; (!hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2232L)))->f_t, hlc_h_8362)); })) && ({ hl_str* hlc_h_8363 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_63; hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2233L)))->f_left, 2233L)))->f_kind, hlc_h_8363); })) && hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2234L)))->f_left, 2234L)))->f_name, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2235L)))->f_name))) {
-        hl_str* u_ocn __attribute__((cleanup(hl_cleanup_str))) = usf_local_c(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2236L)))->f_name));
-        hl_str* u_bexpr __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2237L)))->f_right);
+    if ((((((((hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2223L)))->f_kind, hlc_h_8357) && ({ hl_str* hlc_h_8358 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_48; hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2224L)))->f_t, hlc_h_8358); })) && ({ hl_str* hlc_h_8359 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (hl_str_eq((u_s)->f_rpred, hlc_h_8359) || (u_s)->f_rp_elided); })) && ({ hl_str* hlc_h_8360 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_231; hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2226L)))->f_kind, hlc_h_8360); })) && ({ hl_str* hlc_h_8361 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_295; hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2227L)))->f_op, hlc_h_8361); })) && ({ hl_str* hlc_h_8362 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124; (!hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2228L)))->f_t, hlc_h_8362)); })) && ({ hl_str* hlc_h_8363 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_63; hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2229L)))->f_left, 2229L)))->f_kind, hlc_h_8363); })) && hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2230L)))->f_left, 2230L)))->f_name, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2231L)))->f_name))) {
+        hl_str* u_ocn __attribute__((cleanup(hl_cleanup_str))) = usf_local_c(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2232L)))->f_name));
+        hl_str* u_bexpr __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2233L)))->f_right);
         hl_str* hlc_h_8364 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, u_ocn);
         hl_str* hlc_h_8365 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5234;
         hl_str* hlc_h_8366 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8364, hlc_h_8365);
@@ -40200,7 +40199,7 @@ void usf_gen_assign(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
     }
     hl_str* u_v __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), (u_s)->f_value);
     hl_str* hlc_h_8372 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124;
-    if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2248L)))->f_t, hlc_h_8372)) {
+    if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, (u_s)->f_value, 2244L)))->f_t, hlc_h_8372)) {
         hl_str* hlc_h_8373 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, u_v);
         hl_str* hlc_h_8374 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
         hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8373, hlc_h_8374));
@@ -40212,7 +40211,7 @@ void usf_gen_assign(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
     hl_str* hlc_h_8375 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
     if (((!hl_str_eq((u_s)->f_rpred, hlc_h_8375)) && (!(u_s)->f_rp_elided))) {
         hl_str* u_gt __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_tmp(hl_retain(u_ctx), (hl_str*)&HLC_LIT_5235);
-        hl_str* u_tgt_tg __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2261L)))->f_t);
+        hl_str* u_tgt_tg __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2257L)))->f_t);
         hl_str* u_wrappedg __attribute__((cleanup(hl_cleanup_str))) = usf_own_wrap(hl_retain(u_ctx), hl_retain(u_tgt_tg), hl_retain(u_v), u_fresh);
         hl_str* hlc_h_8376 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_tgt_tg));
         hl_str* hlc_h_8377 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, hlc_h_8376);
@@ -40225,17 +40224,17 @@ void usf_gen_assign(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
         hl_str* hlc_h_8384 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4253;
         hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8383, hlc_h_8384));
         hl_str* hlc_h_8385 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_734;
-        hl_str* hlc_h_8386 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8385, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2264L)))->f_name);
+        hl_str* hlc_h_8386 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8385, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2260L)))->f_name);
         hl_str* hlc_h_8387 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
         hl_str* u_whatg __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8386, hlc_h_8387);
         hl_str* hlc_h_8388 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_211;
-        if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2265L)))->f_kind, hlc_h_8388)) {
-            StructInfo* u_stg __attribute__((cleanup(hl_cleanup_StructInfo))) = usf_resolve_struct(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2266L)))->f_left, 2266L)))->f_t));
+        if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2261L)))->f_kind, hlc_h_8388)) {
+            StructInfo* u_stg __attribute__((cleanup(hl_cleanup_StructInfo))) = usf_resolve_struct(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2262L)))->f_left, 2262L)))->f_t));
             hl_str* hlc_h_8389 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_926;
             hl_str* hlc_h_8390 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8389, (u_stg)->f_name);
             hl_str* hlc_h_8391 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_222;
             hl_str* hlc_h_8392 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8390, hlc_h_8391);
-            hl_str* hlc_h_8393 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8392, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2267L)))->f_name);
+            hl_str* hlc_h_8393 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8392, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2263L)))->f_name);
             hl_str* hlc_h_8394 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
             { hl_str* __hl_old = u_whatg; u_whatg = hl_str_concat_grow(hlc_h_8393, hlc_h_8394); hl_str_release(__hl_old); }
         }
@@ -40254,9 +40253,9 @@ void usf_gen_assign(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
         u_fresh = true;
     }
     hl_str* hlc_h_8403 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_63;
-    if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2276L)))->f_kind, hlc_h_8403)) {
-        hl_str* u_cn __attribute__((cleanup(hl_cleanup_str))) = usf_local_c(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2277L)))->f_name));
-        hl_str* u_tgt_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2278L)))->f_t);
+    if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2272L)))->f_kind, hlc_h_8403)) {
+        hl_str* u_cn __attribute__((cleanup(hl_cleanup_str))) = usf_local_c(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2273L)))->f_name));
+        hl_str* u_tgt_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2274L)))->f_t);
         if (usf_is_ptr_t(hl_retain(u_ctx), hl_retain(u_tgt_t))) {
             hl_str* u_wrapped __attribute__((cleanup(hl_cleanup_str))) = usf_own_wrap(hl_retain(u_ctx), hl_retain(u_tgt_t), hl_retain(u_v), u_fresh);
             hl_str* hlc_h_8404 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5171;
@@ -40288,11 +40287,11 @@ void usf_gen_assign(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
         }
     } else {
         hl_str* hlc_h_8427 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_211;
-        if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2289L)))->f_kind, hlc_h_8427)) {
-            hl_str* u_base_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2290L)))->f_left, 2290L)))->f_t);
-            hl_str* u_base __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2291L)))->f_left);
-            hl_str* u_ftype __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2292L)))->f_t);
-            hl_str* u_fname __attribute__((cleanup(hl_cleanup_str))) = usf_c_field_name(hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2293L)))->f_name));
+        if (hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2285L)))->f_kind, hlc_h_8427)) {
+            hl_str* u_base_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2286L)))->f_left, 2286L)))->f_t);
+            hl_str* u_base __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2287L)))->f_left);
+            hl_str* u_ftype __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2288L)))->f_t);
+            hl_str* u_fname __attribute__((cleanup(hl_cleanup_str))) = usf_c_field_name(hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2289L)))->f_name));
             if (usf_is_ptr_t(hl_retain(u_ctx), hl_retain(u_ftype))) {
                 hl_str* u_bt __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_tmp(hl_retain(u_ctx), (hl_str*)&HLC_LIT_5238);
                 hl_str* u_wrapped_2 __attribute__((cleanup(hl_cleanup_str))) = usf_own_wrap(hl_retain(u_ctx), hl_retain(u_ftype), hl_retain(u_v), u_fresh);
@@ -40352,11 +40351,11 @@ void usf_gen_assign(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
             }
         } else {
             hl_str* hlc_h_8475 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_63;
-            if ((hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2311L)))->f_left, 2311L)))->f_kind, hlc_h_8475) && usf_is_stack_var(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2311L)))->f_left, 2311L)))->f_name)))) {
-                hl_str* u_sarr __attribute__((cleanup(hl_cleanup_str))) = usf_local_c(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2312L)))->f_left, 2312L)))->f_name));
-                hl_str* u_sidx __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2313L)))->f_right);
-                int64_t u_scap = usf_stack_cap_of(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2314L)))->f_left, 2314L)))->f_name));
-                hl_str* u_set_suffix __attribute__((cleanup(hl_cleanup_str))) = usf_stack_elem_suffix(usf_list_elem_t(hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2315L)))->f_left, 2315L)))->f_t)));
+            if ((hl_str_eq(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2307L)))->f_left, 2307L)))->f_kind, hlc_h_8475) && usf_is_stack_var(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2307L)))->f_left, 2307L)))->f_name)))) {
+                hl_str* u_sarr __attribute__((cleanup(hl_cleanup_str))) = usf_local_c(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2308L)))->f_left, 2308L)))->f_name));
+                hl_str* u_sidx __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2309L)))->f_right);
+                int64_t u_scap = usf_stack_cap_of(hl_retain(u_ctx), hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2310L)))->f_left, 2310L)))->f_name));
+                hl_str* u_set_suffix __attribute__((cleanup(hl_cleanup_str))) = usf_stack_elem_suffix(usf_list_elem_t(hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2311L)))->f_left, 2311L)))->f_t)));
                 hl_str* hlc_h_8476 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5078;
                 hl_str* hlc_h_8477 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_ind, hlc_h_8476);
                 hl_str* hlc_h_8478 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8477, u_set_suffix);
@@ -40383,9 +40382,9 @@ void usf_gen_assign(Ctx* u_ctx_p, StmtN* u_s_p, hl_str* u_ind_p) {
                 usf_clear_hoists(hl_retain(u_ctx));
                 return;
             }
-            hl_str* u_elem_t __attribute__((cleanup(hl_cleanup_str))) = usf_list_elem_t(hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2321L)))->f_left, 2321L)))->f_t));
-            hl_str* u_lst __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2322L)))->f_left);
-            hl_str* u_idx __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2323L)))->f_right);
+            hl_str* u_elem_t __attribute__((cleanup(hl_cleanup_str))) = usf_list_elem_t(hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2317L)))->f_left, 2317L)))->f_t));
+            hl_str* u_lst __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2318L)))->f_left);
+            hl_str* u_idx __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), ((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_tgt, 2319L)))->f_right);
             int64_t u_akind2 = usf_elem_store_kind(usf_inst_t(hl_retain(u_ctx), hl_retain(u_elem_t)));
             if ((u_akind2 != 0)) {
                 hl_str* hlc_h_8497 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5107;
@@ -40483,14 +40482,14 @@ void usf_gen_param_locals(Ctx* u_ctx_p, FnInfo* u_f_p, hl_list* u_ptypes_c_p, hl
     hl_list* u_sig_params __attribute__((cleanup(hl_cleanup_list))) = u_sig_params_p;
     int64_t u_i = 0;
     while ((u_i < hl_list_len((u_f)->f_params))) {
-        hl_str* u_cn __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_local(hl_retain(u_ctx), hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_f)->f_params, u_i, 2370L))));
+        hl_str* u_cn __attribute__((cleanup(hl_cleanup_str))) = usf_fresh_local(hl_retain(u_ctx), hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_f)->f_params, u_i, 2366L))));
         hl_list_push(u_param_local_names, hl_retain(u_cn));
         hl_str* hlc_h_8539 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-        hl_str* hlc_h_8540 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat((hl_str*)hl_unbox_ptr(hl_list_get(u_ptypes_c, u_i, 2372L)), hlc_h_8539);
+        hl_str* hlc_h_8540 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat((hl_str*)hl_unbox_ptr(hl_list_get(u_ptypes_c, u_i, 2368L)), hlc_h_8539);
         hl_str* hlc_h_8541 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8540, u_cn);
         hl_str* hlc_h_8542 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5239;
         hl_list_push(u_sig_params, hl_str_concat_grow(hlc_h_8541, hlc_h_8542));
-        u_i = hl_add_i64(u_i, 1, 2373L);
+        u_i = hl_add_i64(u_i, 1, 2369L);
     }
 }
 
@@ -40501,8 +40500,8 @@ void usf_emit_param_local_decls(Ctx* u_ctx_p, FnInfo* u_f_p, hl_list* u_inst_pty
     hl_list* u_param_local_names __attribute__((cleanup(hl_cleanup_list))) = u_param_local_names_p;
     int64_t u_i = 0;
     while ((u_i < hl_list_len((u_f)->f_params))) {
-        hl_str* u_cn __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_param_local_names, u_i, 2382L)));
-        hl_str* u_pt __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_inst_ptypes, u_i, 2383L)));
+        hl_str* u_cn __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_param_local_names, u_i, 2378L)));
+        hl_str* u_pt __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_inst_ptypes, u_i, 2379L)));
         if (usf_is_ptr_t(hl_retain(u_ctx), hl_retain(u_pt))) {
             hl_str* hlc_h_8543 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4288;
             hl_str* hlc_h_8544 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_pt));
@@ -40532,7 +40531,7 @@ void usf_emit_param_local_decls(Ctx* u_ctx_p, FnInfo* u_f_p, hl_list* u_inst_pty
             hl_str* hlc_h_8566 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5240;
             hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8565, hlc_h_8566));
         }
-        u_i = hl_add_i64(u_i, 1, 2390L);
+        u_i = hl_add_i64(u_i, 1, 2386L);
     }
 }
 
@@ -40547,7 +40546,7 @@ bool usf_stmts_have_elisions(Ctx* u_ctx_p, hl_list* u_stmts_p) {
     hl_list* u_stmts __attribute__((cleanup(hl_cleanup_list))) = u_stmts_p;
     int64_t u_i = 0;
     while ((u_i < hl_list_len(u_stmts))) {
-        StmtN* u_s __attribute__((cleanup(hl_cleanup_StmtN))) = hl_retain((StmtN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_stmts, hl_list_get_i64(u_stmts, u_i, 2408L), 2408L)));
+        StmtN* u_s __attribute__((cleanup(hl_cleanup_StmtN))) = hl_retain((StmtN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_stmts, hl_list_get_i64(u_stmts, u_i, 2404L), 2404L)));
         if (usf_stmt_exprs_have_elisions(hl_retain(u_ctx), (u_s)->f_value)) {
             return true;
         }
@@ -40571,7 +40570,7 @@ bool usf_stmts_have_elisions(Ctx* u_ctx_p, hl_list* u_stmts_p) {
         if (usf_stmts_have_elisions(hl_retain(u_ctx), hl_retain((u_s)->f_else_body))) {
             return true;
         }
-        u_i = hl_add_i64(u_i, 1, 2432L);
+        u_i = hl_add_i64(u_i, 1, 2428L);
     }
     return false;
 }
@@ -40588,7 +40587,7 @@ bool usf_exprs_have_elisions(Ctx* u_ctx_p, int64_t u_e_p) {
     if ((u_e < 0)) {
         return false;
     }
-    ExprN* u_n __attribute__((cleanup(hl_cleanup_ExprN))) = hl_retain((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 2445L)));
+    ExprN* u_n __attribute__((cleanup(hl_cleanup_ExprN))) = hl_retain((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 2441L)));
     if ((((u_n)->f_ovf_safe || (u_n)->f_div_safe) || (u_n)->f_bnd_safe)) {
         return true;
     }
@@ -40602,21 +40601,21 @@ bool usf_exprs_have_elisions(Ctx* u_ctx_p, int64_t u_e_p) {
     if ((!hl_str_eq((u_n)->f_kind, hlc_h_8567))) {
         int64_t u_i = 0;
         while ((u_i < hl_list_len((u_n)->f_args))) {
-            if (usf_exprs_have_elisions(hl_retain(u_ctx), hl_list_get_i64((u_n)->f_args, u_i, 2462L))) {
+            if (usf_exprs_have_elisions(hl_retain(u_ctx), hl_list_get_i64((u_n)->f_args, u_i, 2458L))) {
                 return true;
             }
-            u_i = hl_add_i64(u_i, 1, 2465L);
+            u_i = hl_add_i64(u_i, 1, 2461L);
         }
     }
     hl_str* hlc_h_8568 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_21;
     if (hl_str_eq((u_n)->f_kind, hlc_h_8568)) {
         int64_t u_a = 0;
         while ((u_a < hl_list_len((u_n)->f_args))) {
-            MatchArm* u_arm __attribute__((cleanup(hl_cleanup_MatchArm))) = hl_retain((MatchArm*)hl_unbox_ptr(hl_list_get((u_ctx)->f_match_arms, hl_list_get_i64((u_n)->f_args, u_a, 2471L), 2471L)));
+            MatchArm* u_arm __attribute__((cleanup(hl_cleanup_MatchArm))) = hl_retain((MatchArm*)hl_unbox_ptr(hl_list_get((u_ctx)->f_match_arms, hl_list_get_i64((u_n)->f_args, u_a, 2467L), 2467L)));
             if (usf_exprs_have_elisions(hl_retain(u_ctx), (u_arm)->f_body)) {
                 return true;
             }
-            u_a = hl_add_i64(u_a, 1, 2475L);
+            u_a = hl_add_i64(u_a, 1, 2471L);
         }
     }
     return false;

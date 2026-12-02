@@ -661,19 +661,14 @@ fn gen_match_expr(ctx: Ctx, e: int) -> str {
     # restoration, post-match references to an outer binding with the
     # same name as an arm binding resolved to the arm's now-dead C name
     # — producing `error: 'u_x_3' undeclared` from gcc. Snapshot
-    # `gen_locals` BEFORE the arm-binding loop and restore it AFTER, so
-    # post-match references resolve back to the outer binding's C name.
+    # `gen_locals` BEFORE the arm's binding loop and restore it AFTER the
+    # arm body is generated (per arm, not once for the whole match: the
+    # arms are alternative branches, so an earlier arm's binding must not
+    # resolve a same-named outer variable inside a later arm — that
+    # emitted a reference to a C local declared in the other branch).
     # (`gen_counts` is NOT restored — arm bindings still consumed unique
     # counter values, so a later `let` with the same HLS name gets a
     # fresh C name that does not collide with the arm's.)
-    let saved_locals: map[str, str] = map_new()
-    let saved_keys: list[str] = ctx.gen_locals.keys()
-    let mut si: int = 0
-    while si < saved_keys.len() {
-        let sk: str = saved_keys.get(si)
-        saved_locals.set(sk, ctx.gen_locals.get_or(sk, ""))
-        si = si + 1
-    }
     # The statement expression uses a tmp variable for the scrutinee.
     # Stage 8-beta: when the scrutinee is a FRESH value (call result,
     # literal, ...), this tmp owns it — a cleanup attribute releases it
@@ -711,6 +706,13 @@ fn gen_match_expr(ctx: Ctx, e: int) -> str {
     while i < ctx.exprs[e].args.len() {
         let arm_idx: int = ctx.exprs[e].args.get(i)
         let arm: MatchArm = ctx.match_arms.get(arm_idx)
+        let arm_locals: map[str, str] = map_new()
+        let arm_keys: list[str] = ctx.gen_locals.keys()
+        let mut aki: int = 0
+        while aki < arm_keys.len() {
+            arm_locals.set(arm_keys.get(aki), ctx.gen_locals.get_or(arm_keys.get(aki), ""))
+            aki = aki + 1
+        }
         if arm.pat_kind == "wildcard" {
             has_wildcard = true
             block.push("    else {")
@@ -785,6 +787,7 @@ fn gen_match_expr(ctx: Ctx, e: int) -> str {
             }
             block.push("    }")
         }
+        ctx.gen_locals = arm_locals
         i = i + 1
     }
     # Only emit the fall-through "no arm matched" trap when no wildcard arm
@@ -796,13 +799,6 @@ fn gen_match_expr(ctx: Ctx, e: int) -> str {
         block.push("    hlc_m_r;")
     }
     block.push("})")
-    # BUG (deep-scan-5): restore gen_locals to the pre-match state so
-    # post-match references to outer bindings (that may have been
-    # shadowed by arm bindings) resolve back to the outer binding's
-    # C name. The arm bindings' C names went out of scope when the
-    # statement expression exited; without this restore, local_c(name)
-    # would return those dead names and gcc would fail.
-    ctx.gen_locals = saved_locals
     # Append the block to the output (as a multi-line statement expression
     # embedded in the surrounding expression). We need to return the joined
     # string for inline use. Statement expressions can span lines.
