@@ -40630,6 +40630,16 @@ bool usf_stmts_have_elisions(Ctx* u_ctx_p, hl_list* u_stmts_p) {
         if (usf_stmt_exprs_have_elisions(hl_retain(u_ctx), (u_s)->f_e)) {
             return true;
         }
+        hl_str* hlc_h_8590 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_26;
+        if (hl_str_eq((u_s)->f_kind, hlc_h_8590)) {
+            int64_t u_ao = 0;
+            while ((u_ao < hl_list_len((u_s)->f_asm_operands))) {
+                if (usf_exprs_have_elisions(hl_retain(u_ctx), ((AsmOperand*)hl_unbox_ptr(hl_list_get((u_s)->f_asm_operands, u_ao, 2444L)))->f_expr_idx)) {
+                    return true;
+                }
+                u_ao = hl_add_i64(u_ao, 1, 2447L);
+            }
+        }
         if (((u_s)->f_target >= 0)) {
             if (usf_exprs_have_elisions(hl_retain(u_ctx), (u_s)->f_target)) {
                 return true;
@@ -40641,7 +40651,7 @@ bool usf_stmts_have_elisions(Ctx* u_ctx_p, hl_list* u_stmts_p) {
         if (usf_stmts_have_elisions(hl_retain(u_ctx), hl_retain((u_s)->f_else_body))) {
             return true;
         }
-        u_i = hl_add_i64(u_i, 1, 2448L);
+        u_i = hl_add_i64(u_i, 1, 2461L);
     }
     return false;
 }
@@ -40658,7 +40668,7 @@ bool usf_exprs_have_elisions(Ctx* u_ctx_p, int64_t u_e_p) {
     if ((u_e < 0)) {
         return false;
     }
-    ExprN* u_n __attribute__((cleanup(hl_cleanup_ExprN))) = hl_retain((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 2461L)));
+    ExprN* u_n __attribute__((cleanup(hl_cleanup_ExprN))) = hl_retain((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 2474L)));
     if ((((u_n)->f_ovf_safe || (u_n)->f_div_safe) || (u_n)->f_bnd_safe)) {
         return true;
     }
@@ -40668,25 +40678,25 @@ bool usf_exprs_have_elisions(Ctx* u_ctx_p, int64_t u_e_p) {
     if (usf_exprs_have_elisions(hl_retain(u_ctx), (u_n)->f_right)) {
         return true;
     }
-    hl_str* hlc_h_8590 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_21;
-    if ((!hl_str_eq((u_n)->f_kind, hlc_h_8590))) {
+    hl_str* hlc_h_8591 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_21;
+    if ((!hl_str_eq((u_n)->f_kind, hlc_h_8591))) {
         int64_t u_i = 0;
         while ((u_i < hl_list_len((u_n)->f_args))) {
-            if (usf_exprs_have_elisions(hl_retain(u_ctx), hl_list_get_i64((u_n)->f_args, u_i, 2478L))) {
+            if (usf_exprs_have_elisions(hl_retain(u_ctx), hl_list_get_i64((u_n)->f_args, u_i, 2491L))) {
                 return true;
             }
-            u_i = hl_add_i64(u_i, 1, 2481L);
+            u_i = hl_add_i64(u_i, 1, 2494L);
         }
     }
-    hl_str* hlc_h_8591 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_21;
-    if (hl_str_eq((u_n)->f_kind, hlc_h_8591)) {
+    hl_str* hlc_h_8592 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_21;
+    if (hl_str_eq((u_n)->f_kind, hlc_h_8592)) {
         int64_t u_a = 0;
         while ((u_a < hl_list_len((u_n)->f_args))) {
-            MatchArm* u_arm __attribute__((cleanup(hl_cleanup_MatchArm))) = hl_retain((MatchArm*)hl_unbox_ptr(hl_list_get((u_ctx)->f_match_arms, hl_list_get_i64((u_n)->f_args, u_a, 2487L), 2487L)));
+            MatchArm* u_arm __attribute__((cleanup(hl_cleanup_MatchArm))) = hl_retain((MatchArm*)hl_unbox_ptr(hl_list_get((u_ctx)->f_match_arms, hl_list_get_i64((u_n)->f_args, u_a, 2500L), 2500L)));
             if (usf_exprs_have_elisions(hl_retain(u_ctx), (u_arm)->f_body)) {
                 return true;
             }
-            u_a = hl_add_i64(u_a, 1, 2491L);
+            u_a = hl_add_i64(u_a, 1, 2504L);
         }
     }
     return false;
@@ -40699,68 +40709,68 @@ void usf_gen_fn_body(Ctx* u_ctx_p, hl_str* u_key_p) {
     if ((u_f)->f_is_extern) {
         usf_gen_reset_fn(hl_retain(u_ctx));
         hl_list* u_ptypes_c __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8592 = hl_list_new(hl_str_release);
-    hlc_ll_8592;
+    hl_list* hlc_ll_8593 = hl_list_new(hl_str_release);
+    hlc_ll_8593;
 });
         int64_t u_i = 0;
         while ((u_i < hl_list_len((u_f)->f_params))) {
             hl_list_push(u_ptypes_c, usf_c_type(hl_retain(u_ctx), hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_f)->f_ptypes, u_i, 18L)))));
             u_i = hl_add_i64(u_i, 1, 19L);
         }
-        hl_str* hlc_h_8593 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain((u_f)->f_ret));
-        hl_str* hlc_h_8594 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-        hl_str* hlc_h_8595 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8593, hlc_h_8594);
-        hl_str* hlc_h_8596 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8595, (u_f)->f_name);
-        hl_str* hlc_h_8597 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-        hl_str* u_sig __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8596, hlc_h_8597);
+        hl_str* hlc_h_8594 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain((u_f)->f_ret));
+        hl_str* hlc_h_8595 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+        hl_str* hlc_h_8596 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8594, hlc_h_8595);
+        hl_str* hlc_h_8597 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8596, (u_f)->f_name);
+        hl_str* hlc_h_8598 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+        hl_str* u_sig __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8597, hlc_h_8598);
         if ((hl_list_len(u_ptypes_c) == 0)) {
-            hl_str* hlc_h_8598 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5263;
-            u_sig = hl_str_concat_own(u_sig, hlc_h_8598);
+            hl_str* hlc_h_8599 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5263;
+            u_sig = hl_str_concat_own(u_sig, hlc_h_8599);
         } else {
-            hl_str* hlc_h_8599 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-            hl_str* hlc_h_8600 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_ptypes_c, hlc_h_8599);
-            hl_str* hlc_h_8601 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_sig, hlc_h_8600);
-            hl_str* hlc_h_8602 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-            { hl_str* __hl_old = u_sig; u_sig = hl_str_concat_grow(hlc_h_8601, hlc_h_8602); hl_str_release(__hl_old); }
+            hl_str* hlc_h_8600 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+            hl_str* hlc_h_8601 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_ptypes_c, hlc_h_8600);
+            hl_str* hlc_h_8602 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_sig, hlc_h_8601);
+            hl_str* hlc_h_8603 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+            { hl_str* __hl_old = u_sig; u_sig = hl_str_concat_grow(hlc_h_8602, hlc_h_8603); hl_str_release(__hl_old); }
         }
-        hl_str* hlc_h_8603 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-        hl_list_push((u_ctx)->f_out, hl_str_concat(u_sig, hlc_h_8603));
+        hl_str* hlc_h_8604 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+        hl_list_push((u_ctx)->f_out, hl_str_concat(u_sig, hlc_h_8604));
         hl_list_push((u_ctx)->f_out, (hl_str*)&HLC_LIT_1);
         return;
     }
     usf_gen_reset_fn(hl_retain(u_ctx));
-    { Ctx* hlc_fb_8604 = u_ctx;
-      hl_str* __hl_old = hlc_fb_8604->f_cur_fn;
-      hlc_fb_8604->f_cur_fn = hl_retain(u_key);
+    { Ctx* hlc_fb_8605 = u_ctx;
+      hl_str* __hl_old = hlc_fb_8605->f_cur_fn;
+      hlc_fb_8605->f_cur_fn = hl_retain(u_key);
       hl_str_release(__hl_old); }
-    bool u_map_open = ((u_ctx)->f_debug_mode && ({ hl_str* hlc_h_8605 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_f)->f_src_file, hlc_h_8605)); }));
+    bool u_map_open = ((u_ctx)->f_debug_mode && ({ hl_str* hlc_h_8606 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_f)->f_src_file, hlc_h_8606)); }));
     if (u_map_open) {
-        { Ctx* hlc_fb_8606 = u_ctx;
-          hl_str* __hl_old = hlc_fb_8606->f_cur_map_file;
-          hlc_fb_8606->f_cur_map_file = hl_retain((u_f)->f_src_file);
-          hl_str_release(__hl_old); }
-    } else {
         { Ctx* hlc_fb_8607 = u_ctx;
           hl_str* __hl_old = hlc_fb_8607->f_cur_map_file;
-          hlc_fb_8607->f_cur_map_file = (hl_str*)&HLC_LIT_1;
+          hlc_fb_8607->f_cur_map_file = hl_retain((u_f)->f_src_file);
+          hl_str_release(__hl_old); }
+    } else {
+        { Ctx* hlc_fb_8608 = u_ctx;
+          hl_str* __hl_old = hlc_fb_8608->f_cur_map_file;
+          hlc_fb_8608->f_cur_map_file = (hl_str*)&HLC_LIT_1;
           hl_str_release(__hl_old); }
     }
     if (u_map_open) {
-        hl_str* hlc_h_8608 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5188;
-        hl_str* hlc_h_8609 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_f)->f_line);
-        hl_str* hlc_h_8610 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8608, hlc_h_8609);
-        hl_str* hlc_h_8611 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-        hl_str* hlc_h_8612 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8610, hlc_h_8611);
-        hl_str* hlc_h_8613 __attribute__((cleanup(hl_cleanup_str))) = usf_c_path_lit(hl_retain((u_f)->f_src_file));
-        hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8612, hlc_h_8613));
+        hl_str* hlc_h_8609 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5188;
+        hl_str* hlc_h_8610 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_f)->f_line);
+        hl_str* hlc_h_8611 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8609, hlc_h_8610);
+        hl_str* hlc_h_8612 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+        hl_str* hlc_h_8613 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8611, hlc_h_8612);
+        hl_str* hlc_h_8614 __attribute__((cleanup(hl_cleanup_str))) = usf_c_path_lit(hl_retain((u_f)->f_src_file));
+        hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8613, hlc_h_8614));
     }
     hl_list* u_ptypes_c_2 __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8614 = hl_list_new(hl_str_release);
-    hlc_ll_8614;
-});
-    hl_list* u_inst_ptypes __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_8615 = hl_list_new(hl_str_release);
     hlc_ll_8615;
+});
+    hl_list* u_inst_ptypes __attribute__((cleanup(hl_cleanup_list))) = ({
+    hl_list* hlc_ll_8616 = hl_list_new(hl_str_release);
+    hlc_ll_8616;
 });
     int64_t u_i_2 = 0;
     while ((u_i_2 < hl_list_len((u_f)->f_params))) {
@@ -40769,65 +40779,65 @@ void usf_gen_fn_body(Ctx* u_ctx_p, hl_str* u_key_p) {
         u_i_2 = hl_add_i64(u_i_2, 1, 57L);
     }
     hl_list* u_param_local_names __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8616 = hl_list_new(hl_str_release);
-    hlc_ll_8616;
-});
-    hl_list* u_sig_params __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_8617 = hl_list_new(hl_str_release);
     hlc_ll_8617;
 });
+    hl_list* u_sig_params __attribute__((cleanup(hl_cleanup_list))) = ({
+    hl_list* hlc_ll_8618 = hl_list_new(hl_str_release);
+    hlc_ll_8618;
+});
     usf_gen_param_locals(hl_retain(u_ctx), hl_retain(u_f), hl_retain(u_ptypes_c_2), hl_retain(u_param_local_names), hl_retain(u_sig_params));
-    hl_str* hlc_h_8618 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4366;
-    hl_str* hlc_h_8619 __attribute__((cleanup(hl_cleanup_str))) = usf_c_fn_name(hl_retain(u_key));
-    hl_str* u_fname __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8618, hlc_h_8619);
-    hl_str* hlc_h_8620 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain((u_f)->f_ret));
-    hl_str* hlc_h_8621 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-    hl_str* hlc_h_8622 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8620, hlc_h_8621);
-    hl_str* hlc_h_8623 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8622, u_fname);
-    hl_str* hlc_h_8624 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-    hl_str* u_sig_2 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8623, hlc_h_8624);
+    hl_str* hlc_h_8619 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4366;
+    hl_str* hlc_h_8620 __attribute__((cleanup(hl_cleanup_str))) = usf_c_fn_name(hl_retain(u_key));
+    hl_str* u_fname __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8619, hlc_h_8620);
+    hl_str* hlc_h_8621 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain((u_f)->f_ret));
+    hl_str* hlc_h_8622 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+    hl_str* hlc_h_8623 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8621, hlc_h_8622);
+    hl_str* hlc_h_8624 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8623, u_fname);
+    hl_str* hlc_h_8625 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+    hl_str* u_sig_2 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8624, hlc_h_8625);
     if ((hl_list_len(u_sig_params) == 0)) {
-        hl_str* hlc_h_8625 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5263;
-        u_sig_2 = hl_str_concat_own(u_sig_2, hlc_h_8625);
+        hl_str* hlc_h_8626 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5263;
+        u_sig_2 = hl_str_concat_own(u_sig_2, hlc_h_8626);
     } else {
-        hl_str* hlc_h_8626 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-        hl_str* hlc_h_8627 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_sig_params, hlc_h_8626);
-        hl_str* hlc_h_8628 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_sig_2, hlc_h_8627);
-        hl_str* hlc_h_8629 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-        { hl_str* __hl_old = u_sig_2; u_sig_2 = hl_str_concat_grow(hlc_h_8628, hlc_h_8629); hl_str_release(__hl_old); }
+        hl_str* hlc_h_8627 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+        hl_str* hlc_h_8628 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_sig_params, hlc_h_8627);
+        hl_str* hlc_h_8629 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_sig_2, hlc_h_8628);
+        hl_str* hlc_h_8630 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+        { hl_str* __hl_old = u_sig_2; u_sig_2 = hl_str_concat_grow(hlc_h_8629, hlc_h_8630); hl_str_release(__hl_old); }
     }
     int64_t u_sig_start = hl_list_len((u_ctx)->f_out);
     hl_map_set((u_ctx)->f_lto_fn_start, hl_retain(u_key), hl_box_i64(u_sig_start));
-    hl_str* hlc_h_8630 __attribute__((cleanup(hl_cleanup_str))) = usf_fn_attr_prefix(hl_retain(u_ctx), hl_retain(u_f), hl_retain(u_key));
-    hl_str* hlc_h_8631 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8630, u_sig_2);
-    hl_str* hlc_h_8632 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5264;
-    hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8631, hlc_h_8632));
+    hl_str* hlc_h_8631 __attribute__((cleanup(hl_cleanup_str))) = usf_fn_attr_prefix(hl_retain(u_ctx), hl_retain(u_f), hl_retain(u_key));
+    hl_str* hlc_h_8632 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8631, u_sig_2);
+    hl_str* hlc_h_8633 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5264;
+    hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8632, hlc_h_8633));
     int64_t u_sig_line = u_sig_start;
     usf_emit_param_local_decls(hl_retain(u_ctx), hl_retain(u_f), hl_retain(u_inst_ptypes), hl_retain(u_param_local_names));
-    hl_str* hlc_h_8633 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4394;
-    int64_t u_entry_idx = usf_pgo_site(hl_retain(u_ctx), hl_str_concat_grow(hlc_h_8633, u_key));
+    hl_str* hlc_h_8634 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4394;
+    int64_t u_entry_idx = usf_pgo_site(hl_retain(u_ctx), hl_str_concat_grow(hlc_h_8634, u_key));
     if ((u_ctx)->f_pgo_gen) {
         if ((u_entry_idx >= usf_PGO_MAX_SITES())) {
             hl_panic_at((hl_str*)&HLC_LIT_5265, 104L);
         }
-        hl_str* hlc_h_8634 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5198;
-        hl_str* hlc_h_8635 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_entry_idx);
-        hl_str* hlc_h_8636 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8634, hlc_h_8635);
-        hl_str* hlc_h_8637 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5199;
-        hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8636, hlc_h_8637));
+        hl_str* hlc_h_8635 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5198;
+        hl_str* hlc_h_8636 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_entry_idx);
+        hl_str* hlc_h_8637 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8635, hlc_h_8636);
+        hl_str* hlc_h_8638 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5199;
+        hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8637, hlc_h_8638));
     }
     if ((u_f)->f_has_refinements) {
         int64_t u_ri = 0;
         while ((u_ri < hl_list_len((u_f)->f_params))) {
             hl_str* u_pn __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_f)->f_params, u_ri, 116L)));
             if (hl_map_has((u_f)->f_param_preds, u_pn)) {
-                hl_str* hlc_h_8638 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_164;
-                hl_str* hlc_h_8639 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8638, u_pn);
-                hl_str* hlc_h_8640 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_657;
-                hl_str* hlc_h_8641 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8639, hlc_h_8640);
-                hl_str* hlc_h_8642 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8641, (u_f)->f_name);
-                hl_str* hlc_h_8643 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
-                usf_emit_refine_check(hl_retain(u_ctx), ((hl_str*)hl_map_get_own((u_f)->f_param_preds, u_pn, (hl_str*)&HLC_LIT_1)), hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_param_local_names, u_ri, 119L))), hl_str_concat_grow(hlc_h_8642, hlc_h_8643), false, (hl_str*)&HLC_LIT_4310);
+                hl_str* hlc_h_8639 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_164;
+                hl_str* hlc_h_8640 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8639, u_pn);
+                hl_str* hlc_h_8641 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_657;
+                hl_str* hlc_h_8642 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8640, hlc_h_8641);
+                hl_str* hlc_h_8643 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8642, (u_f)->f_name);
+                hl_str* hlc_h_8644 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
+                usf_emit_refine_check(hl_retain(u_ctx), ((hl_str*)hl_map_get_own((u_f)->f_param_preds, u_pn, (hl_str*)&HLC_LIT_1)), hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_param_local_names, u_ri, 119L))), hl_str_concat_grow(hlc_h_8643, hlc_h_8644), false, (hl_str*)&HLC_LIT_4310);
             }
             u_ri = hl_add_i64(u_ri, 1, 122L);
         }
@@ -40841,34 +40851,34 @@ void usf_gen_fn_body(Ctx* u_ctx_p, hl_str* u_key_p) {
     }
     if (u_want_req_check) {
         hl_str* u_rc __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), (u_f)->f_requires_e);
-        hl_str* hlc_h_8644 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5226;
-        hl_str* hlc_h_8645 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8644, u_rc);
-        hl_str* hlc_h_8646 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5266;
-        hl_str* hlc_h_8647 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8645, hlc_h_8646);
-        hl_str* hlc_h_8648 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8647, (u_f)->f_name);
-        hl_str* hlc_h_8649 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5267;
-        hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8648, hlc_h_8649));
+        hl_str* hlc_h_8645 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5226;
+        hl_str* hlc_h_8646 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8645, u_rc);
+        hl_str* hlc_h_8647 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5266;
+        hl_str* hlc_h_8648 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8646, hlc_h_8647);
+        hl_str* hlc_h_8649 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8648, (u_f)->f_name);
+        hl_str* hlc_h_8650 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5267;
+        hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8649, hlc_h_8650));
     }
     if ((u_f)->f_attr_tail_call) {
-        { Ctx* hlc_fb_8650 = u_ctx;
-          hl_str* __hl_old = hlc_fb_8650->f_tail_label;
-          hlc_fb_8650->f_tail_label = (hl_str*)&HLC_LIT_5268;
-          hl_str_release(__hl_old); }
         { Ctx* hlc_fb_8651 = u_ctx;
-          hl_list* __hl_old = hlc_fb_8651->f_tail_params;
-          hlc_fb_8651->f_tail_params = hl_retain(u_param_local_names);
+          hl_str* __hl_old = hlc_fb_8651->f_tail_label;
+          hlc_fb_8651->f_tail_label = (hl_str*)&HLC_LIT_5268;
+          hl_str_release(__hl_old); }
+        { Ctx* hlc_fb_8652 = u_ctx;
+          hl_list* __hl_old = hlc_fb_8652->f_tail_params;
+          hlc_fb_8652->f_tail_params = hl_retain(u_param_local_names);
           hl_list_release(__hl_old); }
         hl_list_push((u_ctx)->f_out, (hl_str*)&HLC_LIT_5269);
     } else {
-        { Ctx* hlc_fb_8652 = u_ctx;
-          hl_str* __hl_old = hlc_fb_8652->f_tail_label;
-          hlc_fb_8652->f_tail_label = (hl_str*)&HLC_LIT_1;
+        { Ctx* hlc_fb_8653 = u_ctx;
+          hl_str* __hl_old = hlc_fb_8653->f_tail_label;
+          hlc_fb_8653->f_tail_label = (hl_str*)&HLC_LIT_1;
           hl_str_release(__hl_old); }
-        { Ctx* hlc_fb_8654 = u_ctx;
-          hl_list* __hl_old = hlc_fb_8654->f_tail_params;
-          hlc_fb_8654->f_tail_params = ({
-    hl_list* hlc_ll_8653 = hl_list_new(hl_str_release);
-    hlc_ll_8653;
+        { Ctx* hlc_fb_8655 = u_ctx;
+          hl_list* __hl_old = hlc_fb_8655->f_tail_params;
+          hlc_fb_8655->f_tail_params = ({
+    hl_list* hlc_ll_8654 = hl_list_new(hl_str_release);
+    hlc_ll_8654;
 });
           hl_list_release(__hl_old); }
     }
@@ -40878,23 +40888,23 @@ void usf_gen_fn_body(Ctx* u_ctx_p, hl_str* u_key_p) {
     if (u_map_open) {
         hl_list_push((u_ctx)->f_out, (hl_str*)&HLC_LIT_5270);
     }
-    { Ctx* hlc_fb_8655 = u_ctx;
-      hl_str* __hl_old = hlc_fb_8655->f_cur_map_file;
-      hlc_fb_8655->f_cur_map_file = (hl_str*)&HLC_LIT_1;
+    { Ctx* hlc_fb_8656 = u_ctx;
+      hl_str* __hl_old = hlc_fb_8656->f_cur_map_file;
+      hlc_fb_8656->f_cur_map_file = (hl_str*)&HLC_LIT_1;
       hl_str_release(__hl_old); }
     hl_map_set((u_ctx)->f_pgo_fn_sizes, hl_retain(u_key), hl_box_i64(hl_sub_i64(hl_list_len((u_ctx)->f_out), u_sig_start, 183L)));
-    hl_str* hlc_h_8656 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if ((hl_str_eq((u_f)->f_attr_inline, hlc_h_8656) && usf_pgo_fn_inline(hl_retain(u_ctx), hl_retain(u_key)))) {
-        hl_str* hlc_h_8657 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4401;
-        hl_list_set((u_ctx)->f_out, u_sig_line, hl_str_concat_grow(hlc_h_8657, (hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_out, u_sig_line, 185L))), 185L);
+    hl_str* hlc_h_8657 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if ((hl_str_eq((u_f)->f_attr_inline, hlc_h_8657) && usf_pgo_fn_inline(hl_retain(u_ctx), hl_retain(u_key)))) {
+        hl_str* hlc_h_8658 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4401;
+        hl_list_set((u_ctx)->f_out, u_sig_line, hl_str_concat_grow(hlc_h_8658, (hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_out, u_sig_line, 185L))), 185L);
     }
 }
 
 hl_list* usf_gen_struct_lines(Ctx* u_ctx_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8658 = hl_list_new(hl_str_release);
-    hlc_ll_8658;
+    hl_list* hlc_ll_8659 = hl_list_new(hl_str_release);
+    hlc_ll_8659;
 });
     hl_list* u_names __attribute__((cleanup(hl_cleanup_list))) = hl_map_keys((u_ctx)->f_structs);
     int64_t u_i = 0;
@@ -40902,8 +40912,8 @@ hl_list* usf_gen_struct_lines(Ctx* u_ctx_p) {
         StructInfo* u_st __attribute__((cleanup(hl_cleanup_StructInfo))) = ((StructInfo*)hl_map_get_own((u_ctx)->f_structs, (hl_str*)hl_unbox_ptr(hl_list_get(u_names, u_i, 194L)), usf_dummy_struct()));
         if ((hl_list_len((u_st)->f_typeparams) == 0)) {
             hl_list* u_empty_targs __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8659 = hl_list_new(hl_str_release);
-    hlc_ll_8659;
+    hl_list* hlc_ll_8660 = hl_list_new(hl_str_release);
+    hlc_ll_8660;
 });
             usf_concat_lines(hl_retain(u_out), usf_gen_one_struct_full(hl_retain(u_ctx), usf_c_esc_type_name(hl_retain((u_st)->f_name)), hl_retain(u_st), hl_retain(u_empty_targs)));
         }
@@ -40918,13 +40928,13 @@ hl_list* usf_gen_one_struct_full(Ctx* u_ctx_p, hl_str* u_c_name_p, StructInfo* u
     StructInfo* u_st __attribute__((cleanup(hl_cleanup_StructInfo))) = u_st_p;
     hl_list* u_targs __attribute__((cleanup(hl_cleanup_list))) = u_targs_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8660 = hl_list_new(hl_str_release);
-    hlc_ll_8660;
+    hl_list* hlc_ll_8661 = hl_list_new(hl_str_release);
+    hlc_ll_8661;
 });
-    hl_str* hlc_h_8661 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5271;
-    hl_str* hlc_h_8662 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8661, u_c_name);
-    hl_str* hlc_h_8663 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5264;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8662, hlc_h_8663));
+    hl_str* hlc_h_8662 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5271;
+    hl_str* hlc_h_8663 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8662, u_c_name);
+    hl_str* hlc_h_8664 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5264;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8663, hlc_h_8664));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5272);
     int64_t u_j = 0;
     while ((u_j < hl_list_len((u_st)->f_fields))) {
@@ -40935,29 +40945,29 @@ hl_list* usf_gen_one_struct_full(Ctx* u_ctx_p, hl_str* u_c_name_p, StructInfo* u
         } else {
             { hl_str* __hl_old = u_inst_ftype; u_inst_ftype = hl_retain(u_ftype); hl_str_release(__hl_old); }
         }
-        hl_str* hlc_h_8664 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-        hl_str* hlc_h_8665 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_inst_ftype));
-        hl_str* hlc_h_8666 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8664, hlc_h_8665);
-        hl_str* hlc_h_8667 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-        hl_str* hlc_h_8668 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8666, hlc_h_8667);
-        hl_str* hlc_h_8669 __attribute__((cleanup(hl_cleanup_str))) = usf_c_field_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_st)->f_fields, u_j, 224L))));
-        hl_str* hlc_h_8670 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8668, hlc_h_8669);
-        hl_str* hlc_h_8671 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8670, hlc_h_8671));
+        hl_str* hlc_h_8665 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+        hl_str* hlc_h_8666 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_inst_ftype));
+        hl_str* hlc_h_8667 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8665, hlc_h_8666);
+        hl_str* hlc_h_8668 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+        hl_str* hlc_h_8669 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8667, hlc_h_8668);
+        hl_str* hlc_h_8670 __attribute__((cleanup(hl_cleanup_str))) = usf_c_field_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_st)->f_fields, u_j, 224L))));
+        hl_str* hlc_h_8671 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8669, hlc_h_8670);
+        hl_str* hlc_h_8672 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8671, hlc_h_8672));
         u_j = hl_add_i64(u_j, 1, 225L);
     }
-    hl_str* hlc_h_8672 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4981;
-    hl_str* hlc_h_8673 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8672, u_c_name);
-    hl_str* hlc_h_8674 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8673, hlc_h_8674));
+    hl_str* hlc_h_8673 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4981;
+    hl_str* hlc_h_8674 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8673, u_c_name);
+    hl_str* hlc_h_8675 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8674, hlc_h_8675));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_1);
     hl_list* u_ptypes_c __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8675 = hl_list_new(hl_str_release);
-    hlc_ll_8675;
-});
-    hl_list* u_assigns __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_8676 = hl_list_new(hl_str_release);
     hlc_ll_8676;
+});
+    hl_list* u_assigns __attribute__((cleanup(hl_cleanup_list))) = ({
+    hl_list* hlc_ll_8677 = hl_list_new(hl_str_release);
+    hlc_ll_8677;
 });
     int64_t u_j2 = 0;
     while ((u_j2 < hl_list_len((u_st)->f_fields))) {
@@ -40969,41 +40979,41 @@ hl_list* usf_gen_one_struct_full(Ctx* u_ctx_p, hl_str* u_c_name_p, StructInfo* u
             { hl_str* __hl_old = u_inst_ftype_2; u_inst_ftype_2 = hl_retain(u_ftype_2); hl_str_release(__hl_old); }
         }
         hl_str* u_cfn __attribute__((cleanup(hl_cleanup_str))) = usf_c_field_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_st)->f_fields, u_j2, 245L))));
-        hl_str* hlc_h_8677 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_inst_ftype_2));
-        hl_str* hlc_h_8678 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-        hl_str* hlc_h_8679 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8677, hlc_h_8678);
-        hl_list_push(u_ptypes_c, hl_str_concat_grow(hlc_h_8679, u_cfn));
-        hl_str* hlc_h_8680 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5273;
-        hl_str* hlc_h_8681 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8680, u_cfn);
-        hl_str* hlc_h_8682 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4795;
-        hl_str* hlc_h_8683 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8681, hlc_h_8682);
-        hl_str* hlc_h_8684 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8683, u_cfn);
-        hl_str* hlc_h_8685 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-        hl_list_push(u_assigns, hl_str_concat_grow(hlc_h_8684, hlc_h_8685));
+        hl_str* hlc_h_8678 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_inst_ftype_2));
+        hl_str* hlc_h_8679 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+        hl_str* hlc_h_8680 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8678, hlc_h_8679);
+        hl_list_push(u_ptypes_c, hl_str_concat_grow(hlc_h_8680, u_cfn));
+        hl_str* hlc_h_8681 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5273;
+        hl_str* hlc_h_8682 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8681, u_cfn);
+        hl_str* hlc_h_8683 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4795;
+        hl_str* hlc_h_8684 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8682, hlc_h_8683);
+        hl_str* hlc_h_8685 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8684, u_cfn);
+        hl_str* hlc_h_8686 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+        hl_list_push(u_assigns, hl_str_concat_grow(hlc_h_8685, hlc_h_8686));
         u_j2 = hl_add_i64(u_j2, 1, 248L);
     }
-    hl_str* hlc_h_8686 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4954;
-    hl_str* hlc_h_8687 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8686, u_c_name);
-    hl_str* hlc_h_8688 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5274;
-    hl_str* hlc_h_8689 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8687, hlc_h_8688);
-    hl_str* hlc_h_8690 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8689, u_c_name);
-    hl_str* hlc_h_8691 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-    hl_str* hlc_h_8692 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8690, hlc_h_8691);
-    hl_str* hlc_h_8693 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-    hl_str* hlc_h_8694 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_ptypes_c, hlc_h_8693);
-    hl_str* hlc_h_8695 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8692, hlc_h_8694);
-    hl_str* hlc_h_8696 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4579;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8695, hlc_h_8696));
-    hl_str* hlc_h_8697 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-    hl_str* hlc_h_8698 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8697, u_c_name);
-    hl_str* hlc_h_8699 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4983;
-    hl_str* hlc_h_8700 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8698, hlc_h_8699);
-    hl_str* hlc_h_8701 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8700, u_c_name);
-    hl_str* hlc_h_8702 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4984;
-    hl_str* hlc_h_8703 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8701, hlc_h_8702);
-    hl_str* hlc_h_8704 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8703, u_c_name);
-    hl_str* hlc_h_8705 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4985;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8704, hlc_h_8705));
+    hl_str* hlc_h_8687 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4954;
+    hl_str* hlc_h_8688 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8687, u_c_name);
+    hl_str* hlc_h_8689 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5274;
+    hl_str* hlc_h_8690 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8688, hlc_h_8689);
+    hl_str* hlc_h_8691 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8690, u_c_name);
+    hl_str* hlc_h_8692 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+    hl_str* hlc_h_8693 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8691, hlc_h_8692);
+    hl_str* hlc_h_8694 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+    hl_str* hlc_h_8695 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_ptypes_c, hlc_h_8694);
+    hl_str* hlc_h_8696 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8693, hlc_h_8695);
+    hl_str* hlc_h_8697 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4579;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8696, hlc_h_8697));
+    hl_str* hlc_h_8698 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+    hl_str* hlc_h_8699 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8698, u_c_name);
+    hl_str* hlc_h_8700 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4983;
+    hl_str* hlc_h_8701 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8699, hlc_h_8700);
+    hl_str* hlc_h_8702 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8701, u_c_name);
+    hl_str* hlc_h_8703 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4984;
+    hl_str* hlc_h_8704 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8702, hlc_h_8703);
+    hl_str* hlc_h_8705 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8704, u_c_name);
+    hl_str* hlc_h_8706 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4985;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8705, hlc_h_8706));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_3209);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5275);
     int64_t u_gi = 0;
@@ -41011,20 +41021,20 @@ hl_list* usf_gen_one_struct_full(Ctx* u_ctx_p, hl_str* u_c_name_p, StructInfo* u
         if (hl_map_has((u_st)->f_field_preds, (hl_str*)hl_unbox_ptr(hl_list_get((u_st)->f_fields, u_gi, 260L)))) {
             hl_str* u_gtext __attribute__((cleanup(hl_cleanup_str))) = ((hl_str*)hl_map_get_own((u_st)->f_field_preds, (hl_str*)hl_unbox_ptr(hl_list_get((u_st)->f_fields, u_gi, 261L)), (hl_str*)&HLC_LIT_1));
             hl_str* u_grc __attribute__((cleanup(hl_cleanup_str))) = usf_refine_pred_cexpr(hl_retain(u_ctx), hl_retain(u_gtext), usf_c_field_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_st)->f_fields, u_gi, 262L)))));
-            hl_str* hlc_h_8706 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5226;
-            hl_str* hlc_h_8707 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8706, u_grc);
-            hl_str* hlc_h_8708 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5099;
-            hl_str* hlc_h_8709 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8707, hlc_h_8708);
-            hl_str* hlc_h_8710 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_929;
-            hl_str* hlc_h_8711 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8710, (u_st)->f_name);
-            hl_str* hlc_h_8712 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_223;
-            hl_str* hlc_h_8713 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8711, hlc_h_8712);
-            hl_str* hlc_h_8714 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8713, (hl_str*)hl_unbox_ptr(hl_list_get((u_st)->f_fields, u_gi, 264L)));
-            hl_str* hlc_h_8715 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
-            hl_str* hlc_h_8716 __attribute__((cleanup(hl_cleanup_str))) = usf_refine_die_msg(hl_str_concat_grow(hlc_h_8714, hlc_h_8715), hl_retain(u_gtext));
-            hl_str* hlc_h_8717 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8709, hlc_h_8716);
-            hl_str* hlc_h_8718 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4590;
-            hl_list_push(u_out, hl_str_concat_grow(hlc_h_8717, hlc_h_8718));
+            hl_str* hlc_h_8707 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5226;
+            hl_str* hlc_h_8708 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8707, u_grc);
+            hl_str* hlc_h_8709 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5099;
+            hl_str* hlc_h_8710 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8708, hlc_h_8709);
+            hl_str* hlc_h_8711 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_929;
+            hl_str* hlc_h_8712 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8711, (u_st)->f_name);
+            hl_str* hlc_h_8713 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_223;
+            hl_str* hlc_h_8714 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8712, hlc_h_8713);
+            hl_str* hlc_h_8715 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8714, (hl_str*)hl_unbox_ptr(hl_list_get((u_st)->f_fields, u_gi, 264L)));
+            hl_str* hlc_h_8716 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
+            hl_str* hlc_h_8717 __attribute__((cleanup(hl_cleanup_str))) = usf_refine_die_msg(hl_str_concat_grow(hlc_h_8715, hlc_h_8716), hl_retain(u_gtext));
+            hl_str* hlc_h_8718 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8710, hlc_h_8717);
+            hl_str* hlc_h_8719 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4590;
+            hl_list_push(u_out, hl_str_concat_grow(hlc_h_8718, hlc_h_8719));
         }
         u_gi = hl_add_i64(u_gi, 1, 266L);
     }
@@ -41046,20 +41056,20 @@ hl_list* usf_gen_struct_release_lines(Ctx* u_ctx_p, hl_str* u_c_name_p, StructIn
     StructInfo* u_st __attribute__((cleanup(hl_cleanup_StructInfo))) = u_st_p;
     hl_list* u_targs __attribute__((cleanup(hl_cleanup_list))) = u_targs_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8719 = hl_list_new(hl_str_release);
-    hlc_ll_8719;
+    hl_list* hlc_ll_8720 = hl_list_new(hl_str_release);
+    hlc_ll_8720;
 });
-    hl_str* hlc_h_8720 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5276;
-    hl_str* hlc_h_8721 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8720, u_c_name);
-    hl_str* hlc_h_8722 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5013;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8721, hlc_h_8722));
-    hl_str* hlc_h_8723 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-    hl_str* hlc_h_8724 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8723, u_c_name);
-    hl_str* hlc_h_8725 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4983;
-    hl_str* hlc_h_8726 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8724, hlc_h_8725);
-    hl_str* hlc_h_8727 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8726, u_c_name);
-    hl_str* hlc_h_8728 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5000;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8727, hlc_h_8728));
+    hl_str* hlc_h_8721 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5276;
+    hl_str* hlc_h_8722 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8721, u_c_name);
+    hl_str* hlc_h_8723 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5013;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8722, hlc_h_8723));
+    hl_str* hlc_h_8724 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+    hl_str* hlc_h_8725 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8724, u_c_name);
+    hl_str* hlc_h_8726 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4983;
+    hl_str* hlc_h_8727 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8725, hlc_h_8726);
+    hl_str* hlc_h_8728 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8727, u_c_name);
+    hl_str* hlc_h_8729 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5000;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8728, hlc_h_8729));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5277);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5278);
     int64_t u_j = 0;
@@ -41072,29 +41082,29 @@ hl_list* usf_gen_struct_release_lines(Ctx* u_ctx_p, hl_str* u_c_name_p, StructIn
             { hl_str* __hl_old = u_inst_ftype; u_inst_ftype = hl_retain(u_ftype); hl_str_release(__hl_old); }
         }
         if (usf_is_ptr_t(hl_retain(u_ctx), hl_retain(u_inst_ftype))) {
-            hl_str* hlc_h_8729 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4553;
-            hl_str* hlc_h_8730 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5279;
-            hl_str* hlc_h_8731 __attribute__((cleanup(hl_cleanup_str))) = usf_c_field_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_st)->f_fields, u_j, 299L))));
-            hl_str* hlc_h_8732 __attribute__((cleanup(hl_cleanup_str))) = usf_release_call(hl_retain(u_ctx), hl_retain(u_inst_ftype), hl_str_concat_grow(hlc_h_8730, hlc_h_8731));
-            hl_str* hlc_h_8733 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8729, hlc_h_8732);
-            hl_str* hlc_h_8734 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-            hl_list_push(u_out, hl_str_concat_grow(hlc_h_8733, hlc_h_8734));
+            hl_str* hlc_h_8730 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4553;
+            hl_str* hlc_h_8731 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5279;
+            hl_str* hlc_h_8732 __attribute__((cleanup(hl_cleanup_str))) = usf_c_field_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_st)->f_fields, u_j, 299L))));
+            hl_str* hlc_h_8733 __attribute__((cleanup(hl_cleanup_str))) = usf_release_call(hl_retain(u_ctx), hl_retain(u_inst_ftype), hl_str_concat_grow(hlc_h_8731, hlc_h_8732));
+            hl_str* hlc_h_8734 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8730, hlc_h_8733);
+            hl_str* hlc_h_8735 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+            hl_list_push(u_out, hl_str_concat_grow(hlc_h_8734, hlc_h_8735));
         }
         u_j = hl_add_i64(u_j, 1, 301L);
     }
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5280);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_1492);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_210);
-    hl_str* hlc_h_8735 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5281;
-    hl_str* hlc_h_8736 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8735, u_c_name);
-    hl_str* hlc_h_8737 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-    hl_str* hlc_h_8738 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8736, hlc_h_8737);
-    hl_str* hlc_h_8739 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8738, u_c_name);
-    hl_str* hlc_h_8740 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5282;
-    hl_str* hlc_h_8741 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8739, hlc_h_8740);
-    hl_str* hlc_h_8742 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8741, u_c_name);
-    hl_str* hlc_h_8743 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5283;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8742, hlc_h_8743));
+    hl_str* hlc_h_8736 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5281;
+    hl_str* hlc_h_8737 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8736, u_c_name);
+    hl_str* hlc_h_8738 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+    hl_str* hlc_h_8739 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8737, hlc_h_8738);
+    hl_str* hlc_h_8740 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8739, u_c_name);
+    hl_str* hlc_h_8741 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5282;
+    hl_str* hlc_h_8742 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8740, hlc_h_8741);
+    hl_str* hlc_h_8743 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8742, u_c_name);
+    hl_str* hlc_h_8744 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5283;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8743, hlc_h_8744));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_1);
     return hl_retain(u_out);
 }
@@ -41105,41 +41115,41 @@ hl_list* usf_gen_one_enum_full(Ctx* u_ctx_p, hl_str* u_c_name_p, EnumInfo* u_en_
     EnumInfo* u_en __attribute__((cleanup(hl_cleanup_EnumInfo))) = u_en_p;
     hl_list* u_targs __attribute__((cleanup(hl_cleanup_list))) = u_targs_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8744 = hl_list_new(hl_str_release);
-    hlc_ll_8744;
+    hl_list* hlc_ll_8745 = hl_list_new(hl_str_release);
+    hlc_ll_8745;
 });
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5284);
     int64_t u_vi = 0;
     hl_str* u_tag_line __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
     while ((u_vi < hl_list_len((u_en)->f_variants))) {
         if ((u_vi > 0)) {
-            hl_str* hlc_h_8745 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-            u_tag_line = hl_str_concat_own(u_tag_line, hlc_h_8745);
+            hl_str* hlc_h_8746 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+            u_tag_line = hl_str_concat_own(u_tag_line, hlc_h_8746);
         }
-        hl_str* hlc_h_8746 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_tag_line, (u_en)->f_name);
-        hl_str* hlc_h_8747 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5174;
-        hl_str* hlc_h_8748 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8746, hlc_h_8747);
-        hl_str* hlc_h_8749 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8748, (hl_str*)hl_unbox_ptr(hl_list_get((u_en)->f_variants, u_vi, 325L)));
-        hl_str* hlc_h_8750 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_306;
-        hl_str* hlc_h_8751 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8749, hlc_h_8750);
-        { hl_str* __hl_old = u_tag_line; u_tag_line = hl_str_concat_grow(hlc_h_8751, u_c_name); hl_str_release(__hl_old); }
+        hl_str* hlc_h_8747 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_tag_line, (u_en)->f_name);
+        hl_str* hlc_h_8748 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5174;
+        hl_str* hlc_h_8749 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8747, hlc_h_8748);
+        hl_str* hlc_h_8750 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8749, (hl_str*)hl_unbox_ptr(hl_list_get((u_en)->f_variants, u_vi, 325L)));
+        hl_str* hlc_h_8751 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_306;
+        hl_str* hlc_h_8752 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8750, hlc_h_8751);
+        { hl_str* __hl_old = u_tag_line; u_tag_line = hl_str_concat_grow(hlc_h_8752, u_c_name); hl_str_release(__hl_old); }
         u_vi = hl_add_i64(u_vi, 1, 326L);
     }
     hl_list_push(u_out, hl_retain(u_tag_line));
-    hl_str* hlc_h_8752 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4981;
-    hl_str* hlc_h_8753 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8752, u_c_name);
-    hl_str* hlc_h_8754 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5285;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8753, hlc_h_8754));
+    hl_str* hlc_h_8753 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4981;
+    hl_str* hlc_h_8754 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8753, u_c_name);
+    hl_str* hlc_h_8755 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5285;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8754, hlc_h_8755));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_1);
-    hl_str* hlc_h_8755 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5271;
-    hl_str* hlc_h_8756 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8755, u_c_name);
-    hl_str* hlc_h_8757 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5264;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8756, hlc_h_8757));
+    hl_str* hlc_h_8756 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5271;
+    hl_str* hlc_h_8757 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8756, u_c_name);
+    hl_str* hlc_h_8758 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5264;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8757, hlc_h_8758));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5272);
-    hl_str* hlc_h_8758 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-    hl_str* hlc_h_8759 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8758, u_c_name);
-    hl_str* hlc_h_8760 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5286;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8759, hlc_h_8760));
+    hl_str* hlc_h_8759 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+    hl_str* hlc_h_8760 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8759, u_c_name);
+    hl_str* hlc_h_8761 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5286;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8760, hlc_h_8761));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5287);
     int64_t u_vi2 = 0;
     while ((u_vi2 < hl_list_len((u_en)->f_variants))) {
@@ -41156,38 +41166,38 @@ hl_list* usf_gen_one_enum_full(Ctx* u_ctx_p, hl_str* u_c_name_p, EnumInfo* u_en_
                 } else {
                     { hl_str* __hl_old = u_inst_pt; u_inst_pt = hl_retain(u_pt); hl_str_release(__hl_old); }
                 }
-                hl_str* hlc_h_8761 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5289;
-                hl_str* hlc_h_8762 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_inst_pt));
-                hl_str* hlc_h_8763 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8761, hlc_h_8762);
-                hl_str* hlc_h_8764 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5290;
-                hl_str* hlc_h_8765 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8763, hlc_h_8764);
-                hl_str* hlc_h_8766 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi);
-                hl_str* hlc_h_8767 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8765, hlc_h_8766);
-                hl_str* hlc_h_8768 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-                hl_list_push(u_out, hl_str_concat_grow(hlc_h_8767, hlc_h_8768));
+                hl_str* hlc_h_8762 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5289;
+                hl_str* hlc_h_8763 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_inst_pt));
+                hl_str* hlc_h_8764 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8762, hlc_h_8763);
+                hl_str* hlc_h_8765 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5290;
+                hl_str* hlc_h_8766 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8764, hlc_h_8765);
+                hl_str* hlc_h_8767 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi);
+                hl_str* hlc_h_8768 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8766, hlc_h_8767);
+                hl_str* hlc_h_8769 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+                hl_list_push(u_out, hl_str_concat_grow(hlc_h_8768, hlc_h_8769));
                 u_pi = hl_add_i64(u_pi, 1, 354L);
             }
-            hl_str* hlc_h_8769 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5291;
-            hl_str* hlc_h_8770 __attribute__((cleanup(hl_cleanup_str))) = usf_c_variant_member(hl_retain(u_vname));
-            hl_str* hlc_h_8771 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8769, hlc_h_8770);
-            hl_str* hlc_h_8772 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-            hl_list_push(u_out, hl_str_concat_grow(hlc_h_8771, hlc_h_8772));
+            hl_str* hlc_h_8770 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5291;
+            hl_str* hlc_h_8771 __attribute__((cleanup(hl_cleanup_str))) = usf_c_variant_member(hl_retain(u_vname));
+            hl_str* hlc_h_8772 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8770, hlc_h_8771);
+            hl_str* hlc_h_8773 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+            hl_list_push(u_out, hl_str_concat_grow(hlc_h_8772, hlc_h_8773));
         }
         u_vi2 = hl_add_i64(u_vi2, 1, 359L);
     }
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5292);
-    hl_str* hlc_h_8773 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4981;
-    hl_str* hlc_h_8774 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8773, u_c_name);
-    hl_str* hlc_h_8775 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8774, hlc_h_8775));
+    hl_str* hlc_h_8774 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4981;
+    hl_str* hlc_h_8775 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8774, u_c_name);
+    hl_str* hlc_h_8776 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8775, hlc_h_8776));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_1);
     int64_t u_vi3 = 0;
     while ((u_vi3 < hl_list_len((u_en)->f_variants))) {
         hl_str* u_vname_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_en)->f_variants, u_vi3, 368L)));
         hl_list* u_payloads_2 __attribute__((cleanup(hl_cleanup_list))) = hl_retain((hl_list*)hl_unbox_ptr(hl_list_get((u_en)->f_payloads, u_vi3, 369L)));
         hl_list* u_params __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8776 = hl_list_new(hl_str_release);
-    hlc_ll_8776;
+    hl_list* hlc_ll_8777 = hl_list_new(hl_str_release);
+    hlc_ll_8777;
 });
         int64_t u_pi2 = 0;
         while ((u_pi2 < hl_list_len(u_payloads_2))) {
@@ -41198,68 +41208,68 @@ hl_list* usf_gen_one_enum_full(Ctx* u_ctx_p, hl_str* u_c_name_p, EnumInfo* u_en_
             } else {
                 { hl_str* __hl_old = u_inst_pt_2; u_inst_pt_2 = hl_retain(u_pt_2); hl_str_release(__hl_old); }
             }
-            hl_str* hlc_h_8777 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_inst_pt_2));
-            hl_str* hlc_h_8778 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5290;
-            hl_str* hlc_h_8779 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8777, hlc_h_8778);
-            hl_str* hlc_h_8780 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi2);
-            hl_list_push(u_params, hl_str_concat_grow(hlc_h_8779, hlc_h_8780));
+            hl_str* hlc_h_8778 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_inst_pt_2));
+            hl_str* hlc_h_8779 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5290;
+            hl_str* hlc_h_8780 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8778, hlc_h_8779);
+            hl_str* hlc_h_8781 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi2);
+            hl_list_push(u_params, hl_str_concat_grow(hlc_h_8780, hlc_h_8781));
             u_pi2 = hl_add_i64(u_pi2, 1, 381L);
         }
         hl_str* u_param_sig __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_2;
         if ((hl_list_len(u_params) > 0)) {
-            hl_str* hlc_h_8781 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-            { hl_str* __hl_old = u_param_sig; u_param_sig = hl_str_join(u_params, hlc_h_8781); hl_str_release(__hl_old); }
+            hl_str* hlc_h_8782 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+            { hl_str* __hl_old = u_param_sig; u_param_sig = hl_str_join(u_params, hlc_h_8782); hl_str_release(__hl_old); }
         }
-        hl_str* hlc_h_8782 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4954;
-        hl_str* hlc_h_8783 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8782, u_c_name);
-        hl_str* hlc_h_8784 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5293;
-        hl_str* hlc_h_8785 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8783, hlc_h_8784);
-        hl_str* hlc_h_8786 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8785, u_c_name);
-        hl_str* hlc_h_8787 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_306;
-        hl_str* hlc_h_8788 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8786, hlc_h_8787);
-        hl_str* hlc_h_8789 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8788, u_vname_2);
-        hl_str* hlc_h_8790 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-        hl_str* hlc_h_8791 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8789, hlc_h_8790);
-        hl_str* hlc_h_8792 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8791, u_param_sig);
-        hl_str* hlc_h_8793 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4579;
-        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8792, hlc_h_8793));
-        hl_str* hlc_h_8794 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-        hl_str* hlc_h_8795 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8794, u_c_name);
-        hl_str* hlc_h_8796 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4983;
-        hl_str* hlc_h_8797 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8795, hlc_h_8796);
-        hl_str* hlc_h_8798 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8797, u_c_name);
-        hl_str* hlc_h_8799 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4984;
-        hl_str* hlc_h_8800 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8798, hlc_h_8799);
-        hl_str* hlc_h_8801 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8800, u_c_name);
-        hl_str* hlc_h_8802 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4985;
-        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8801, hlc_h_8802));
+        hl_str* hlc_h_8783 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4954;
+        hl_str* hlc_h_8784 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8783, u_c_name);
+        hl_str* hlc_h_8785 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5293;
+        hl_str* hlc_h_8786 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8784, hlc_h_8785);
+        hl_str* hlc_h_8787 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8786, u_c_name);
+        hl_str* hlc_h_8788 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_306;
+        hl_str* hlc_h_8789 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8787, hlc_h_8788);
+        hl_str* hlc_h_8790 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8789, u_vname_2);
+        hl_str* hlc_h_8791 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+        hl_str* hlc_h_8792 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8790, hlc_h_8791);
+        hl_str* hlc_h_8793 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8792, u_param_sig);
+        hl_str* hlc_h_8794 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4579;
+        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8793, hlc_h_8794));
+        hl_str* hlc_h_8795 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+        hl_str* hlc_h_8796 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8795, u_c_name);
+        hl_str* hlc_h_8797 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4983;
+        hl_str* hlc_h_8798 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8796, hlc_h_8797);
+        hl_str* hlc_h_8799 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8798, u_c_name);
+        hl_str* hlc_h_8800 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4984;
+        hl_str* hlc_h_8801 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8799, hlc_h_8800);
+        hl_str* hlc_h_8802 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8801, u_c_name);
+        hl_str* hlc_h_8803 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4985;
+        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8802, hlc_h_8803));
         hl_list_push(u_out, (hl_str*)&HLC_LIT_3209);
         hl_list_push(u_out, (hl_str*)&HLC_LIT_5275);
-        hl_str* hlc_h_8803 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5294;
-        hl_str* hlc_h_8804 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8803, (u_en)->f_name);
-        hl_str* hlc_h_8805 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5174;
-        hl_str* hlc_h_8806 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8804, hlc_h_8805);
-        hl_str* hlc_h_8807 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8806, u_vname_2);
-        hl_str* hlc_h_8808 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_306;
-        hl_str* hlc_h_8809 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8807, hlc_h_8808);
-        hl_str* hlc_h_8810 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8809, u_c_name);
-        hl_str* hlc_h_8811 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8810, hlc_h_8811));
+        hl_str* hlc_h_8804 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5294;
+        hl_str* hlc_h_8805 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8804, (u_en)->f_name);
+        hl_str* hlc_h_8806 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5174;
+        hl_str* hlc_h_8807 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8805, hlc_h_8806);
+        hl_str* hlc_h_8808 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8807, u_vname_2);
+        hl_str* hlc_h_8809 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_306;
+        hl_str* hlc_h_8810 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8808, hlc_h_8809);
+        hl_str* hlc_h_8811 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8810, u_c_name);
+        hl_str* hlc_h_8812 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8811, hlc_h_8812));
         int64_t u_pi3 = 0;
         while ((u_pi3 < hl_list_len(u_payloads_2))) {
-            hl_str* hlc_h_8812 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5295;
-            hl_str* hlc_h_8813 __attribute__((cleanup(hl_cleanup_str))) = usf_c_variant_member(hl_retain(u_vname_2));
-            hl_str* hlc_h_8814 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8812, hlc_h_8813);
-            hl_str* hlc_h_8815 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5177;
-            hl_str* hlc_h_8816 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8814, hlc_h_8815);
-            hl_str* hlc_h_8817 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi3);
-            hl_str* hlc_h_8818 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8816, hlc_h_8817);
-            hl_str* hlc_h_8819 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5296;
-            hl_str* hlc_h_8820 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8818, hlc_h_8819);
-            hl_str* hlc_h_8821 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi3);
-            hl_str* hlc_h_8822 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8820, hlc_h_8821);
-            hl_str* hlc_h_8823 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-            hl_list_push(u_out, hl_str_concat_grow(hlc_h_8822, hlc_h_8823));
+            hl_str* hlc_h_8813 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5295;
+            hl_str* hlc_h_8814 __attribute__((cleanup(hl_cleanup_str))) = usf_c_variant_member(hl_retain(u_vname_2));
+            hl_str* hlc_h_8815 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8813, hlc_h_8814);
+            hl_str* hlc_h_8816 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5177;
+            hl_str* hlc_h_8817 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8815, hlc_h_8816);
+            hl_str* hlc_h_8818 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi3);
+            hl_str* hlc_h_8819 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8817, hlc_h_8818);
+            hl_str* hlc_h_8820 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5296;
+            hl_str* hlc_h_8821 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8819, hlc_h_8820);
+            hl_str* hlc_h_8822 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi3);
+            hl_str* hlc_h_8823 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8821, hlc_h_8822);
+            hl_str* hlc_h_8824 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+            hl_list_push(u_out, hl_str_concat_grow(hlc_h_8823, hlc_h_8824));
             u_pi3 = hl_add_i64(u_pi3, 1, 396L);
         }
         hl_list_push(u_out, (hl_str*)&HLC_LIT_1520);
@@ -41267,17 +41277,17 @@ hl_list* usf_gen_one_enum_full(Ctx* u_ctx_p, hl_str* u_c_name_p, EnumInfo* u_en_
         hl_list_push(u_out, (hl_str*)&HLC_LIT_1);
         u_vi3 = hl_add_i64(u_vi3, 1, 401L);
     }
-    hl_str* hlc_h_8824 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5276;
-    hl_str* hlc_h_8825 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8824, u_c_name);
-    hl_str* hlc_h_8826 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5013;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8825, hlc_h_8826));
-    hl_str* hlc_h_8827 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-    hl_str* hlc_h_8828 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8827, u_c_name);
-    hl_str* hlc_h_8829 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4983;
-    hl_str* hlc_h_8830 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8828, hlc_h_8829);
-    hl_str* hlc_h_8831 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8830, u_c_name);
-    hl_str* hlc_h_8832 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5000;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8831, hlc_h_8832));
+    hl_str* hlc_h_8825 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5276;
+    hl_str* hlc_h_8826 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8825, u_c_name);
+    hl_str* hlc_h_8827 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5013;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8826, hlc_h_8827));
+    hl_str* hlc_h_8828 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+    hl_str* hlc_h_8829 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8828, u_c_name);
+    hl_str* hlc_h_8830 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4983;
+    hl_str* hlc_h_8831 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8829, hlc_h_8830);
+    hl_str* hlc_h_8832 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8831, u_c_name);
+    hl_str* hlc_h_8833 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5000;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8832, hlc_h_8833));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5277);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5278);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5297);
@@ -41286,16 +41296,16 @@ hl_list* usf_gen_one_enum_full(Ctx* u_ctx_p, hl_str* u_c_name_p, EnumInfo* u_en_
         hl_str* u_vname_3 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_en)->f_variants, u_vi4, 412L)));
         hl_list* u_payloads_3 __attribute__((cleanup(hl_cleanup_list))) = hl_retain((hl_list*)hl_unbox_ptr(hl_list_get((u_en)->f_payloads, u_vi4, 413L)));
         if ((hl_list_len(u_payloads_3) > 0)) {
-            hl_str* hlc_h_8833 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5298;
-            hl_str* hlc_h_8834 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8833, (u_en)->f_name);
-            hl_str* hlc_h_8835 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5174;
-            hl_str* hlc_h_8836 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8834, hlc_h_8835);
-            hl_str* hlc_h_8837 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8836, u_vname_3);
-            hl_str* hlc_h_8838 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_306;
-            hl_str* hlc_h_8839 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8837, hlc_h_8838);
-            hl_str* hlc_h_8840 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8839, u_c_name);
-            hl_str* hlc_h_8841 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_56;
-            hl_list_push(u_out, hl_str_concat_grow(hlc_h_8840, hlc_h_8841));
+            hl_str* hlc_h_8834 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5298;
+            hl_str* hlc_h_8835 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8834, (u_en)->f_name);
+            hl_str* hlc_h_8836 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5174;
+            hl_str* hlc_h_8837 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8835, hlc_h_8836);
+            hl_str* hlc_h_8838 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8837, u_vname_3);
+            hl_str* hlc_h_8839 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_306;
+            hl_str* hlc_h_8840 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8838, hlc_h_8839);
+            hl_str* hlc_h_8841 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8840, u_c_name);
+            hl_str* hlc_h_8842 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_56;
+            hl_list_push(u_out, hl_str_concat_grow(hlc_h_8841, hlc_h_8842));
             int64_t u_pi4 = 0;
             while ((u_pi4 < hl_list_len(u_payloads_3))) {
                 hl_str* u_pt_3 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_payloads_3, u_pi4, 418L)));
@@ -41306,17 +41316,17 @@ hl_list* usf_gen_one_enum_full(Ctx* u_ctx_p, hl_str* u_c_name_p, EnumInfo* u_en_
                     { hl_str* __hl_old = u_inst_pt_3; u_inst_pt_3 = hl_retain(u_pt_3); hl_str_release(__hl_old); }
                 }
                 if (usf_is_ptr_t(hl_retain(u_ctx), hl_retain(u_inst_pt_3))) {
-                    hl_str* hlc_h_8842 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4580;
-                    hl_str* hlc_h_8843 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5299;
-                    hl_str* hlc_h_8844 __attribute__((cleanup(hl_cleanup_str))) = usf_c_variant_member(hl_retain(u_vname_3));
-                    hl_str* hlc_h_8845 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8843, hlc_h_8844);
-                    hl_str* hlc_h_8846 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5177;
-                    hl_str* hlc_h_8847 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8845, hlc_h_8846);
-                    hl_str* hlc_h_8848 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi4);
-                    hl_str* hlc_h_8849 __attribute__((cleanup(hl_cleanup_str))) = usf_release_call(hl_retain(u_ctx), hl_retain(u_inst_pt_3), hl_str_concat_grow(hlc_h_8847, hlc_h_8848));
-                    hl_str* hlc_h_8850 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8842, hlc_h_8849);
-                    hl_str* hlc_h_8851 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-                    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8850, hlc_h_8851));
+                    hl_str* hlc_h_8843 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4580;
+                    hl_str* hlc_h_8844 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5299;
+                    hl_str* hlc_h_8845 __attribute__((cleanup(hl_cleanup_str))) = usf_c_variant_member(hl_retain(u_vname_3));
+                    hl_str* hlc_h_8846 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8844, hlc_h_8845);
+                    hl_str* hlc_h_8847 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5177;
+                    hl_str* hlc_h_8848 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8846, hlc_h_8847);
+                    hl_str* hlc_h_8849 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi4);
+                    hl_str* hlc_h_8850 __attribute__((cleanup(hl_cleanup_str))) = usf_release_call(hl_retain(u_ctx), hl_retain(u_inst_pt_3), hl_str_concat_grow(hlc_h_8848, hlc_h_8849));
+                    hl_str* hlc_h_8851 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8843, hlc_h_8850);
+                    hl_str* hlc_h_8852 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+                    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8851, hlc_h_8852));
                 }
                 u_pi4 = hl_add_i64(u_pi4, 1, 428L);
             }
@@ -41329,16 +41339,16 @@ hl_list* usf_gen_one_enum_full(Ctx* u_ctx_p, hl_str* u_c_name_p, EnumInfo* u_en_
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5280);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_1492);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_210);
-    hl_str* hlc_h_8852 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5281;
-    hl_str* hlc_h_8853 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8852, u_c_name);
-    hl_str* hlc_h_8854 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-    hl_str* hlc_h_8855 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8853, hlc_h_8854);
-    hl_str* hlc_h_8856 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8855, u_c_name);
-    hl_str* hlc_h_8857 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5282;
-    hl_str* hlc_h_8858 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8856, hlc_h_8857);
-    hl_str* hlc_h_8859 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8858, u_c_name);
-    hl_str* hlc_h_8860 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5283;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8859, hlc_h_8860));
+    hl_str* hlc_h_8853 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5281;
+    hl_str* hlc_h_8854 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8853, u_c_name);
+    hl_str* hlc_h_8855 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+    hl_str* hlc_h_8856 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8854, hlc_h_8855);
+    hl_str* hlc_h_8857 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8856, u_c_name);
+    hl_str* hlc_h_8858 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5282;
+    hl_str* hlc_h_8859 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8857, hlc_h_8858);
+    hl_str* hlc_h_8860 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8859, u_c_name);
+    hl_str* hlc_h_8861 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5283;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_8860, hlc_h_8861));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_1);
     return hl_retain(u_out);
 }
@@ -41356,14 +41366,14 @@ hl_list* usf_gen_struct_instantiation(Ctx* u_ctx_p, hl_str* u_t_p) {
 hl_list* usf_gen_proto_lines(Ctx* u_ctx_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8861 = hl_list_new(hl_str_release);
-    hlc_ll_8861;
+    hl_list* hlc_ll_8862 = hl_list_new(hl_str_release);
+    hlc_ll_8862;
 });
     int64_t u_i = 0;
     while ((u_i < hl_list_len((u_ctx)->f_fn_order))) {
         hl_str* u_key __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_fn_order, u_i, 461L)));
         FnInfo* u_f __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, u_key, usf_dummy_fn()));
-        if ((((u_ctx)->f_lto_mode && ({ hl_str* hlc_h_8862 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_695; (!hl_str_eq(u_key, hlc_h_8862)); })) && (!(u_f)->f_is_extern))) {
+        if ((((u_ctx)->f_lto_mode && ({ hl_str* hlc_h_8863 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_695; (!hl_str_eq(u_key, hlc_h_8863)); })) && (!(u_f)->f_is_extern))) {
             if ((!hl_map_has((u_ctx)->f_lto_fn_start, u_key))) {
                 u_i = hl_add_i64(u_i, 1, 468L);
                 continue;
@@ -41378,35 +41388,35 @@ hl_list* usf_gen_proto_lines(Ctx* u_ctx_p) {
             continue;
         }
         hl_list* u_ptypes_c __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8863 = hl_list_new(hl_str_release);
-    hlc_ll_8863;
+    hl_list* hlc_ll_8864 = hl_list_new(hl_str_release);
+    hlc_ll_8864;
 });
         int64_t u_j = 0;
         while ((u_j < hl_list_len((u_f)->f_params))) {
             hl_list_push(u_ptypes_c, usf_c_type(hl_retain(u_ctx), hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_f)->f_ptypes, u_j, 486L)))));
             u_j = hl_add_i64(u_j, 1, 487L);
         }
-        hl_str* hlc_h_8864 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain((u_f)->f_ret));
-        hl_str* hlc_h_8865 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5302;
-        hl_str* hlc_h_8866 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8864, hlc_h_8865);
-        hl_str* hlc_h_8867 __attribute__((cleanup(hl_cleanup_str))) = usf_c_fn_name(hl_retain(u_key));
-        hl_str* hlc_h_8868 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8866, hlc_h_8867);
-        hl_str* hlc_h_8869 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-        hl_str* u_sig __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8868, hlc_h_8869);
+        hl_str* hlc_h_8865 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain((u_f)->f_ret));
+        hl_str* hlc_h_8866 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5302;
+        hl_str* hlc_h_8867 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8865, hlc_h_8866);
+        hl_str* hlc_h_8868 __attribute__((cleanup(hl_cleanup_str))) = usf_c_fn_name(hl_retain(u_key));
+        hl_str* hlc_h_8869 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8867, hlc_h_8868);
+        hl_str* hlc_h_8870 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+        hl_str* u_sig __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8869, hlc_h_8870);
         if ((hl_list_len(u_ptypes_c) == 0)) {
-            hl_str* hlc_h_8870 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5263;
-            u_sig = hl_str_concat_own(u_sig, hlc_h_8870);
+            hl_str* hlc_h_8871 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5263;
+            u_sig = hl_str_concat_own(u_sig, hlc_h_8871);
         } else {
-            hl_str* hlc_h_8871 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-            hl_str* hlc_h_8872 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_ptypes_c, hlc_h_8871);
-            hl_str* hlc_h_8873 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_sig, hlc_h_8872);
-            hl_str* hlc_h_8874 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-            { hl_str* __hl_old = u_sig; u_sig = hl_str_concat_grow(hlc_h_8873, hlc_h_8874); hl_str_release(__hl_old); }
+            hl_str* hlc_h_8872 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+            hl_str* hlc_h_8873 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_ptypes_c, hlc_h_8872);
+            hl_str* hlc_h_8874 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_sig, hlc_h_8873);
+            hl_str* hlc_h_8875 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+            { hl_str* __hl_old = u_sig; u_sig = hl_str_concat_grow(hlc_h_8874, hlc_h_8875); hl_str_release(__hl_old); }
         }
-        hl_str* hlc_h_8875 __attribute__((cleanup(hl_cleanup_str))) = usf_fn_attr_prefix(hl_retain(u_ctx), hl_retain(u_f), hl_retain(u_key));
-        hl_str* hlc_h_8876 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8875, u_sig);
-        hl_str* hlc_h_8877 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8876, hlc_h_8877));
+        hl_str* hlc_h_8876 __attribute__((cleanup(hl_cleanup_str))) = usf_fn_attr_prefix(hl_retain(u_ctx), hl_retain(u_f), hl_retain(u_key));
+        hl_str* hlc_h_8877 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8876, u_sig);
+        hl_str* hlc_h_8878 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8877, hlc_h_8878));
         u_i = hl_add_i64(u_i, 1, 502L);
     }
     int64_t u_j2 = 0;
@@ -41429,10 +41439,10 @@ hl_list* usf_gen_proto_lines(Ctx* u_ctx_p) {
         }
         FnInfo* u_f_2 __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, u_key_2, usf_dummy_fn()));
         hl_list* u_combined_tps __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8878 = hl_list_new(hl_str_release);
-    hlc_ll_8878;
+    hl_list* hlc_ll_8879 = hl_list_new(hl_str_release);
+    hlc_ll_8879;
 });
-        if (((u_f_2)->f_is_method && ({ hl_str* hlc_h_8879 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_f_2)->f_struct_of, hlc_h_8879)); }))) {
+        if (((u_f_2)->f_is_method && ({ hl_str* hlc_h_8880 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_f_2)->f_struct_of, hlc_h_8880)); }))) {
             StructInfo* u_st __attribute__((cleanup(hl_cleanup_StructInfo))) = ((StructInfo*)hl_map_get_own((u_ctx)->f_structs, (u_f_2)->f_struct_of, usf_dummy_struct()));
             int64_t u_si = 0;
             while ((u_si < hl_list_len((u_st)->f_typeparams))) {
@@ -41446,8 +41456,8 @@ hl_list* usf_gen_proto_lines(Ctx* u_ctx_p) {
             u_mi = hl_add_i64(u_mi, 1, 545L);
         }
         hl_list* u_ptypes_c_2 __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8880 = hl_list_new(hl_str_release);
-    hlc_ll_8880;
+    hl_list* hlc_ll_8881 = hl_list_new(hl_str_release);
+    hlc_ll_8881;
 });
         int64_t u_k = 0;
         while ((u_k < hl_list_len((u_f_2)->f_params))) {
@@ -41457,26 +41467,26 @@ hl_list* usf_gen_proto_lines(Ctx* u_ctx_p) {
         }
         hl_str* u_ret_str __attribute__((cleanup(hl_cleanup_str))) = usf_instantiate_type(hl_retain((u_f_2)->f_ret), hl_retain(u_combined_tps), hl_retain(u_targs));
         hl_str* u_mangled __attribute__((cleanup(hl_cleanup_str))) = usf_c_mangled_fn_name(hl_retain(u_key_2), hl_retain(u_combined_tps), hl_retain(u_targs));
-        hl_str* hlc_h_8881 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_ret_str));
-        hl_str* hlc_h_8882 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5302;
-        hl_str* hlc_h_8883 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8881, hlc_h_8882);
-        hl_str* hlc_h_8884 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8883, u_mangled);
-        hl_str* hlc_h_8885 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-        hl_str* u_sig_2 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8884, hlc_h_8885);
+        hl_str* hlc_h_8882 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_ret_str));
+        hl_str* hlc_h_8883 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5302;
+        hl_str* hlc_h_8884 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8882, hlc_h_8883);
+        hl_str* hlc_h_8885 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8884, u_mangled);
+        hl_str* hlc_h_8886 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+        hl_str* u_sig_2 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8885, hlc_h_8886);
         if ((hl_list_len(u_ptypes_c_2) == 0)) {
-            hl_str* hlc_h_8886 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5263;
-            u_sig_2 = hl_str_concat_own(u_sig_2, hlc_h_8886);
+            hl_str* hlc_h_8887 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5263;
+            u_sig_2 = hl_str_concat_own(u_sig_2, hlc_h_8887);
         } else {
-            hl_str* hlc_h_8887 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-            hl_str* hlc_h_8888 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_ptypes_c_2, hlc_h_8887);
-            hl_str* hlc_h_8889 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_sig_2, hlc_h_8888);
-            hl_str* hlc_h_8890 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-            { hl_str* __hl_old = u_sig_2; u_sig_2 = hl_str_concat_grow(hlc_h_8889, hlc_h_8890); hl_str_release(__hl_old); }
+            hl_str* hlc_h_8888 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+            hl_str* hlc_h_8889 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_ptypes_c_2, hlc_h_8888);
+            hl_str* hlc_h_8890 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_sig_2, hlc_h_8889);
+            hl_str* hlc_h_8891 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+            { hl_str* __hl_old = u_sig_2; u_sig_2 = hl_str_concat_grow(hlc_h_8890, hlc_h_8891); hl_str_release(__hl_old); }
         }
-        hl_str* hlc_h_8891 __attribute__((cleanup(hl_cleanup_str))) = usf_fn_attr_prefix(hl_retain(u_ctx), hl_retain(u_f_2), hl_retain(u_mangled));
-        hl_str* hlc_h_8892 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8891, u_sig_2);
-        hl_str* hlc_h_8893 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8892, hlc_h_8893));
+        hl_str* hlc_h_8892 __attribute__((cleanup(hl_cleanup_str))) = usf_fn_attr_prefix(hl_retain(u_ctx), hl_retain(u_f_2), hl_retain(u_mangled));
+        hl_str* hlc_h_8893 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8892, u_sig_2);
+        hl_str* hlc_h_8894 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8893, hlc_h_8894));
         u_j2 = hl_add_i64(u_j2, 1, 566L);
     }
     hl_list_push(u_out, (hl_str*)&HLC_LIT_1);
@@ -41486,8 +41496,8 @@ hl_list* usf_gen_proto_lines(Ctx* u_ctx_p) {
 hl_list* usf_parse_inst_str(hl_str* u_s_p) {
     hl_str* u_s __attribute__((cleanup(hl_cleanup_str))) = u_s_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8894 = hl_list_new(hl_str_release);
-    hlc_ll_8894;
+    hl_list* hlc_ll_8895 = hl_list_new(hl_str_release);
+    hlc_ll_8895;
 });
     int64_t u_i = 0;
     hl_str* u_key __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
@@ -41498,15 +41508,15 @@ hl_list* usf_parse_inst_str(hl_str* u_s_p) {
         }
         u_i = hl_add_i64(u_i, 1, 582L);
     }
-    hl_str* hlc_h_8895 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if (hl_str_eq(u_key, hlc_h_8895)) {
+    hl_str* hlc_h_8896 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if (hl_str_eq(u_key, hlc_h_8896)) {
         hl_list_push(u_out, hl_retain(u_s));
         return hl_retain(u_out);
     }
     hl_list_push(u_out, hl_retain(u_key));
     hl_str* u_args_str __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_s, hl_add_i64(u_i, 1, 589L), hl_str_len(u_s));
-    hl_str* hlc_h_8896 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if (hl_str_eq(u_args_str, hlc_h_8896)) {
+    hl_str* hlc_h_8897 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if (hl_str_eq(u_args_str, hlc_h_8897)) {
         return hl_retain(u_out);
     }
     hl_list* u_args __attribute__((cleanup(hl_cleanup_list))) = usf_split_args_str(hl_retain(u_args_str));
@@ -41522,16 +41532,16 @@ hl_str* usf_rebind_call_key(Ctx* u_ctx_p, int64_t u_e_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     int64_t u_e = u_e_p;
     hl_str* u_key __attribute__((cleanup(hl_cleanup_str))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 612L)))->f_inst_key);
-    hl_str* hlc_h_8897 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if (hl_str_eq(u_key, hlc_h_8897)) {
+    hl_str* hlc_h_8898 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if (hl_str_eq(u_key, hlc_h_8898)) {
         { hl_str* __hl_old = u_key; u_key = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 614L)))->f_name); hl_str_release(__hl_old); }
     }
     FnInfo* u_f __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, u_key, usf_dummy_fn()));
     hl_list* u_tps __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8898 = hl_list_new(hl_str_release);
-    hlc_ll_8898;
+    hl_list* hlc_ll_8899 = hl_list_new(hl_str_release);
+    hlc_ll_8899;
 });
-    if (((u_f)->f_is_method && ({ hl_str* hlc_h_8899 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_f)->f_struct_of, hlc_h_8899)); }))) {
+    if (((u_f)->f_is_method && ({ hl_str* hlc_h_8900 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_f)->f_struct_of, hlc_h_8900)); }))) {
         StructInfo* u_st __attribute__((cleanup(hl_cleanup_StructInfo))) = ((StructInfo*)hl_map_get_own((u_ctx)->f_structs, (u_f)->f_struct_of, usf_dummy_struct()));
         int64_t u_si = 0;
         while ((u_si < hl_list_len((u_st)->f_typeparams))) {
@@ -41546,19 +41556,19 @@ hl_str* usf_rebind_call_key(Ctx* u_ctx_p, int64_t u_e_p) {
     }
     hl_list* u_inst_targs __attribute__((cleanup(hl_cleanup_list))) = hl_retain(((ExprN*)hl_unbox_ptr(hl_list_get((u_ctx)->f_exprs, u_e, 633L)))->f_inst_targs);
     hl_list* u_rebound __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8900 = hl_list_new(hl_str_release);
-    hlc_ll_8900;
+    hl_list* hlc_ll_8901 = hl_list_new(hl_str_release);
+    hlc_ll_8901;
 });
     int64_t u_i = 0;
     while ((u_i < hl_list_len(u_inst_targs))) {
         hl_list_push(u_rebound, usf_instantiate_type(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_inst_targs, u_i, 637L))), hl_retain((u_ctx)->f_cur_typeparams), hl_retain((u_ctx)->f_cur_targs)));
         u_i = hl_add_i64(u_i, 1, 638L);
     }
-    hl_str* hlc_h_8901 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_475;
-    hl_str* hlc_h_8902 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_key, hlc_h_8901);
-    hl_str* hlc_h_8903 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_99;
-    hl_str* hlc_h_8904 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_rebound, hlc_h_8903);
-    hl_str* u_inst_str __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8902, hlc_h_8904);
+    hl_str* hlc_h_8902 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_475;
+    hl_str* hlc_h_8903 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_key, hlc_h_8902);
+    hl_str* hlc_h_8904 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_99;
+    hl_str* hlc_h_8905 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_rebound, hlc_h_8904);
+    hl_str* u_inst_str __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8903, hlc_h_8905);
     if ((!usf_list_has(hl_retain((u_ctx)->f_fn_insts), hl_retain(u_inst_str)))) {
         hl_list_push((u_ctx)->f_fn_insts, hl_retain(u_inst_str));
     }
@@ -41568,8 +41578,8 @@ hl_str* usf_rebind_call_key(Ctx* u_ctx_p, int64_t u_e_p) {
 hl_list* usf_gen_fn_inst_lines(Ctx* u_ctx_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8905 = hl_list_new(hl_str_release);
-    hlc_ll_8905;
+    hl_list* hlc_ll_8906 = hl_list_new(hl_str_release);
+    hlc_ll_8906;
 });
     int64_t u_i = 0;
     while ((u_i < hl_list_len((u_ctx)->f_fn_insts))) {
@@ -41592,10 +41602,10 @@ hl_list* usf_gen_fn_inst_lines(Ctx* u_ctx_p) {
         FnInfo* u_f __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, u_key, usf_dummy_fn()));
         usf_gen_reset_fn(hl_retain(u_ctx));
         hl_list* u_combined_tps __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8906 = hl_list_new(hl_str_release);
-    hlc_ll_8906;
+    hl_list* hlc_ll_8907 = hl_list_new(hl_str_release);
+    hlc_ll_8907;
 });
-        if (((u_f)->f_is_method && ({ hl_str* hlc_h_8907 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_f)->f_struct_of, hlc_h_8907)); }))) {
+        if (((u_f)->f_is_method && ({ hl_str* hlc_h_8908 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_f)->f_struct_of, hlc_h_8908)); }))) {
             StructInfo* u_st __attribute__((cleanup(hl_cleanup_StructInfo))) = ((StructInfo*)hl_map_get_own((u_ctx)->f_structs, (u_f)->f_struct_of, usf_dummy_struct()));
             int64_t u_si = 0;
             while ((u_si < hl_list_len((u_st)->f_typeparams))) {
@@ -41608,33 +41618,33 @@ hl_list* usf_gen_fn_inst_lines(Ctx* u_ctx_p) {
             hl_list_push(u_combined_tps, hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_f)->f_typeparams, u_mi, 693L))));
             u_mi = hl_add_i64(u_mi, 1, 694L);
         }
-        { Ctx* hlc_fb_8908 = u_ctx;
-          hl_list* __hl_old = hlc_fb_8908->f_cur_typeparams;
-          hlc_fb_8908->f_cur_typeparams = hl_retain(u_combined_tps);
-          hl_list_release(__hl_old); }
         { Ctx* hlc_fb_8909 = u_ctx;
-          hl_list* __hl_old = hlc_fb_8909->f_cur_targs;
-          hlc_fb_8909->f_cur_targs = hl_retain(u_targs);
+          hl_list* __hl_old = hlc_fb_8909->f_cur_typeparams;
+          hlc_fb_8909->f_cur_typeparams = hl_retain(u_combined_tps);
           hl_list_release(__hl_old); }
         { Ctx* hlc_fb_8910 = u_ctx;
-          hl_str* __hl_old = hlc_fb_8910->f_cur_fn;
-          hlc_fb_8910->f_cur_fn = usf_c_mangled_fn_name(hl_retain(u_key), hl_retain(u_combined_tps), hl_retain(u_targs));
+          hl_list* __hl_old = hlc_fb_8910->f_cur_targs;
+          hlc_fb_8910->f_cur_targs = hl_retain(u_targs);
+          hl_list_release(__hl_old); }
+        { Ctx* hlc_fb_8911 = u_ctx;
+          hl_str* __hl_old = hlc_fb_8911->f_cur_fn;
+          hlc_fb_8911->f_cur_fn = usf_c_mangled_fn_name(hl_retain(u_key), hl_retain(u_combined_tps), hl_retain(u_targs));
           hl_str_release(__hl_old); }
         hl_list* u_ptypes_c __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8911 = hl_list_new(hl_str_release);
-    hlc_ll_8911;
-});
-        hl_list* u_inst_ptypes __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_8912 = hl_list_new(hl_str_release);
     hlc_ll_8912;
 });
-        hl_list* u_param_local_names __attribute__((cleanup(hl_cleanup_list))) = ({
+        hl_list* u_inst_ptypes __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_8913 = hl_list_new(hl_str_release);
     hlc_ll_8913;
 });
-        hl_list* u_sig_params __attribute__((cleanup(hl_cleanup_list))) = ({
+        hl_list* u_param_local_names __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_8914 = hl_list_new(hl_str_release);
     hlc_ll_8914;
+});
+        hl_list* u_sig_params __attribute__((cleanup(hl_cleanup_list))) = ({
+    hl_list* hlc_ll_8915 = hl_list_new(hl_str_release);
+    hlc_ll_8915;
 });
         int64_t u_j = 0;
         while ((u_j < hl_list_len((u_f)->f_params))) {
@@ -41645,62 +41655,62 @@ hl_list* usf_gen_fn_inst_lines(Ctx* u_ctx_p) {
         }
         usf_gen_param_locals(hl_retain(u_ctx), hl_retain(u_f), hl_retain(u_ptypes_c), hl_retain(u_param_local_names), hl_retain(u_sig_params));
         hl_str* u_ret_str __attribute__((cleanup(hl_cleanup_str))) = usf_instantiate_type(hl_retain((u_f)->f_ret), hl_retain(u_combined_tps), hl_retain(u_targs));
-        hl_str* hlc_h_8915 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_ret_str));
-        hl_str* hlc_h_8916 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5302;
-        hl_str* hlc_h_8917 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8915, hlc_h_8916);
-        hl_str* hlc_h_8918 __attribute__((cleanup(hl_cleanup_str))) = usf_c_mangled_fn_name(hl_retain(u_key), hl_retain(u_combined_tps), hl_retain(u_targs));
-        hl_str* hlc_h_8919 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8917, hlc_h_8918);
-        hl_str* hlc_h_8920 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-        hl_str* u_sig __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8919, hlc_h_8920);
+        hl_str* hlc_h_8916 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_ret_str));
+        hl_str* hlc_h_8917 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5302;
+        hl_str* hlc_h_8918 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8916, hlc_h_8917);
+        hl_str* hlc_h_8919 __attribute__((cleanup(hl_cleanup_str))) = usf_c_mangled_fn_name(hl_retain(u_key), hl_retain(u_combined_tps), hl_retain(u_targs));
+        hl_str* hlc_h_8920 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8918, hlc_h_8919);
+        hl_str* hlc_h_8921 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+        hl_str* u_sig __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8920, hlc_h_8921);
         if ((hl_list_len(u_sig_params) == 0)) {
-            hl_str* hlc_h_8921 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5263;
-            u_sig = hl_str_concat_own(u_sig, hlc_h_8921);
+            hl_str* hlc_h_8922 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5263;
+            u_sig = hl_str_concat_own(u_sig, hlc_h_8922);
         } else {
-            hl_str* hlc_h_8922 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-            hl_str* hlc_h_8923 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_sig_params, hlc_h_8922);
-            hl_str* hlc_h_8924 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_sig, hlc_h_8923);
-            hl_str* hlc_h_8925 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-            { hl_str* __hl_old = u_sig; u_sig = hl_str_concat_grow(hlc_h_8924, hlc_h_8925); hl_str_release(__hl_old); }
+            hl_str* hlc_h_8923 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+            hl_str* hlc_h_8924 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_sig_params, hlc_h_8923);
+            hl_str* hlc_h_8925 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_sig, hlc_h_8924);
+            hl_str* hlc_h_8926 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+            { hl_str* __hl_old = u_sig; u_sig = hl_str_concat_grow(hlc_h_8925, hlc_h_8926); hl_str_release(__hl_old); }
         }
         hl_str* u_mangled __attribute__((cleanup(hl_cleanup_str))) = usf_c_mangled_fn_name(hl_retain(u_key), hl_retain(u_combined_tps), hl_retain(u_targs));
         int64_t u_sig_start = hl_list_len(u_out);
-        hl_str* hlc_h_8926 __attribute__((cleanup(hl_cleanup_str))) = usf_fn_attr_prefix(hl_retain(u_ctx), hl_retain(u_f), hl_retain(u_mangled));
-        hl_str* hlc_h_8927 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8926, u_sig);
-        hl_str* hlc_h_8928 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5264;
-        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8927, hlc_h_8928));
+        hl_str* hlc_h_8927 __attribute__((cleanup(hl_cleanup_str))) = usf_fn_attr_prefix(hl_retain(u_ctx), hl_retain(u_f), hl_retain(u_mangled));
+        hl_str* hlc_h_8928 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8927, u_sig);
+        hl_str* hlc_h_8929 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5264;
+        hl_list_push(u_out, hl_str_concat_grow(hlc_h_8928, hlc_h_8929));
         hl_list* u_saved_out __attribute__((cleanup(hl_cleanup_list))) = hl_retain((u_ctx)->f_out);
-        { Ctx* hlc_fb_8930 = u_ctx;
-          hl_list* __hl_old = hlc_fb_8930->f_out;
-          hlc_fb_8930->f_out = ({
-    hl_list* hlc_ll_8929 = hl_list_new(hl_str_release);
-    hlc_ll_8929;
+        { Ctx* hlc_fb_8931 = u_ctx;
+          hl_list* __hl_old = hlc_fb_8931->f_out;
+          hlc_fb_8931->f_out = ({
+    hl_list* hlc_ll_8930 = hl_list_new(hl_str_release);
+    hlc_ll_8930;
 });
           hl_list_release(__hl_old); }
         usf_emit_param_local_decls(hl_retain(u_ctx), hl_retain(u_f), hl_retain(u_inst_ptypes), hl_retain(u_param_local_names));
-        hl_str* hlc_h_8931 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4394;
-        int64_t u_entry_idx = usf_pgo_site(hl_retain(u_ctx), hl_str_concat_grow(hlc_h_8931, u_mangled));
+        hl_str* hlc_h_8932 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4394;
+        int64_t u_entry_idx = usf_pgo_site(hl_retain(u_ctx), hl_str_concat_grow(hlc_h_8932, u_mangled));
         if ((u_ctx)->f_pgo_gen) {
             if ((u_entry_idx >= usf_PGO_MAX_SITES())) {
                 hl_panic_at((hl_str*)&HLC_LIT_5265, 743L);
             }
-            hl_str* hlc_h_8932 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5198;
-            hl_str* hlc_h_8933 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_entry_idx);
-            hl_str* hlc_h_8934 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8932, hlc_h_8933);
-            hl_str* hlc_h_8935 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5199;
-            hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8934, hlc_h_8935));
+            hl_str* hlc_h_8933 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5198;
+            hl_str* hlc_h_8934 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_entry_idx);
+            hl_str* hlc_h_8935 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8933, hlc_h_8934);
+            hl_str* hlc_h_8936 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5199;
+            hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8935, hlc_h_8936));
         }
         if ((u_f)->f_has_refinements) {
             int64_t u_ri = 0;
             while ((u_ri < hl_list_len((u_f)->f_params))) {
                 hl_str* u_pn __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_f)->f_params, u_ri, 755L)));
                 if (hl_map_has((u_f)->f_param_preds, u_pn)) {
-                    hl_str* hlc_h_8936 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_164;
-                    hl_str* hlc_h_8937 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8936, u_pn);
-                    hl_str* hlc_h_8938 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_657;
-                    hl_str* hlc_h_8939 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8937, hlc_h_8938);
-                    hl_str* hlc_h_8940 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8939, (u_f)->f_name);
-                    hl_str* hlc_h_8941 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
-                    usf_emit_refine_check(hl_retain(u_ctx), ((hl_str*)hl_map_get_own((u_f)->f_param_preds, u_pn, (hl_str*)&HLC_LIT_1)), hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_param_local_names, u_ri, 758L))), hl_str_concat_grow(hlc_h_8940, hlc_h_8941), false, (hl_str*)&HLC_LIT_4310);
+                    hl_str* hlc_h_8937 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_164;
+                    hl_str* hlc_h_8938 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8937, u_pn);
+                    hl_str* hlc_h_8939 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_657;
+                    hl_str* hlc_h_8940 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8938, hlc_h_8939);
+                    hl_str* hlc_h_8941 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8940, (u_f)->f_name);
+                    hl_str* hlc_h_8942 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
+                    usf_emit_refine_check(hl_retain(u_ctx), ((hl_str*)hl_map_get_own((u_f)->f_param_preds, u_pn, (hl_str*)&HLC_LIT_1)), hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_param_local_names, u_ri, 758L))), hl_str_concat_grow(hlc_h_8941, hlc_h_8942), false, (hl_str*)&HLC_LIT_4310);
                 }
                 u_ri = hl_add_i64(u_ri, 1, 761L);
             }
@@ -41714,13 +41724,13 @@ hl_list* usf_gen_fn_inst_lines(Ctx* u_ctx_p) {
         }
         if (u_want_req_check) {
             hl_str* u_rc __attribute__((cleanup(hl_cleanup_str))) = usf_gen_expr(hl_retain(u_ctx), (u_f)->f_requires_e);
-            hl_str* hlc_h_8942 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5226;
-            hl_str* hlc_h_8943 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8942, u_rc);
-            hl_str* hlc_h_8944 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5266;
-            hl_str* hlc_h_8945 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8943, hlc_h_8944);
-            hl_str* hlc_h_8946 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8945, (u_f)->f_name);
-            hl_str* hlc_h_8947 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5267;
-            hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8946, hlc_h_8947));
+            hl_str* hlc_h_8943 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5226;
+            hl_str* hlc_h_8944 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8943, u_rc);
+            hl_str* hlc_h_8945 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5266;
+            hl_str* hlc_h_8946 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8944, hlc_h_8945);
+            hl_str* hlc_h_8947 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8946, (u_f)->f_name);
+            hl_str* hlc_h_8948 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5267;
+            hl_list_push((u_ctx)->f_out, hl_str_concat_grow(hlc_h_8947, hlc_h_8948));
         }
         usf_gen_stmts(hl_retain(u_ctx), hl_retain((u_f)->f_body), (hl_str*)&HLC_LIT_4310);
         int64_t u_k = 0;
@@ -41728,30 +41738,30 @@ hl_list* usf_gen_fn_inst_lines(Ctx* u_ctx_p) {
             hl_list_push(u_out, hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_out, u_k, 786L))));
             u_k = hl_add_i64(u_k, 1, 787L);
         }
-        { Ctx* hlc_fb_8948 = u_ctx;
-          hl_list* __hl_old = hlc_fb_8948->f_out;
-          hlc_fb_8948->f_out = hl_retain(u_saved_out);
+        { Ctx* hlc_fb_8949 = u_ctx;
+          hl_list* __hl_old = hlc_fb_8949->f_out;
+          hlc_fb_8949->f_out = hl_retain(u_saved_out);
           hl_list_release(__hl_old); }
         hl_list_push(u_out, (hl_str*)&HLC_LIT_210);
         hl_list_push(u_out, (hl_str*)&HLC_LIT_1);
         hl_map_set((u_ctx)->f_pgo_fn_sizes, hl_retain(u_mangled), hl_box_i64(hl_sub_i64(hl_list_len(u_out), u_sig_start, 796L)));
-        hl_str* hlc_h_8949 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if ((hl_str_eq((u_f)->f_attr_inline, hlc_h_8949) && usf_pgo_fn_inline(hl_retain(u_ctx), hl_retain(u_mangled)))) {
-            hl_str* hlc_h_8950 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4401;
-            hl_list_set(u_out, u_sig_start, hl_str_concat_grow(hlc_h_8950, (hl_str*)hl_unbox_ptr(hl_list_get(u_out, u_sig_start, 798L))), 798L);
+        hl_str* hlc_h_8950 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if ((hl_str_eq((u_f)->f_attr_inline, hlc_h_8950) && usf_pgo_fn_inline(hl_retain(u_ctx), hl_retain(u_mangled)))) {
+            hl_str* hlc_h_8951 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4401;
+            hl_list_set(u_out, u_sig_start, hl_str_concat_grow(hlc_h_8951, (hl_str*)hl_unbox_ptr(hl_list_get(u_out, u_sig_start, 798L))), 798L);
         }
-        { Ctx* hlc_fb_8952 = u_ctx;
-          hl_list* __hl_old = hlc_fb_8952->f_cur_typeparams;
-          hlc_fb_8952->f_cur_typeparams = ({
-    hl_list* hlc_ll_8951 = hl_list_new(hl_str_release);
-    hlc_ll_8951;
+        { Ctx* hlc_fb_8953 = u_ctx;
+          hl_list* __hl_old = hlc_fb_8953->f_cur_typeparams;
+          hlc_fb_8953->f_cur_typeparams = ({
+    hl_list* hlc_ll_8952 = hl_list_new(hl_str_release);
+    hlc_ll_8952;
 });
           hl_list_release(__hl_old); }
-        { Ctx* hlc_fb_8954 = u_ctx;
-          hl_list* __hl_old = hlc_fb_8954->f_cur_targs;
-          hlc_fb_8954->f_cur_targs = ({
-    hl_list* hlc_ll_8953 = hl_list_new(hl_str_release);
-    hlc_ll_8953;
+        { Ctx* hlc_fb_8955 = u_ctx;
+          hl_list* __hl_old = hlc_fb_8955->f_cur_targs;
+          hlc_fb_8955->f_cur_targs = ({
+    hl_list* hlc_ll_8954 = hl_list_new(hl_str_release);
+    hlc_ll_8954;
 });
           hl_list_release(__hl_old); }
         u_i = hl_add_i64(u_i, 1, 802L);
@@ -41764,45 +41774,45 @@ hl_str* usf_clone_expr_for(Ctx* u_ctx_p, hl_str* u_t_p, hl_str* u_cexpr_p) {
     hl_str* u_t __attribute__((cleanup(hl_cleanup_str))) = u_t_p;
     hl_str* u_cexpr __attribute__((cleanup(hl_cleanup_str))) = u_cexpr_p;
     hl_str* u_tt __attribute__((cleanup(hl_cleanup_str))) = usf_strip_taint(usf_inst_t(hl_retain(u_ctx), hl_retain(u_t)));
-    hl_str* hlc_h_8955 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_45;
-    if (((hl_str_eq(u_tt, hlc_h_8955) || ({ hl_str* hlc_h_8956 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_46; hl_str_eq(u_tt, hlc_h_8956); })) || ({ hl_str* hlc_h_8957 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_47; hl_str_eq(u_tt, hlc_h_8957); }))) {
+    hl_str* hlc_h_8956 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_45;
+    if (((hl_str_eq(u_tt, hlc_h_8956) || ({ hl_str* hlc_h_8957 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_46; hl_str_eq(u_tt, hlc_h_8957); })) || ({ hl_str* hlc_h_8958 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_47; hl_str_eq(u_tt, hlc_h_8958); }))) {
         return hl_retain(u_cexpr);
     }
-    hl_str* hlc_h_8958 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_48;
-    if (hl_str_eq(u_tt, hlc_h_8958)) {
-        hl_str* hlc_h_8959 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4898;
-        hl_str* hlc_h_8960 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8959, u_cexpr);
-        hl_str* hlc_h_8961 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-        return hl_str_concat_grow(hlc_h_8960, hlc_h_8961);
+    hl_str* hlc_h_8959 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_48;
+    if (hl_str_eq(u_tt, hlc_h_8959)) {
+        hl_str* hlc_h_8960 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4898;
+        hl_str* hlc_h_8961 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8960, u_cexpr);
+        hl_str* hlc_h_8962 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+        return hl_str_concat_grow(hlc_h_8961, hlc_h_8962);
     }
     if (usf_is_chan_t(hl_retain(u_tt))) {
-        hl_str* hlc_h_8962 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4266;
-        hl_str* hlc_h_8963 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8962, u_cexpr);
-        hl_str* hlc_h_8964 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-        return hl_str_concat_grow(hlc_h_8963, hlc_h_8964);
+        hl_str* hlc_h_8963 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4266;
+        hl_str* hlc_h_8964 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8963, u_cexpr);
+        hl_str* hlc_h_8965 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+        return hl_str_concat_grow(hlc_h_8964, hlc_h_8965);
     }
     if ((usf_is_future_t(hl_retain(u_tt)) || usf_is_stream_t(hl_retain(u_tt)))) {
-        hl_str* hlc_h_8965 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4266;
-        hl_str* hlc_h_8966 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8965, u_cexpr);
-        hl_str* hlc_h_8967 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-        return hl_str_concat_grow(hlc_h_8966, hlc_h_8967);
+        hl_str* hlc_h_8966 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4266;
+        hl_str* hlc_h_8967 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8966, u_cexpr);
+        hl_str* hlc_h_8968 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+        return hl_str_concat_grow(hlc_h_8967, hlc_h_8968);
     }
-    hl_str* hlc_h_8968 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4899;
-    hl_str* hlc_h_8969 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
-    hl_str* hlc_h_8970 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8968, hlc_h_8969);
-    hl_str* hlc_h_8971 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-    hl_str* hlc_h_8972 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8970, hlc_h_8971);
-    hl_str* hlc_h_8973 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8972, u_cexpr);
-    hl_str* hlc_h_8974 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-    return hl_str_concat_grow(hlc_h_8973, hlc_h_8974);
+    hl_str* hlc_h_8969 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4899;
+    hl_str* hlc_h_8970 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
+    hl_str* hlc_h_8971 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8969, hlc_h_8970);
+    hl_str* hlc_h_8972 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+    hl_str* hlc_h_8973 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8971, hlc_h_8972);
+    hl_str* hlc_h_8974 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8973, u_cexpr);
+    hl_str* hlc_h_8975 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+    return hl_str_concat_grow(hlc_h_8974, hlc_h_8975);
 }
 
 void usf_register_clone(Ctx* u_ctx_p, hl_str* u_t_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     hl_str* u_t __attribute__((cleanup(hl_cleanup_str))) = u_t_p;
     hl_str* u_tt __attribute__((cleanup(hl_cleanup_str))) = usf_strip_taint(hl_retain(u_t));
-    hl_str* hlc_h_8975 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_45;
-    if ((((hl_str_eq(u_tt, hlc_h_8975) || ({ hl_str* hlc_h_8976 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_46; hl_str_eq(u_tt, hlc_h_8976); })) || ({ hl_str* hlc_h_8977 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_47; hl_str_eq(u_tt, hlc_h_8977); })) || ({ hl_str* hlc_h_8978 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_48; hl_str_eq(u_tt, hlc_h_8978); }))) {
+    hl_str* hlc_h_8976 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_45;
+    if ((((hl_str_eq(u_tt, hlc_h_8976) || ({ hl_str* hlc_h_8977 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_46; hl_str_eq(u_tt, hlc_h_8977); })) || ({ hl_str* hlc_h_8978 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_47; hl_str_eq(u_tt, hlc_h_8978); })) || ({ hl_str* hlc_h_8979 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_48; hl_str_eq(u_tt, hlc_h_8979); }))) {
         return;
     }
     if ((usf_is_chan_t(hl_retain(u_tt)) || usf_is_task_t(hl_retain(u_tt)))) {
@@ -41871,56 +41881,56 @@ hl_str* usf_clone_fn_proto(Ctx* u_ctx_p, hl_str* u_t_p) {
     hl_str* u_t __attribute__((cleanup(hl_cleanup_str))) = u_t_p;
     hl_str* u_tt __attribute__((cleanup(hl_cleanup_str))) = usf_strip_taint(hl_retain(u_t));
     if (usf_is_list_t(hl_retain(u_tt))) {
-        hl_str* hlc_h_8979 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5303;
-        hl_str* hlc_h_8980 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
-        hl_str* hlc_h_8981 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8979, hlc_h_8980);
-        hl_str* hlc_h_8982 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5304;
-        return hl_str_concat_grow(hlc_h_8981, hlc_h_8982);
+        hl_str* hlc_h_8980 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5303;
+        hl_str* hlc_h_8981 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
+        hl_str* hlc_h_8982 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8980, hlc_h_8981);
+        hl_str* hlc_h_8983 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5304;
+        return hl_str_concat_grow(hlc_h_8982, hlc_h_8983);
     }
     if (usf_is_map_t(hl_retain(u_tt))) {
-        hl_str* hlc_h_8983 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5305;
-        hl_str* hlc_h_8984 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
-        hl_str* hlc_h_8985 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8983, hlc_h_8984);
-        hl_str* hlc_h_8986 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5306;
-        return hl_str_concat_grow(hlc_h_8985, hlc_h_8986);
+        hl_str* hlc_h_8984 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5305;
+        hl_str* hlc_h_8985 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
+        hl_str* hlc_h_8986 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8984, hlc_h_8985);
+        hl_str* hlc_h_8987 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5306;
+        return hl_str_concat_grow(hlc_h_8986, hlc_h_8987);
     }
-    hl_str* hlc_h_8987 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4954;
-    hl_str* hlc_h_8988 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
-    hl_str* hlc_h_8989 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8987, hlc_h_8988);
-    hl_str* hlc_h_8990 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5307;
-    hl_str* hlc_h_8991 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8989, hlc_h_8990);
-    hl_str* hlc_h_8992 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
-    hl_str* hlc_h_8993 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8991, hlc_h_8992);
-    hl_str* hlc_h_8994 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-    hl_str* hlc_h_8995 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8993, hlc_h_8994);
-    hl_str* hlc_h_8996 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
-    hl_str* hlc_h_8997 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8995, hlc_h_8996);
-    hl_str* hlc_h_8998 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5308;
-    return hl_str_concat_grow(hlc_h_8997, hlc_h_8998);
+    hl_str* hlc_h_8988 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4954;
+    hl_str* hlc_h_8989 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
+    hl_str* hlc_h_8990 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8988, hlc_h_8989);
+    hl_str* hlc_h_8991 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5307;
+    hl_str* hlc_h_8992 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8990, hlc_h_8991);
+    hl_str* hlc_h_8993 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
+    hl_str* hlc_h_8994 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8992, hlc_h_8993);
+    hl_str* hlc_h_8995 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+    hl_str* hlc_h_8996 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8994, hlc_h_8995);
+    hl_str* hlc_h_8997 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
+    hl_str* hlc_h_8998 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_8996, hlc_h_8997);
+    hl_str* hlc_h_8999 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5308;
+    return hl_str_concat_grow(hlc_h_8998, hlc_h_8999);
 }
 
 hl_list* usf_gen_clone_list_lines(Ctx* u_ctx_p, hl_str* u_tt_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     hl_str* u_tt __attribute__((cleanup(hl_cleanup_str))) = u_tt_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_8999 = hl_list_new(hl_str_release);
-    hlc_ll_8999;
+    hl_list* hlc_ll_9000 = hl_list_new(hl_str_release);
+    hlc_ll_9000;
 });
     hl_str* u_elem __attribute__((cleanup(hl_cleanup_str))) = usf_list_elem_t(hl_retain(u_tt));
     hl_str* u_m __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
-    hl_str* hlc_h_9000 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5309;
-    hl_str* hlc_h_9001 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9000, u_tt);
-    hl_str* hlc_h_9002 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5310;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9001, hlc_h_9002));
-    hl_str* hlc_h_9003 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5303;
-    hl_str* hlc_h_9004 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9003, u_m);
-    hl_str* hlc_h_9005 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5311;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9004, hlc_h_9005));
+    hl_str* hlc_h_9001 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5309;
+    hl_str* hlc_h_9002 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9001, u_tt);
+    hl_str* hlc_h_9003 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5310;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9002, hlc_h_9003));
+    hl_str* hlc_h_9004 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5303;
+    hl_str* hlc_h_9005 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9004, u_m);
+    hl_str* hlc_h_9006 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5311;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9005, hlc_h_9006));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5312);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5313);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5314);
-    hl_str* hlc_h_9006 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_45;
-    if (hl_str_eq(u_elem, hlc_h_9006)) {
+    hl_str* hlc_h_9007 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_45;
+    if (hl_str_eq(u_elem, hlc_h_9007)) {
         hl_list_push(u_out, (hl_str*)&HLC_LIT_5315);
         hl_list_push(u_out, (hl_str*)&HLC_LIT_5316);
         hl_list_push(u_out, (hl_str*)&HLC_LIT_5317);
@@ -41933,8 +41943,8 @@ hl_list* usf_gen_clone_list_lines(Ctx* u_ctx_p, hl_str* u_tt_p) {
         hl_list_push(u_out, (hl_str*)&HLC_LIT_5324);
         hl_list_push(u_out, (hl_str*)&HLC_LIT_1492);
     } else {
-        hl_str* hlc_h_9007 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_46;
-        if (hl_str_eq(u_elem, hlc_h_9007)) {
+        hl_str* hlc_h_9008 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_46;
+        if (hl_str_eq(u_elem, hlc_h_9008)) {
             hl_list_push(u_out, (hl_str*)&HLC_LIT_5325);
             hl_list_push(u_out, (hl_str*)&HLC_LIT_5316);
             hl_list_push(u_out, (hl_str*)&HLC_LIT_5317);
@@ -41947,8 +41957,8 @@ hl_list* usf_gen_clone_list_lines(Ctx* u_ctx_p, hl_str* u_tt_p) {
             hl_list_push(u_out, (hl_str*)&HLC_LIT_5324);
             hl_list_push(u_out, (hl_str*)&HLC_LIT_1492);
         } else {
-            hl_str* hlc_h_9008 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_47;
-            if (hl_str_eq(u_elem, hlc_h_9008)) {
+            hl_str* hlc_h_9009 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_47;
+            if (hl_str_eq(u_elem, hlc_h_9009)) {
                 hl_list_push(u_out, (hl_str*)&HLC_LIT_5328);
                 hl_list_push(u_out, (hl_str*)&HLC_LIT_5316);
                 hl_list_push(u_out, (hl_str*)&HLC_LIT_5317);
@@ -41961,22 +41971,22 @@ hl_list* usf_gen_clone_list_lines(Ctx* u_ctx_p, hl_str* u_tt_p) {
                 hl_list_push(u_out, (hl_str*)&HLC_LIT_5324);
                 hl_list_push(u_out, (hl_str*)&HLC_LIT_1492);
             } else {
-                hl_str* hlc_h_9009 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5331;
-                hl_str* hlc_h_9010 __attribute__((cleanup(hl_cleanup_str))) = usf_elem_free_fn(hl_retain(u_ctx), hl_retain(u_elem));
-                hl_str* hlc_h_9011 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9009, hlc_h_9010);
-                hl_str* hlc_h_9012 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4590;
-                hl_list_push(u_out, hl_str_concat_grow(hlc_h_9011, hlc_h_9012));
+                hl_str* hlc_h_9010 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5331;
+                hl_str* hlc_h_9011 __attribute__((cleanup(hl_cleanup_str))) = usf_elem_free_fn(hl_retain(u_ctx), hl_retain(u_elem));
+                hl_str* hlc_h_9012 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9010, hlc_h_9011);
+                hl_str* hlc_h_9013 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4590;
+                hl_list_push(u_out, hl_str_concat_grow(hlc_h_9012, hlc_h_9013));
                 hl_list_push(u_out, (hl_str*)&HLC_LIT_5316);
                 hl_list_push(u_out, (hl_str*)&HLC_LIT_5332);
-                hl_str* hlc_h_9013 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5333;
-                hl_str* hlc_h_9014 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-                hl_str* hlc_h_9015 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_elem));
-                hl_str* hlc_h_9016 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9014, hlc_h_9015);
-                hl_str* hlc_h_9017 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5334;
-                hl_str* hlc_h_9018 __attribute__((cleanup(hl_cleanup_str))) = usf_clone_expr_for(hl_retain(u_ctx), hl_retain(u_elem), hl_str_concat_grow(hlc_h_9016, hlc_h_9017));
-                hl_str* hlc_h_9019 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9013, hlc_h_9018);
-                hl_str* hlc_h_9020 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4590;
-                hl_list_push(u_out, hl_str_concat_grow(hlc_h_9019, hlc_h_9020));
+                hl_str* hlc_h_9014 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5333;
+                hl_str* hlc_h_9015 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+                hl_str* hlc_h_9016 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_elem));
+                hl_str* hlc_h_9017 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9015, hlc_h_9016);
+                hl_str* hlc_h_9018 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5334;
+                hl_str* hlc_h_9019 __attribute__((cleanup(hl_cleanup_str))) = usf_clone_expr_for(hl_retain(u_ctx), hl_retain(u_elem), hl_str_concat_grow(hlc_h_9017, hlc_h_9018));
+                hl_str* hlc_h_9020 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9014, hlc_h_9019);
+                hl_str* hlc_h_9021 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4590;
+                hl_list_push(u_out, hl_str_concat_grow(hlc_h_9020, hlc_h_9021));
                 hl_list_push(u_out, (hl_str*)&HLC_LIT_1492);
             }
         }
@@ -41992,53 +42002,53 @@ hl_list* usf_gen_clone_map_lines(Ctx* u_ctx_p, hl_str* u_tt_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     hl_str* u_tt __attribute__((cleanup(hl_cleanup_str))) = u_tt_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9021 = hl_list_new(hl_str_release);
-    hlc_ll_9021;
+    hl_list* hlc_ll_9022 = hl_list_new(hl_str_release);
+    hlc_ll_9022;
 });
     hl_str* u_vt __attribute__((cleanup(hl_cleanup_str))) = usf_strip_taint(usf_map_val_t(hl_retain(u_tt)));
     hl_str* u_m __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
-    hl_str* hlc_h_9022 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5309;
-    hl_str* hlc_h_9023 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9022, u_tt);
-    hl_str* hlc_h_9024 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5336;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9023, hlc_h_9024));
-    hl_str* hlc_h_9025 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5305;
-    hl_str* hlc_h_9026 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9025, u_m);
-    hl_str* hlc_h_9027 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5337;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9026, hlc_h_9027));
+    hl_str* hlc_h_9023 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5309;
+    hl_str* hlc_h_9024 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9023, u_tt);
+    hl_str* hlc_h_9025 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5336;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9024, hlc_h_9025));
+    hl_str* hlc_h_9026 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5305;
+    hl_str* hlc_h_9027 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9026, u_m);
+    hl_str* hlc_h_9028 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5337;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9027, hlc_h_9028));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5338);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5339);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5314);
-    hl_str* hlc_h_9028 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5340;
-    hl_str* hlc_h_9029 __attribute__((cleanup(hl_cleanup_str))) = usf_elem_free_fn(hl_retain(u_ctx), hl_retain(u_vt));
-    hl_str* hlc_h_9030 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9028, hlc_h_9029);
-    hl_str* hlc_h_9031 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4590;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9030, hlc_h_9031));
+    hl_str* hlc_h_9029 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5340;
+    hl_str* hlc_h_9030 __attribute__((cleanup(hl_cleanup_str))) = usf_elem_free_fn(hl_retain(u_ctx), hl_retain(u_vt));
+    hl_str* hlc_h_9031 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9029, hlc_h_9030);
+    hl_str* hlc_h_9032 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4590;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9031, hlc_h_9032));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5341);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5342);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5343);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5344);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5345);
-    hl_str* hlc_h_9032 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_45;
-    if (hl_str_eq(u_vt, hlc_h_9032)) {
+    hl_str* hlc_h_9033 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_45;
+    if (hl_str_eq(u_vt, hlc_h_9033)) {
         hl_list_push(u_out, (hl_str*)&HLC_LIT_5346);
     } else {
-        hl_str* hlc_h_9033 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_46;
-        if (hl_str_eq(u_vt, hlc_h_9033)) {
+        hl_str* hlc_h_9034 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_46;
+        if (hl_str_eq(u_vt, hlc_h_9034)) {
             hl_list_push(u_out, (hl_str*)&HLC_LIT_5347);
         } else {
-            hl_str* hlc_h_9034 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_47;
-            if (hl_str_eq(u_vt, hlc_h_9034)) {
+            hl_str* hlc_h_9035 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_47;
+            if (hl_str_eq(u_vt, hlc_h_9035)) {
                 hl_list_push(u_out, (hl_str*)&HLC_LIT_5348);
             } else {
-                hl_str* hlc_h_9035 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5349;
-                hl_str* hlc_h_9036 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-                hl_str* hlc_h_9037 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_vt));
-                hl_str* hlc_h_9038 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9036, hlc_h_9037);
-                hl_str* hlc_h_9039 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5350;
-                hl_str* hlc_h_9040 __attribute__((cleanup(hl_cleanup_str))) = usf_clone_expr_for(hl_retain(u_ctx), hl_retain(u_vt), hl_str_concat_grow(hlc_h_9038, hlc_h_9039));
-                hl_str* hlc_h_9041 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9035, hlc_h_9040);
-                hl_str* hlc_h_9042 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4590;
-                hl_list_push(u_out, hl_str_concat_grow(hlc_h_9041, hlc_h_9042));
+                hl_str* hlc_h_9036 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5349;
+                hl_str* hlc_h_9037 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+                hl_str* hlc_h_9038 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type(hl_retain(u_ctx), hl_retain(u_vt));
+                hl_str* hlc_h_9039 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9037, hlc_h_9038);
+                hl_str* hlc_h_9040 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5350;
+                hl_str* hlc_h_9041 __attribute__((cleanup(hl_cleanup_str))) = usf_clone_expr_for(hl_retain(u_ctx), hl_retain(u_vt), hl_str_concat_grow(hlc_h_9039, hlc_h_9040));
+                hl_str* hlc_h_9042 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9036, hlc_h_9041);
+                hl_str* hlc_h_9043 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4590;
+                hl_list_push(u_out, hl_str_concat_grow(hlc_h_9042, hlc_h_9043));
             }
         }
     }
@@ -42054,43 +42064,43 @@ hl_list* usf_gen_clone_struct_lines(Ctx* u_ctx_p, hl_str* u_tt_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     hl_str* u_tt __attribute__((cleanup(hl_cleanup_str))) = u_tt_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9043 = hl_list_new(hl_str_release);
-    hlc_ll_9043;
+    hl_list* hlc_ll_9044 = hl_list_new(hl_str_release);
+    hlc_ll_9044;
 });
     hl_str* u_sbase __attribute__((cleanup(hl_cleanup_str))) = usf_type_base(hl_retain(u_tt));
     StructInfo* u_st __attribute__((cleanup(hl_cleanup_StructInfo))) = ((StructInfo*)hl_map_get_own((u_ctx)->f_structs, u_sbase, usf_dummy_struct()));
     hl_list* u_targs __attribute__((cleanup(hl_cleanup_list))) = usf_type_args(hl_retain(u_tt));
     hl_str* u_m __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
-    hl_str* hlc_h_9044 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5309;
-    hl_str* hlc_h_9045 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9044, u_tt);
-    hl_str* hlc_h_9046 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5351;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9045, hlc_h_9046));
-    hl_str* hlc_h_9047 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4954;
-    hl_str* hlc_h_9048 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9047, u_m);
-    hl_str* hlc_h_9049 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5307;
-    hl_str* hlc_h_9050 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9048, hlc_h_9049);
-    hl_str* hlc_h_9051 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9050, u_m);
-    hl_str* hlc_h_9052 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-    hl_str* hlc_h_9053 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9051, hlc_h_9052);
-    hl_str* hlc_h_9054 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9053, u_m);
-    hl_str* hlc_h_9055 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5352;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9054, hlc_h_9055));
+    hl_str* hlc_h_9045 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5309;
+    hl_str* hlc_h_9046 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9045, u_tt);
+    hl_str* hlc_h_9047 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5351;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9046, hlc_h_9047));
+    hl_str* hlc_h_9048 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4954;
+    hl_str* hlc_h_9049 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9048, u_m);
+    hl_str* hlc_h_9050 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5307;
+    hl_str* hlc_h_9051 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9049, hlc_h_9050);
+    hl_str* hlc_h_9052 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9051, u_m);
+    hl_str* hlc_h_9053 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+    hl_str* hlc_h_9054 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9052, hlc_h_9053);
+    hl_str* hlc_h_9055 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9054, u_m);
+    hl_str* hlc_h_9056 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5352;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9055, hlc_h_9056));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5353);
-    hl_str* hlc_h_9056 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5354;
-    hl_str* hlc_h_9057 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9056, u_m);
-    hl_str* hlc_h_9058 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5355;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9057, hlc_h_9058));
+    hl_str* hlc_h_9057 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5354;
+    hl_str* hlc_h_9058 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9057, u_m);
+    hl_str* hlc_h_9059 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5355;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9058, hlc_h_9059));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5314);
-    hl_str* hlc_h_9059 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-    hl_str* hlc_h_9060 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9059, u_m);
-    hl_str* hlc_h_9061 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5356;
-    hl_str* hlc_h_9062 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9060, hlc_h_9061);
-    hl_str* hlc_h_9063 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9062, u_m);
-    hl_str* hlc_h_9064 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4984;
-    hl_str* hlc_h_9065 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9063, hlc_h_9064);
-    hl_str* hlc_h_9066 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9065, u_m);
-    hl_str* hlc_h_9067 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4985;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9066, hlc_h_9067));
+    hl_str* hlc_h_9060 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+    hl_str* hlc_h_9061 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9060, u_m);
+    hl_str* hlc_h_9062 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5356;
+    hl_str* hlc_h_9063 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9061, hlc_h_9062);
+    hl_str* hlc_h_9064 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9063, u_m);
+    hl_str* hlc_h_9065 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4984;
+    hl_str* hlc_h_9066 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9064, hlc_h_9065);
+    hl_str* hlc_h_9067 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9066, u_m);
+    hl_str* hlc_h_9068 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4985;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9067, hlc_h_9068));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5357);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5358);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5359);
@@ -42102,15 +42112,15 @@ hl_list* usf_gen_clone_struct_lines(Ctx* u_ctx_p, hl_str* u_tt_p) {
             { hl_str* __hl_old = u_inst_ftype; u_inst_ftype = usf_instantiate_type(hl_retain(u_ftype), hl_retain((u_st)->f_typeparams), hl_retain(u_targs)); hl_str_release(__hl_old); }
         }
         hl_str* u_cfn __attribute__((cleanup(hl_cleanup_str))) = usf_c_field_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_st)->f_fields, u_j, 1047L))));
-        hl_str* hlc_h_9068 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5360;
-        hl_str* hlc_h_9069 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9068, u_cfn);
-        hl_str* hlc_h_9070 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4795;
-        hl_str* hlc_h_9071 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9069, hlc_h_9070);
-        hl_str* hlc_h_9072 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5279;
-        hl_str* hlc_h_9073 __attribute__((cleanup(hl_cleanup_str))) = usf_clone_expr_for(hl_retain(u_ctx), hl_retain(u_inst_ftype), hl_str_concat_grow(hlc_h_9072, u_cfn));
-        hl_str* hlc_h_9074 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9071, hlc_h_9073);
-        hl_str* hlc_h_9075 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-        hl_list_push(u_out, hl_str_concat_grow(hlc_h_9074, hlc_h_9075));
+        hl_str* hlc_h_9069 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5360;
+        hl_str* hlc_h_9070 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9069, u_cfn);
+        hl_str* hlc_h_9071 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4795;
+        hl_str* hlc_h_9072 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9070, hlc_h_9071);
+        hl_str* hlc_h_9073 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5279;
+        hl_str* hlc_h_9074 __attribute__((cleanup(hl_cleanup_str))) = usf_clone_expr_for(hl_retain(u_ctx), hl_retain(u_inst_ftype), hl_str_concat_grow(hlc_h_9073, u_cfn));
+        hl_str* hlc_h_9075 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9072, hlc_h_9074);
+        hl_str* hlc_h_9076 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+        hl_list_push(u_out, hl_str_concat_grow(hlc_h_9075, hlc_h_9076));
         u_j = hl_add_i64(u_j, 1, 1049L);
     }
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5335);
@@ -42124,43 +42134,43 @@ hl_list* usf_gen_clone_enum_lines(Ctx* u_ctx_p, hl_str* u_tt_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     hl_str* u_tt __attribute__((cleanup(hl_cleanup_str))) = u_tt_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9076 = hl_list_new(hl_str_release);
-    hlc_ll_9076;
+    hl_list* hlc_ll_9077 = hl_list_new(hl_str_release);
+    hlc_ll_9077;
 });
     hl_str* u_ebase __attribute__((cleanup(hl_cleanup_str))) = usf_type_base(hl_retain(u_tt));
     EnumInfo* u_en __attribute__((cleanup(hl_cleanup_EnumInfo))) = ((EnumInfo*)hl_map_get_own((u_ctx)->f_enums, u_ebase, usf_dummy_enum()));
     hl_list* u_targs __attribute__((cleanup(hl_cleanup_list))) = usf_type_args(hl_retain(u_tt));
     hl_str* u_m __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain(u_tt));
-    hl_str* hlc_h_9077 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5309;
-    hl_str* hlc_h_9078 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9077, u_tt);
-    hl_str* hlc_h_9079 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5361;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9078, hlc_h_9079));
-    hl_str* hlc_h_9080 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4954;
-    hl_str* hlc_h_9081 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9080, u_m);
-    hl_str* hlc_h_9082 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5307;
-    hl_str* hlc_h_9083 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9081, hlc_h_9082);
-    hl_str* hlc_h_9084 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9083, u_m);
-    hl_str* hlc_h_9085 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-    hl_str* hlc_h_9086 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9084, hlc_h_9085);
-    hl_str* hlc_h_9087 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9086, u_m);
-    hl_str* hlc_h_9088 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5352;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9087, hlc_h_9088));
+    hl_str* hlc_h_9078 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5309;
+    hl_str* hlc_h_9079 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9078, u_tt);
+    hl_str* hlc_h_9080 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5361;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9079, hlc_h_9080));
+    hl_str* hlc_h_9081 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4954;
+    hl_str* hlc_h_9082 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9081, u_m);
+    hl_str* hlc_h_9083 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5307;
+    hl_str* hlc_h_9084 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9082, hlc_h_9083);
+    hl_str* hlc_h_9085 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9084, u_m);
+    hl_str* hlc_h_9086 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+    hl_str* hlc_h_9087 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9085, hlc_h_9086);
+    hl_str* hlc_h_9088 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9087, u_m);
+    hl_str* hlc_h_9089 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5352;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9088, hlc_h_9089));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5353);
-    hl_str* hlc_h_9089 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5354;
-    hl_str* hlc_h_9090 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9089, u_m);
-    hl_str* hlc_h_9091 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5355;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9090, hlc_h_9091));
+    hl_str* hlc_h_9090 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5354;
+    hl_str* hlc_h_9091 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9090, u_m);
+    hl_str* hlc_h_9092 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5355;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9091, hlc_h_9092));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5314);
-    hl_str* hlc_h_9092 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-    hl_str* hlc_h_9093 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9092, u_m);
-    hl_str* hlc_h_9094 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5356;
-    hl_str* hlc_h_9095 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9093, hlc_h_9094);
-    hl_str* hlc_h_9096 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9095, u_m);
-    hl_str* hlc_h_9097 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4984;
-    hl_str* hlc_h_9098 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9096, hlc_h_9097);
-    hl_str* hlc_h_9099 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9098, u_m);
-    hl_str* hlc_h_9100 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4985;
-    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9099, hlc_h_9100));
+    hl_str* hlc_h_9093 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+    hl_str* hlc_h_9094 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9093, u_m);
+    hl_str* hlc_h_9095 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5356;
+    hl_str* hlc_h_9096 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9094, hlc_h_9095);
+    hl_str* hlc_h_9097 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9096, u_m);
+    hl_str* hlc_h_9098 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4984;
+    hl_str* hlc_h_9099 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9097, hlc_h_9098);
+    hl_str* hlc_h_9100 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9099, u_m);
+    hl_str* hlc_h_9101 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4985;
+    hl_list_push(u_out, hl_str_concat_grow(hlc_h_9100, hlc_h_9101));
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5357);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5358);
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5359);
@@ -42171,16 +42181,16 @@ hl_list* usf_gen_clone_enum_lines(Ctx* u_ctx_p, hl_str* u_tt_p) {
         hl_str* u_vname __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_en)->f_variants, u_vi, 1080L)));
         hl_list* u_payloads __attribute__((cleanup(hl_cleanup_list))) = hl_retain((hl_list*)hl_unbox_ptr(hl_list_get((u_en)->f_payloads, u_vi, 1081L)));
         if ((hl_list_len(u_payloads) > 0)) {
-            hl_str* hlc_h_9101 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5364;
-            hl_str* hlc_h_9102 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9101, (u_en)->f_name);
-            hl_str* hlc_h_9103 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5174;
-            hl_str* hlc_h_9104 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9102, hlc_h_9103);
-            hl_str* hlc_h_9105 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9104, u_vname);
-            hl_str* hlc_h_9106 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_306;
-            hl_str* hlc_h_9107 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9105, hlc_h_9106);
-            hl_str* hlc_h_9108 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9107, u_m);
-            hl_str* hlc_h_9109 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5365;
-            hl_list_push(u_out, hl_str_concat_grow(hlc_h_9108, hlc_h_9109));
+            hl_str* hlc_h_9102 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5364;
+            hl_str* hlc_h_9103 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9102, (u_en)->f_name);
+            hl_str* hlc_h_9104 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5174;
+            hl_str* hlc_h_9105 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9103, hlc_h_9104);
+            hl_str* hlc_h_9106 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9105, u_vname);
+            hl_str* hlc_h_9107 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_306;
+            hl_str* hlc_h_9108 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9106, hlc_h_9107);
+            hl_str* hlc_h_9109 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9108, u_m);
+            hl_str* hlc_h_9110 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5365;
+            hl_list_push(u_out, hl_str_concat_grow(hlc_h_9109, hlc_h_9110));
             int64_t u_pi = 0;
             while ((u_pi < hl_list_len(u_payloads))) {
                 hl_str* u_pt __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_payloads, u_pi, 1086L)));
@@ -42188,25 +42198,25 @@ hl_list* usf_gen_clone_enum_lines(Ctx* u_ctx_p, hl_str* u_tt_p) {
                 if (((hl_list_len((u_en)->f_typeparams) > 0) && (hl_list_len(u_targs) == hl_list_len((u_en)->f_typeparams)))) {
                     { hl_str* __hl_old = u_inst_pt; u_inst_pt = usf_instantiate_type(hl_retain(u_pt), hl_retain((u_en)->f_typeparams), hl_retain(u_targs)); hl_str_release(__hl_old); }
                 }
-                hl_str* hlc_h_9110 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5366;
-                hl_str* hlc_h_9111 __attribute__((cleanup(hl_cleanup_str))) = usf_c_variant_member(hl_retain(u_vname));
-                hl_str* hlc_h_9112 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9110, hlc_h_9111);
-                hl_str* hlc_h_9113 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5177;
-                hl_str* hlc_h_9114 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9112, hlc_h_9113);
-                hl_str* hlc_h_9115 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi);
-                hl_str* hlc_h_9116 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9114, hlc_h_9115);
-                hl_str* hlc_h_9117 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4795;
-                hl_str* hlc_h_9118 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9116, hlc_h_9117);
-                hl_str* hlc_h_9119 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5299;
-                hl_str* hlc_h_9120 __attribute__((cleanup(hl_cleanup_str))) = usf_c_variant_member(hl_retain(u_vname));
-                hl_str* hlc_h_9121 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9119, hlc_h_9120);
-                hl_str* hlc_h_9122 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5177;
-                hl_str* hlc_h_9123 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9121, hlc_h_9122);
-                hl_str* hlc_h_9124 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi);
-                hl_str* hlc_h_9125 __attribute__((cleanup(hl_cleanup_str))) = usf_clone_expr_for(hl_retain(u_ctx), hl_retain(u_inst_pt), hl_str_concat_grow(hlc_h_9123, hlc_h_9124));
-                hl_str* hlc_h_9126 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9118, hlc_h_9125);
-                hl_str* hlc_h_9127 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-                hl_list_push(u_out, hl_str_concat_grow(hlc_h_9126, hlc_h_9127));
+                hl_str* hlc_h_9111 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5366;
+                hl_str* hlc_h_9112 __attribute__((cleanup(hl_cleanup_str))) = usf_c_variant_member(hl_retain(u_vname));
+                hl_str* hlc_h_9113 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9111, hlc_h_9112);
+                hl_str* hlc_h_9114 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5177;
+                hl_str* hlc_h_9115 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9113, hlc_h_9114);
+                hl_str* hlc_h_9116 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi);
+                hl_str* hlc_h_9117 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9115, hlc_h_9116);
+                hl_str* hlc_h_9118 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4795;
+                hl_str* hlc_h_9119 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9117, hlc_h_9118);
+                hl_str* hlc_h_9120 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5299;
+                hl_str* hlc_h_9121 __attribute__((cleanup(hl_cleanup_str))) = usf_c_variant_member(hl_retain(u_vname));
+                hl_str* hlc_h_9122 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9120, hlc_h_9121);
+                hl_str* hlc_h_9123 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5177;
+                hl_str* hlc_h_9124 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9122, hlc_h_9123);
+                hl_str* hlc_h_9125 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pi);
+                hl_str* hlc_h_9126 __attribute__((cleanup(hl_cleanup_str))) = usf_clone_expr_for(hl_retain(u_ctx), hl_retain(u_inst_pt), hl_str_concat_grow(hlc_h_9124, hlc_h_9125));
+                hl_str* hlc_h_9127 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9119, hlc_h_9126);
+                hl_str* hlc_h_9128 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+                hl_list_push(u_out, hl_str_concat_grow(hlc_h_9127, hlc_h_9128));
                 u_pi = hl_add_i64(u_pi, 1, 1093L);
             }
             hl_list_push(u_out, (hl_str*)&HLC_LIT_5367);
@@ -42226,8 +42236,8 @@ hl_list* usf_gen_clone_enum_lines(Ctx* u_ctx_p, hl_str* u_tt_p) {
 hl_list* usf_gen_clone_bodies(Ctx* u_ctx_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9128 = hl_list_new(hl_str_release);
-    hlc_ll_9128;
+    hl_list* hlc_ll_9129 = hl_list_new(hl_str_release);
+    hlc_ll_9129;
 });
     if ((hl_list_len((u_ctx)->f_clone_insts) > 0)) {
         hl_list_push(u_out, (hl_str*)&HLC_LIT_5369);
@@ -42280,12 +42290,12 @@ hl_list* usf_gen_clone_bodies(Ctx* u_ctx_p) {
             if (usf_is_map_t(hl_retain(u_tt))) {
                 usf_concat_lines(hl_retain(u_out), usf_gen_clone_map_lines(hl_retain(u_ctx), hl_retain(u_tt)));
             } else {
-                hl_str* hlc_h_9129 __attribute__((cleanup(hl_cleanup_str))) = usf_type_base(hl_retain(u_tt));
-                if (hl_map_has((u_ctx)->f_structs, hlc_h_9129)) {
+                hl_str* hlc_h_9130 __attribute__((cleanup(hl_cleanup_str))) = usf_type_base(hl_retain(u_tt));
+                if (hl_map_has((u_ctx)->f_structs, hlc_h_9130)) {
                     usf_concat_lines(hl_retain(u_out), usf_gen_clone_struct_lines(hl_retain(u_ctx), hl_retain(u_tt)));
                 } else {
-                    hl_str* hlc_h_9130 __attribute__((cleanup(hl_cleanup_str))) = usf_type_base(hl_retain(u_tt));
-                    if (hl_map_has((u_ctx)->f_enums, hlc_h_9130)) {
+                    hl_str* hlc_h_9131 __attribute__((cleanup(hl_cleanup_str))) = usf_type_base(hl_retain(u_tt));
+                    if (hl_map_has((u_ctx)->f_enums, hlc_h_9131)) {
                         usf_concat_lines(hl_retain(u_out), usf_gen_clone_enum_lines(hl_retain(u_ctx), hl_retain(u_tt)));
                     }
                 }
@@ -42299,8 +42309,8 @@ hl_list* usf_gen_clone_bodies(Ctx* u_ctx_p) {
 hl_list* usf_gen_ownership_protos(Ctx* u_ctx_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9131 = hl_list_new(hl_str_release);
-    hlc_ll_9131;
+    hl_list* hlc_ll_9132 = hl_list_new(hl_str_release);
+    hlc_ll_9132;
 });
     hl_list_push(u_out, (hl_str*)&HLC_LIT_5399);
     hl_list* u_snames __attribute__((cleanup(hl_cleanup_list))) = hl_map_keys((u_ctx)->f_structs);
@@ -42308,37 +42318,37 @@ hl_list* usf_gen_ownership_protos(Ctx* u_ctx_p) {
     while ((u_i < hl_list_len(u_snames))) {
         StructInfo* u_st __attribute__((cleanup(hl_cleanup_StructInfo))) = ((StructInfo*)hl_map_get_own((u_ctx)->f_structs, (hl_str*)hl_unbox_ptr(hl_list_get(u_snames, u_i, 1194L)), usf_dummy_struct()));
         if ((hl_list_len((u_st)->f_typeparams) == 0)) {
-            hl_str* hlc_h_9132 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5276;
-            hl_str* hlc_h_9133 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_st)->f_name));
-            hl_str* hlc_h_9134 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9132, hlc_h_9133);
-            hl_str* hlc_h_9135 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5400;
-            hl_list_push(u_out, hl_str_concat_grow(hlc_h_9134, hlc_h_9135));
-            hl_str* hlc_h_9136 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5281;
-            hl_str* hlc_h_9137 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_st)->f_name));
-            hl_str* hlc_h_9138 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9136, hlc_h_9137);
-            hl_str* hlc_h_9139 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-            hl_str* hlc_h_9140 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9138, hlc_h_9139);
-            hl_str* hlc_h_9141 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_st)->f_name));
-            hl_str* hlc_h_9142 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9140, hlc_h_9141);
-            hl_str* hlc_h_9143 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5401;
-            hl_list_push(u_out, hl_str_concat_grow(hlc_h_9142, hlc_h_9143));
+            hl_str* hlc_h_9133 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5276;
+            hl_str* hlc_h_9134 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_st)->f_name));
+            hl_str* hlc_h_9135 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9133, hlc_h_9134);
+            hl_str* hlc_h_9136 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5400;
+            hl_list_push(u_out, hl_str_concat_grow(hlc_h_9135, hlc_h_9136));
+            hl_str* hlc_h_9137 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5281;
+            hl_str* hlc_h_9138 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_st)->f_name));
+            hl_str* hlc_h_9139 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9137, hlc_h_9138);
+            hl_str* hlc_h_9140 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+            hl_str* hlc_h_9141 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9139, hlc_h_9140);
+            hl_str* hlc_h_9142 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_st)->f_name));
+            hl_str* hlc_h_9143 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9141, hlc_h_9142);
+            hl_str* hlc_h_9144 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5401;
+            hl_list_push(u_out, hl_str_concat_grow(hlc_h_9143, hlc_h_9144));
         }
         u_i = hl_add_i64(u_i, 1, 1200L);
     }
     int64_t u_si = 0;
     while ((u_si < hl_list_len((u_ctx)->f_struct_insts))) {
         hl_str* u_m __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_struct_insts, u_si, 1204L))));
-        hl_str* hlc_h_9144 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5276;
-        hl_str* hlc_h_9145 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9144, u_m);
-        hl_str* hlc_h_9146 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5400;
-        hl_list_push(u_out, hl_str_concat_grow(hlc_h_9145, hlc_h_9146));
-        hl_str* hlc_h_9147 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5281;
-        hl_str* hlc_h_9148 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9147, u_m);
-        hl_str* hlc_h_9149 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-        hl_str* hlc_h_9150 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9148, hlc_h_9149);
-        hl_str* hlc_h_9151 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9150, u_m);
-        hl_str* hlc_h_9152 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5401;
-        hl_list_push(u_out, hl_str_concat_grow(hlc_h_9151, hlc_h_9152));
+        hl_str* hlc_h_9145 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5276;
+        hl_str* hlc_h_9146 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9145, u_m);
+        hl_str* hlc_h_9147 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5400;
+        hl_list_push(u_out, hl_str_concat_grow(hlc_h_9146, hlc_h_9147));
+        hl_str* hlc_h_9148 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5281;
+        hl_str* hlc_h_9149 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9148, u_m);
+        hl_str* hlc_h_9150 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+        hl_str* hlc_h_9151 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9149, hlc_h_9150);
+        hl_str* hlc_h_9152 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9151, u_m);
+        hl_str* hlc_h_9153 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5401;
+        hl_list_push(u_out, hl_str_concat_grow(hlc_h_9152, hlc_h_9153));
         u_si = hl_add_i64(u_si, 1, 1207L);
     }
     hl_list* u_enames __attribute__((cleanup(hl_cleanup_list))) = hl_map_keys((u_ctx)->f_enums);
@@ -42346,37 +42356,37 @@ hl_list* usf_gen_ownership_protos(Ctx* u_ctx_p) {
     while ((u_ei < hl_list_len(u_enames))) {
         EnumInfo* u_en __attribute__((cleanup(hl_cleanup_EnumInfo))) = ((EnumInfo*)hl_map_get_own((u_ctx)->f_enums, (hl_str*)hl_unbox_ptr(hl_list_get(u_enames, u_ei, 1212L)), usf_dummy_enum()));
         if ((hl_list_len((u_en)->f_typeparams) == 0)) {
-            hl_str* hlc_h_9153 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5276;
-            hl_str* hlc_h_9154 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_en)->f_name));
-            hl_str* hlc_h_9155 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9153, hlc_h_9154);
-            hl_str* hlc_h_9156 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5400;
-            hl_list_push(u_out, hl_str_concat_grow(hlc_h_9155, hlc_h_9156));
-            hl_str* hlc_h_9157 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5281;
-            hl_str* hlc_h_9158 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_en)->f_name));
-            hl_str* hlc_h_9159 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9157, hlc_h_9158);
-            hl_str* hlc_h_9160 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-            hl_str* hlc_h_9161 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9159, hlc_h_9160);
-            hl_str* hlc_h_9162 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_en)->f_name));
-            hl_str* hlc_h_9163 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9161, hlc_h_9162);
-            hl_str* hlc_h_9164 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5401;
-            hl_list_push(u_out, hl_str_concat_grow(hlc_h_9163, hlc_h_9164));
+            hl_str* hlc_h_9154 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5276;
+            hl_str* hlc_h_9155 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_en)->f_name));
+            hl_str* hlc_h_9156 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9154, hlc_h_9155);
+            hl_str* hlc_h_9157 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5400;
+            hl_list_push(u_out, hl_str_concat_grow(hlc_h_9156, hlc_h_9157));
+            hl_str* hlc_h_9158 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5281;
+            hl_str* hlc_h_9159 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_en)->f_name));
+            hl_str* hlc_h_9160 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9158, hlc_h_9159);
+            hl_str* hlc_h_9161 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+            hl_str* hlc_h_9162 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9160, hlc_h_9161);
+            hl_str* hlc_h_9163 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_en)->f_name));
+            hl_str* hlc_h_9164 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9162, hlc_h_9163);
+            hl_str* hlc_h_9165 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5401;
+            hl_list_push(u_out, hl_str_concat_grow(hlc_h_9164, hlc_h_9165));
         }
         u_ei = hl_add_i64(u_ei, 1, 1218L);
     }
     int64_t u_eii = 0;
     while ((u_eii < hl_list_len((u_ctx)->f_enum_insts))) {
         hl_str* u_m_2 __attribute__((cleanup(hl_cleanup_str))) = usf_c_type_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_enum_insts, u_eii, 1222L))));
-        hl_str* hlc_h_9165 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5276;
-        hl_str* hlc_h_9166 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9165, u_m_2);
-        hl_str* hlc_h_9167 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5400;
-        hl_list_push(u_out, hl_str_concat_grow(hlc_h_9166, hlc_h_9167));
-        hl_str* hlc_h_9168 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5281;
-        hl_str* hlc_h_9169 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9168, u_m_2);
-        hl_str* hlc_h_9170 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-        hl_str* hlc_h_9171 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9169, hlc_h_9170);
-        hl_str* hlc_h_9172 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9171, u_m_2);
-        hl_str* hlc_h_9173 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5401;
-        hl_list_push(u_out, hl_str_concat_grow(hlc_h_9172, hlc_h_9173));
+        hl_str* hlc_h_9166 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5276;
+        hl_str* hlc_h_9167 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9166, u_m_2);
+        hl_str* hlc_h_9168 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5400;
+        hl_list_push(u_out, hl_str_concat_grow(hlc_h_9167, hlc_h_9168));
+        hl_str* hlc_h_9169 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5281;
+        hl_str* hlc_h_9170 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9169, u_m_2);
+        hl_str* hlc_h_9171 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+        hl_str* hlc_h_9172 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9170, hlc_h_9171);
+        hl_str* hlc_h_9173 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9172, u_m_2);
+        hl_str* hlc_h_9174 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5401;
+        hl_list_push(u_out, hl_str_concat_grow(hlc_h_9173, hlc_h_9174));
         u_eii = hl_add_i64(u_eii, 1, 1225L);
     }
     int64_t u_ci = 0;
@@ -42390,12 +42400,12 @@ hl_list* usf_gen_ownership_protos(Ctx* u_ctx_p) {
 
 bool usf_has_panic_handler(Ctx* u_ctx_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
-    hl_str* hlc_h_9174 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_146;
-    if ((!hl_map_has((u_ctx)->f_fns, hlc_h_9174))) {
+    hl_str* hlc_h_9175 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_146;
+    if ((!hl_map_has((u_ctx)->f_fns, hlc_h_9175))) {
         return false;
     }
-    hl_str* hlc_h_9175 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_146;
-    FnInfo* u_ph __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, hlc_h_9175, usf_dummy_fn()));
+    hl_str* hlc_h_9176 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_146;
+    FnInfo* u_ph __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, hlc_h_9176, usf_dummy_fn()));
     return (u_ph)->f_attr_panic_handler;
 }
 
@@ -42428,8 +42438,8 @@ bool usf_sym_is_ident(hl_str* u_s_p) {
 hl_str* usf_sym_last_word(hl_str* u_s_p) {
     hl_str* u_s __attribute__((cleanup(hl_cleanup_str))) = u_s_p;
     hl_str* u_t __attribute__((cleanup(hl_cleanup_str))) = hl_str_trim(u_s);
-    hl_str* hlc_h_9176 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if (hl_str_eq(u_t, hlc_h_9176)) {
+    hl_str* hlc_h_9177 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if (hl_str_eq(u_t, hlc_h_9177)) {
         return (hl_str*)&HLC_LIT_1;
     }
     int64_t u_cut = hl_neg_i64(1, 1306L);
@@ -42446,8 +42456,8 @@ hl_str* usf_sym_last_word(hl_str* u_s_p) {
         { hl_str* __hl_old = u_w; u_w = hl_str_slice(u_t, hl_add_i64(u_cut, 1, 1317L), hl_str_len(u_t)); hl_str_release(__hl_old); }
     }
     while (1) {
-        hl_str* hlc_h_9177 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_298;
-        if (!(hl_str_starts_with(u_w, hlc_h_9177))) break;
+        hl_str* hlc_h_9178 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_298;
+        if (!(hl_str_starts_with(u_w, hlc_h_9178))) break;
         { hl_str* __hl_old = u_w; u_w = hl_str_slice(u_w, 1, hl_str_len(u_w)); hl_str_release(__hl_old); }
     }
     return hl_retain(u_w);
@@ -42461,25 +42471,25 @@ void usf_scan_symbols(Ctx* u_ctx_p, hl_list* u_final_p) {
     while ((u_i < hl_list_len((u_ctx)->f_fn_order))) {
         hl_str* u_key __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_fn_order, u_i, 1343L)));
         FnInfo* u_f __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, u_key, usf_dummy_fn()));
-        if (((hl_list_len((u_f)->f_typeparams) == 0) && ({ hl_str* hlc_h_9178 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_f)->f_src_file, hlc_h_9178)); }))) {
-            hl_str* hlc_h_9179 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4366;
-            hl_str* hlc_h_9180 __attribute__((cleanup(hl_cleanup_str))) = usf_c_fn_name(hl_retain(u_key));
-            hl_str* hlc_h_9181 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_56;
-            hl_str* hlc_h_9182 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat((u_f)->f_src_file, hlc_h_9181);
-            hl_str* hlc_h_9183 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_f)->f_line);
-            hl_map_set(u_src_of, hl_str_concat_grow(hlc_h_9179, hlc_h_9180), hl_str_concat_grow(hlc_h_9182, hlc_h_9183));
+        if (((hl_list_len((u_f)->f_typeparams) == 0) && ({ hl_str* hlc_h_9179 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_f)->f_src_file, hlc_h_9179)); }))) {
+            hl_str* hlc_h_9180 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4366;
+            hl_str* hlc_h_9181 __attribute__((cleanup(hl_cleanup_str))) = usf_c_fn_name(hl_retain(u_key));
+            hl_str* hlc_h_9182 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_56;
+            hl_str* hlc_h_9183 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat((u_f)->f_src_file, hlc_h_9182);
+            hl_str* hlc_h_9184 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_f)->f_line);
+            hl_map_set(u_src_of, hl_str_concat_grow(hlc_h_9180, hlc_h_9181), hl_str_concat_grow(hlc_h_9183, hlc_h_9184));
         }
         u_i = hl_add_i64(u_i, 1, 1348L);
     }
     hl_list_push((u_ctx)->f_symtab, (hl_str*)&HLC_LIT_5402);
     hl_list_push((u_ctx)->f_symtab, (hl_str*)&HLC_LIT_5403);
     hl_list_push((u_ctx)->f_symtab, (hl_str*)&HLC_LIT_5404);
-    hl_str* hlc_h_9184 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if ((!hl_str_eq((u_ctx)->f_target_triple, hlc_h_9184))) {
-        hl_str* hlc_h_9185 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5405;
-        hl_str* hlc_h_9186 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9185, (u_ctx)->f_target_triple);
-        hl_str* hlc_h_9187 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5406;
-        hl_list_push((u_ctx)->f_symtab, hl_str_concat_grow(hlc_h_9186, hlc_h_9187));
+    hl_str* hlc_h_9185 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if ((!hl_str_eq((u_ctx)->f_target_triple, hlc_h_9185))) {
+        hl_str* hlc_h_9186 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5405;
+        hl_str* hlc_h_9187 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9186, (u_ctx)->f_target_triple);
+        hl_str* hlc_h_9188 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5406;
+        hl_list_push((u_ctx)->f_symtab, hl_str_concat_grow(hlc_h_9187, hlc_h_9188));
     } else {
         if ((u_ctx)->f_no_libc) {
             hl_list_push((u_ctx)->f_symtab, (hl_str*)&HLC_LIT_5407);
@@ -42502,14 +42512,14 @@ void usf_scan_symbols(Ctx* u_ctx_p, hl_list* u_final_p) {
         if (((((u_b0 == 32) || (u_b0 == 9)) || (u_b0 == 35)) || (u_b0 == 47))) {
             continue;
         }
-        hl_str* hlc_h_9188 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5264;
-        bool u_is_fn = (hl_str_ends_with(u_line, hlc_h_9188) && ({ hl_str* hlc_h_9189 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122; hl_str_contains(u_line, hlc_h_9189); }));
-        bool u_is_obj = ((!u_is_fn) && ({ hl_str* hlc_h_9190 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275; hl_str_ends_with(u_line, hlc_h_9190); }));
+        hl_str* hlc_h_9189 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5264;
+        bool u_is_fn = (hl_str_ends_with(u_line, hlc_h_9189) && ({ hl_str* hlc_h_9190 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122; hl_str_contains(u_line, hlc_h_9190); }));
+        bool u_is_obj = ((!u_is_fn) && ({ hl_str* hlc_h_9191 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275; hl_str_ends_with(u_line, hlc_h_9191); }));
         if (((!u_is_fn) && (!u_is_obj))) {
             continue;
         }
-        hl_str* hlc_h_9191 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4954;
-        bool u_is_static = hl_str_starts_with(u_line, hlc_h_9191);
+        hl_str* hlc_h_9192 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4954;
+        bool u_is_static = hl_str_starts_with(u_line, hlc_h_9192);
         hl_str* u_binding __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5410;
         if (u_is_static) {
             { hl_str* __hl_old = u_binding; u_binding = (hl_str*)&HLC_LIT_4210; hl_str_release(__hl_old); }
@@ -42517,19 +42527,19 @@ void usf_scan_symbols(Ctx* u_ctx_p, hl_list* u_final_p) {
         if (u_is_fn) {
             hl_str* u_sig __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_line, 0, hl_sub_i64(hl_str_len(u_line), 2, 1388L));
             while (1) {
-                hl_str* hlc_h_9192 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5411;
-                if (!(hl_str_starts_with(u_sig, hlc_h_9192))) break;
-                hl_str* hlc_h_9193 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4500;
-                int64_t u_close = hl_str_find(u_sig, hlc_h_9193);
+                hl_str* hlc_h_9193 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5411;
+                if (!(hl_str_starts_with(u_sig, hlc_h_9193))) break;
+                hl_str* hlc_h_9194 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4500;
+                int64_t u_close = hl_str_find(u_sig, hlc_h_9194);
                 if ((u_close < 0)) {
                     { hl_str* __hl_old = u_sig; u_sig = (hl_str*)&HLC_LIT_1; hl_str_release(__hl_old); }
                 } else {
-                    hl_str* hlc_h_9194 __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_sig, hl_add_i64(u_close, 2, 1394L), hl_str_len(u_sig));
-                    { hl_str* __hl_old = u_sig; u_sig = hl_str_trim(hlc_h_9194); hl_str_release(__hl_old); }
+                    hl_str* hlc_h_9195 __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_sig, hl_add_i64(u_close, 2, 1394L), hl_str_len(u_sig));
+                    { hl_str* __hl_old = u_sig; u_sig = hl_str_trim(hlc_h_9195); hl_str_release(__hl_old); }
                 }
             }
-            hl_str* hlc_h_9195 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-            int64_t u_paren = hl_str_find(u_sig, hlc_h_9195);
+            hl_str* hlc_h_9196 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+            int64_t u_paren = hl_str_find(u_sig, hlc_h_9196);
             if ((u_paren <= 0)) {
                 continue;
             }
@@ -42537,29 +42547,29 @@ void usf_scan_symbols(Ctx* u_ctx_p, hl_list* u_final_p) {
             if ((!usf_sym_is_ident(hl_retain(u_name)))) {
                 continue;
             }
-            hl_str* hlc_h_9196 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5412;
-            hl_str* hlc_h_9197 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_binding, hlc_h_9196);
-            hl_str* u_row __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9197, u_name);
+            hl_str* hlc_h_9197 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5412;
+            hl_str* hlc_h_9198 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_binding, hlc_h_9197);
+            hl_str* u_row __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9198, u_name);
             if (hl_map_has(u_src_of, u_name)) {
-                hl_str* hlc_h_9198 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-                hl_str* hlc_h_9199 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_row, hlc_h_9198);
-                hl_str* hlc_h_9200 __attribute__((cleanup(hl_cleanup_str))) = ((hl_str*)hl_map_get_own(u_src_of, u_name, (hl_str*)&HLC_LIT_1));
-                { hl_str* __hl_old = u_row; u_row = hl_str_concat_grow(hlc_h_9199, hlc_h_9200); hl_str_release(__hl_old); }
+                hl_str* hlc_h_9199 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+                hl_str* hlc_h_9200 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_row, hlc_h_9199);
+                hl_str* hlc_h_9201 __attribute__((cleanup(hl_cleanup_str))) = ((hl_str*)hl_map_get_own(u_src_of, u_name, (hl_str*)&HLC_LIT_1));
+                { hl_str* __hl_old = u_row; u_row = hl_str_concat_grow(hlc_h_9200, hlc_h_9201); hl_str_release(__hl_old); }
             }
             hl_list_push((u_ctx)->f_symtab, hl_retain(u_row));
             continue;
         }
-        hl_str* hlc_h_9201 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4212;
-        if (((((hl_str_starts_with(u_line, hlc_h_9201) || ({ hl_str* hlc_h_9202 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_23; hl_str_starts_with(u_line, hlc_h_9202); })) || ({ hl_str* hlc_h_9203 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_14; hl_str_starts_with(u_line, hlc_h_9203); })) || ({ hl_str* hlc_h_9204 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4213; hl_str_starts_with(u_line, hlc_h_9204); })) || ({ hl_str* hlc_h_9205 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_20; hl_str_starts_with(u_line, hlc_h_9205); }))) {
+        hl_str* hlc_h_9202 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4212;
+        if (((((hl_str_starts_with(u_line, hlc_h_9202) || ({ hl_str* hlc_h_9203 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_23; hl_str_starts_with(u_line, hlc_h_9203); })) || ({ hl_str* hlc_h_9204 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_14; hl_str_starts_with(u_line, hlc_h_9204); })) || ({ hl_str* hlc_h_9205 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4213; hl_str_starts_with(u_line, hlc_h_9205); })) || ({ hl_str* hlc_h_9206 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_20; hl_str_starts_with(u_line, hlc_h_9206); }))) {
             continue;
         }
-        hl_str* hlc_h_9206 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
-        if (((hl_str_contains(u_line, hlc_h_9206) && ({ hl_str* hlc_h_9207 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5413; (!hl_str_contains(u_line, hlc_h_9207)); })) && ({ hl_str* hlc_h_9208 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4795; (!hl_str_contains(u_line, hlc_h_9208)); }))) {
+        hl_str* hlc_h_9207 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_122;
+        if (((hl_str_contains(u_line, hlc_h_9207) && ({ hl_str* hlc_h_9208 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5413; (!hl_str_contains(u_line, hlc_h_9208)); })) && ({ hl_str* hlc_h_9209 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4795; (!hl_str_contains(u_line, hlc_h_9209)); }))) {
             continue;
         }
         hl_str* u_name_2 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        hl_str* hlc_h_9209 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_209;
-        if (hl_str_contains(u_line, hlc_h_9209)) {
+        hl_str* hlc_h_9210 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_209;
+        if (hl_str_contains(u_line, hlc_h_9210)) {
             int64_t u_scan = 0;
             int64_t u_seen = hl_neg_i64(1, 1435L);
             while ((u_scan < hl_str_len(u_line))) {
@@ -42572,22 +42582,22 @@ void usf_scan_symbols(Ctx* u_ctx_p, hl_list* u_final_p) {
                 { hl_str* __hl_old = u_name_2; u_name_2 = usf_sym_last_word(hl_str_slice(u_line, hl_add_i64(u_seen, 1, 1443L), hl_sub_i64(hl_str_len(u_line), 1, 1443L))); hl_str_release(__hl_old); }
             }
         } else {
-            hl_str* hlc_h_9210 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5413;
-            if (hl_str_contains(u_line, hlc_h_9210)) {
-                hl_str* hlc_h_9211 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5413;
-                int64_t u_open = hl_str_find(u_line, hlc_h_9211);
+            hl_str* hlc_h_9211 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5413;
+            if (hl_str_contains(u_line, hlc_h_9211)) {
+                hl_str* hlc_h_9212 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5413;
+                int64_t u_open = hl_str_find(u_line, hlc_h_9212);
                 if ((u_open >= 0)) {
-                    hl_str* hlc_h_9212 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-                    int64_t u_close_2 = hl_str_find(u_line, hlc_h_9212);
+                    hl_str* hlc_h_9213 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+                    int64_t u_close_2 = hl_str_find(u_line, hlc_h_9213);
                     if ((u_close_2 > hl_add_i64(u_open, 2, 1453L))) {
                         { hl_str* __hl_old = u_name_2; u_name_2 = hl_str_slice(u_line, hl_add_i64(u_open, 2, 1454L), u_close_2); hl_str_release(__hl_old); }
                     }
                 }
             } else {
-                hl_str* hlc_h_9213 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_50;
-                int64_t u_br = hl_str_find(u_line, hlc_h_9213);
-                hl_str* hlc_h_9214 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_213;
-                int64_t u_eq = hl_str_find(u_line, hlc_h_9214);
+                hl_str* hlc_h_9214 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_50;
+                int64_t u_br = hl_str_find(u_line, hlc_h_9214);
+                hl_str* hlc_h_9215 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_213;
+                int64_t u_eq = hl_str_find(u_line, hlc_h_9215);
                 int64_t u_cut = hl_sub_i64(hl_str_len(u_line), 1, 1462L);
                 if (((u_br >= 0) && (u_br < u_cut))) {
                     u_cut = u_br;
@@ -42602,21 +42612,21 @@ void usf_scan_symbols(Ctx* u_ctx_p, hl_list* u_final_p) {
             continue;
         }
         hl_str* u_sec __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5414;
-        hl_str* hlc_h_9215 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_213;
-        if (hl_str_contains(u_line, hlc_h_9215)) {
-            hl_str* hlc_h_9216 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4200;
-            if (hl_str_contains(u_line, hlc_h_9216)) {
+        hl_str* hlc_h_9216 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_213;
+        if (hl_str_contains(u_line, hlc_h_9216)) {
+            hl_str* hlc_h_9217 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4200;
+            if (hl_str_contains(u_line, hlc_h_9217)) {
                 { hl_str* __hl_old = u_sec; u_sec = (hl_str*)&HLC_LIT_5415; hl_str_release(__hl_old); }
             } else {
                 { hl_str* __hl_old = u_sec; u_sec = (hl_str*)&HLC_LIT_5416; hl_str_release(__hl_old); }
             }
         }
-        hl_str* hlc_h_9217 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-        hl_str* hlc_h_9218 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_binding, hlc_h_9217);
-        hl_str* hlc_h_9219 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9218, u_sec);
-        hl_str* hlc_h_9220 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-        hl_str* hlc_h_9221 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9219, hlc_h_9220);
-        hl_list_push((u_ctx)->f_symtab, hl_str_concat_grow(hlc_h_9221, u_name_2));
+        hl_str* hlc_h_9218 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+        hl_str* hlc_h_9219 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_binding, hlc_h_9218);
+        hl_str* hlc_h_9220 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9219, u_sec);
+        hl_str* hlc_h_9221 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+        hl_str* hlc_h_9222 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9220, hlc_h_9221);
+        hl_list_push((u_ctx)->f_symtab, hl_str_concat_grow(hlc_h_9222, u_name_2));
     }
 }
 
@@ -42626,26 +42636,26 @@ void usf_finish_emission(Ctx* u_ctx_p, hl_list* u_final_p) {
     if ((u_ctx)->f_debug_mode) {
         int64_t u_i = 0;
         while ((u_i < hl_list_len(u_final))) {
-            hl_str* hlc_h_9222 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5270;
-            if (hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get(u_final, u_i, 1495L)), hlc_h_9222)) {
+            hl_str* hlc_h_9223 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5270;
+            if (hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get(u_final, u_i, 1495L)), hlc_h_9223)) {
                 hl_str* u_nm __attribute__((cleanup(hl_cleanup_str))) = hl_retain((u_ctx)->f_out_name);
-                hl_str* hlc_h_9223 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-                if (hl_str_eq(u_nm, hlc_h_9223)) {
+                hl_str* hlc_h_9224 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+                if (hl_str_eq(u_nm, hlc_h_9224)) {
                     { hl_str* __hl_old = u_nm; u_nm = (hl_str*)&HLC_LIT_5417; hl_str_release(__hl_old); }
                 }
-                hl_str* hlc_h_9224 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5188;
-                hl_str* hlc_h_9225 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_add_i64(u_i, 2, 1506L));
-                hl_str* hlc_h_9226 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9224, hlc_h_9225);
-                hl_str* hlc_h_9227 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-                hl_str* hlc_h_9228 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9226, hlc_h_9227);
-                hl_str* hlc_h_9229 __attribute__((cleanup(hl_cleanup_str))) = usf_c_path_lit(hl_retain(u_nm));
-                hl_list_set(u_final, u_i, hl_str_concat_grow(hlc_h_9228, hlc_h_9229), 1506L);
+                hl_str* hlc_h_9225 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5188;
+                hl_str* hlc_h_9226 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_add_i64(u_i, 2, 1506L));
+                hl_str* hlc_h_9227 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9225, hlc_h_9226);
+                hl_str* hlc_h_9228 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+                hl_str* hlc_h_9229 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9227, hlc_h_9228);
+                hl_str* hlc_h_9230 __attribute__((cleanup(hl_cleanup_str))) = usf_c_path_lit(hl_retain(u_nm));
+                hl_list_set(u_final, u_i, hl_str_concat_grow(hlc_h_9229, hlc_h_9230), 1506L);
             }
             u_i = hl_add_i64(u_i, 1, 1508L);
         }
     }
-    hl_str* hlc_h_9230 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if ((!hl_str_eq((u_ctx)->f_symbols_path, hlc_h_9230))) {
+    hl_str* hlc_h_9231 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if ((!hl_str_eq((u_ctx)->f_symbols_path, hlc_h_9231))) {
         usf_scan_symbols(hl_retain(u_ctx), hl_retain(u_final));
     }
 }
@@ -42653,37 +42663,37 @@ void usf_finish_emission(Ctx* u_ctx_p, hl_list* u_final_p) {
 hl_list* usf_gen_program(Ctx* u_ctx_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     if (((u_ctx)->f_no_libc && (u_ctx)->f_crate_freestanding)) {
-        hl_str* hlc_h_9231 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_695;
-        FnInfo* u_ml __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, hlc_h_9231, usf_dummy_fn()));
+        hl_str* hlc_h_9232 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_695;
+        FnInfo* u_ml __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, hlc_h_9232, usf_dummy_fn()));
         usf_cerr((u_ml)->f_line, (hl_str*)&HLC_LIT_5418);
     }
     hl_list* u_reach __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9232 = hl_list_new(hl_str_release);
-    hlc_ll_9232;
+    hl_list* hlc_ll_9233 = hl_list_new(hl_str_release);
+    hlc_ll_9233;
 });
     if ((u_ctx)->f_lto_mode) {
         { hl_list* __hl_old = u_reach; u_reach = usf_lto_reachable(hl_retain(u_ctx)); hl_list_release(__hl_old); }
     }
-    { Ctx* hlc_fb_9234 = u_ctx;
-      hl_list* __hl_old = hlc_fb_9234->f_out;
-      hlc_fb_9234->f_out = ({
-    hl_list* hlc_ll_9233 = hl_list_new(hl_str_release);
-    hlc_ll_9233;
+    { Ctx* hlc_fb_9235 = u_ctx;
+      hl_list* __hl_old = hlc_fb_9235->f_out;
+      hlc_fb_9235->f_out = ({
+    hl_list* hlc_ll_9234 = hl_list_new(hl_str_release);
+    hlc_ll_9234;
 });
       hl_list_release(__hl_old); }
-    { Ctx* hlc_fb_9236 = u_ctx;
-      hl_list* __hl_old = hlc_fb_9236->f_clone_insts;
-      hlc_fb_9236->f_clone_insts = ({
-    hl_list* hlc_ll_9235 = hl_list_new(hl_str_release);
-    hlc_ll_9235;
+    { Ctx* hlc_fb_9237 = u_ctx;
+      hl_list* __hl_old = hlc_fb_9237->f_clone_insts;
+      hlc_fb_9237->f_clone_insts = ({
+    hl_list* hlc_ll_9236 = hl_list_new(hl_str_release);
+    hlc_ll_9236;
 });
       hl_list_release(__hl_old); }
     (u_ctx)->f_tmp = 0;
-    { Ctx* hlc_fb_9238 = u_ctx;
-      hl_list* __hl_old = hlc_fb_9238->f_spawn_decls;
-      hlc_fb_9238->f_spawn_decls = ({
-    hl_list* hlc_ll_9237 = hl_list_new(hl_str_release);
-    hlc_ll_9237;
+    { Ctx* hlc_fb_9239 = u_ctx;
+      hl_list* __hl_old = hlc_fb_9239->f_spawn_decls;
+      hlc_fb_9239->f_spawn_decls = ({
+    hl_list* hlc_ll_9238 = hl_list_new(hl_str_release);
+    hlc_ll_9238;
 });
       hl_list_release(__hl_old); }
     (u_ctx)->f_spawn_n = 0;
@@ -42695,7 +42705,7 @@ hl_list* usf_gen_program(Ctx* u_ctx_p) {
             u_i = hl_add_i64(u_i, 1, 1546L);
             continue;
         }
-        if (((((u_ctx)->f_lto_mode && ({ hl_str* hlc_h_9239 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_695; (!hl_str_eq(u_key, hlc_h_9239)); })) && (!(u_f)->f_is_extern)) && (!usf_list_has(hl_retain(u_reach), hl_retain(u_key))))) {
+        if (((((u_ctx)->f_lto_mode && ({ hl_str* hlc_h_9240 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_695; (!hl_str_eq(u_key, hlc_h_9240)); })) && (!(u_f)->f_is_extern)) && (!usf_list_has(hl_retain(u_reach), hl_retain(u_key))))) {
             (u_ctx)->f_lto_dropped = hl_add_i64((u_ctx)->f_lto_dropped, 1, 1553L);
             u_i = hl_add_i64(u_i, 1, 1554L);
             continue;
@@ -42707,14 +42717,14 @@ hl_list* usf_gen_program(Ctx* u_ctx_p) {
     if ((u_ctx)->f_lto_mode) {
         hl_list* u_keys __attribute__((cleanup(hl_cleanup_list))) = hl_map_keys((u_ctx)->f_lto_fn_start);
         hl_list* u_dead_ranges __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9240 = hl_list_new_i64();
-    hlc_ll_9240;
+    hl_list* hlc_ll_9241 = hl_list_new_i64();
+    hlc_ll_9241;
 });
         int64_t u_ki = 0;
         while ((u_ki < hl_list_len(u_keys))) {
             hl_str* u_k __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_keys, u_ki, 1575L)));
-            hl_str* hlc_h_9241 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_695;
-            if (hl_str_eq(u_k, hlc_h_9241)) {
+            hl_str* hlc_h_9242 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_695;
+            if (hl_str_eq(u_k, hlc_h_9242)) {
                 u_ki = hl_add_i64(u_ki, 1, 1577L);
                 continue;
             }
@@ -42739,8 +42749,8 @@ hl_list* usf_gen_program(Ctx* u_ctx_p) {
         }
         if ((hl_list_len(u_dead_ranges) > 0)) {
             hl_list* u_filtered __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9242 = hl_list_new(hl_str_release);
-    hlc_ll_9242;
+    hl_list* hlc_ll_9243 = hl_list_new(hl_str_release);
+    hlc_ll_9243;
 });
             int64_t u_oi = 0;
             while ((u_oi < hl_list_len((u_ctx)->f_out))) {
@@ -42757,26 +42767,26 @@ hl_list* usf_gen_program(Ctx* u_ctx_p) {
                 }
                 u_oi = hl_add_i64(u_oi, 1, 1621L);
             }
-            { Ctx* hlc_fb_9243 = u_ctx;
-              hl_list* __hl_old = hlc_fb_9243->f_out;
-              hlc_fb_9243->f_out = hl_retain(u_filtered);
+            { Ctx* hlc_fb_9244 = u_ctx;
+              hl_list* __hl_old = hlc_fb_9244->f_out;
+              hlc_fb_9244->f_out = hl_retain(u_filtered);
               hl_list_release(__hl_old); }
         }
     }
     hl_list* u_bodies __attribute__((cleanup(hl_cleanup_list))) = hl_retain((u_ctx)->f_out);
     hl_list* u_final __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9244 = hl_list_new(hl_str_release);
-    hlc_ll_9244;
+    hl_list* hlc_ll_9245 = hl_list_new(hl_str_release);
+    hlc_ll_9245;
 });
     hl_list_push(u_final, (hl_str*)&HLC_LIT_5419);
     hl_list_push(u_final, (hl_str*)&HLC_LIT_5420);
     hl_list_push(u_final, (hl_str*)&HLC_LIT_5421);
-    hl_str* hlc_h_9245 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if ((!hl_str_eq((u_ctx)->f_target_triple, hlc_h_9245))) {
-        hl_str* hlc_h_9246 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5422;
-        hl_str* hlc_h_9247 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9246, (u_ctx)->f_target_triple);
-        hl_str* hlc_h_9248 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5406;
-        hl_list_push(u_final, hl_str_concat_grow(hlc_h_9247, hlc_h_9248));
+    hl_str* hlc_h_9246 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if ((!hl_str_eq((u_ctx)->f_target_triple, hlc_h_9246))) {
+        hl_str* hlc_h_9247 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5422;
+        hl_str* hlc_h_9248 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9247, (u_ctx)->f_target_triple);
+        hl_str* hlc_h_9249 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5406;
+        hl_list_push(u_final, hl_str_concat_grow(hlc_h_9248, hlc_h_9249));
     }
     hl_list_push(u_final, (hl_str*)&HLC_LIT_5419);
     hl_list_push(u_final, (hl_str*)&HLC_LIT_1);
@@ -42787,18 +42797,18 @@ hl_list* usf_gen_program(Ctx* u_ctx_p) {
     if ((u_ctx)->f_pgo_gen) {
         hl_list_push(u_final, (hl_str*)&HLC_LIT_1);
         hl_list_push(u_final, (hl_str*)&HLC_LIT_5423);
-        hl_str* hlc_h_9249 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5424;
-        hl_str* hlc_h_9250 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(usf_PGO_MAX_SITES());
-        hl_str* hlc_h_9251 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9249, hlc_h_9250);
-        hl_str* hlc_h_9252 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5214;
-        hl_list_push(u_final, hl_str_concat_grow(hlc_h_9251, hlc_h_9252));
+        hl_str* hlc_h_9250 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5424;
+        hl_str* hlc_h_9251 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(usf_PGO_MAX_SITES());
+        hl_str* hlc_h_9252 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9250, hlc_h_9251);
+        hl_str* hlc_h_9253 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5214;
+        hl_list_push(u_final, hl_str_concat_grow(hlc_h_9252, hlc_h_9253));
     }
-    hl_str* hlc_h_9253 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_203;
-    if (hl_str_eq((u_ctx)->f_crate_boot_header, hlc_h_9253)) {
+    hl_str* hlc_h_9254 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_203;
+    if (hl_str_eq((u_ctx)->f_crate_boot_header, hlc_h_9254)) {
         usf_concat_lines(hl_retain(u_final), usf_boot_header_multiboot2_lines());
     }
-    hl_str* hlc_h_9254 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_204;
-    if (hl_str_eq((u_ctx)->f_crate_boot_header, hlc_h_9254)) {
+    hl_str* hlc_h_9255 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_204;
+    if (hl_str_eq((u_ctx)->f_crate_boot_header, hlc_h_9255)) {
         usf_concat_lines(hl_retain(u_final), usf_boot_header_limine_lines());
     }
     if ((hl_list_len((u_ctx)->f_lit_decls) > 0)) {
@@ -42816,29 +42826,29 @@ hl_list* usf_gen_program(Ctx* u_ctx_p) {
     while ((u_sni < hl_list_len(u_struct_names))) {
         StructInfo* u_st __attribute__((cleanup(hl_cleanup_StructInfo))) = ((StructInfo*)hl_map_get_own((u_ctx)->f_structs, (hl_str*)hl_unbox_ptr(hl_list_get(u_struct_names, u_sni, 1693L)), usf_dummy_struct()));
         if ((hl_list_len((u_st)->f_typeparams) == 0)) {
-            hl_str* hlc_h_9255 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5271;
-            hl_str* hlc_h_9256 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_st)->f_name));
-            hl_str* hlc_h_9257 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9255, hlc_h_9256);
-            hl_str* hlc_h_9258 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-            hl_str* hlc_h_9259 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9257, hlc_h_9258);
-            hl_str* hlc_h_9260 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_st)->f_name));
-            hl_str* hlc_h_9261 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9259, hlc_h_9260);
-            hl_str* hlc_h_9262 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-            hl_list_push(u_final, hl_str_concat_grow(hlc_h_9261, hlc_h_9262));
+            hl_str* hlc_h_9256 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5271;
+            hl_str* hlc_h_9257 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_st)->f_name));
+            hl_str* hlc_h_9258 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9256, hlc_h_9257);
+            hl_str* hlc_h_9259 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+            hl_str* hlc_h_9260 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9258, hlc_h_9259);
+            hl_str* hlc_h_9261 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_st)->f_name));
+            hl_str* hlc_h_9262 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9260, hlc_h_9261);
+            hl_str* hlc_h_9263 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+            hl_list_push(u_final, hl_str_concat_grow(hlc_h_9262, hlc_h_9263));
         }
         u_sni = hl_add_i64(u_sni, 1, 1697L);
     }
     int64_t u_si2 = 0;
     while ((u_si2 < hl_list_len((u_ctx)->f_struct_insts))) {
-        hl_str* hlc_h_9263 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5271;
-        hl_str* hlc_h_9264 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(usf_c_type_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_struct_insts, u_si2, 1701L)))));
-        hl_str* hlc_h_9265 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9263, hlc_h_9264);
-        hl_str* hlc_h_9266 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-        hl_str* hlc_h_9267 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9265, hlc_h_9266);
-        hl_str* hlc_h_9268 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(usf_c_type_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_struct_insts, u_si2, 1701L)))));
-        hl_str* hlc_h_9269 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9267, hlc_h_9268);
-        hl_str* hlc_h_9270 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-        hl_list_push(u_final, hl_str_concat_grow(hlc_h_9269, hlc_h_9270));
+        hl_str* hlc_h_9264 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5271;
+        hl_str* hlc_h_9265 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(usf_c_type_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_struct_insts, u_si2, 1701L)))));
+        hl_str* hlc_h_9266 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9264, hlc_h_9265);
+        hl_str* hlc_h_9267 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+        hl_str* hlc_h_9268 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9266, hlc_h_9267);
+        hl_str* hlc_h_9269 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(usf_c_type_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_struct_insts, u_si2, 1701L)))));
+        hl_str* hlc_h_9270 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9268, hlc_h_9269);
+        hl_str* hlc_h_9271 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+        hl_list_push(u_final, hl_str_concat_grow(hlc_h_9270, hlc_h_9271));
         u_si2 = hl_add_i64(u_si2, 1, 1702L);
     }
     hl_list* u_enum_names __attribute__((cleanup(hl_cleanup_list))) = hl_map_keys((u_ctx)->f_enums);
@@ -42846,29 +42856,29 @@ hl_list* usf_gen_program(Ctx* u_ctx_p) {
     while ((u_eni < hl_list_len(u_enum_names))) {
         EnumInfo* u_en __attribute__((cleanup(hl_cleanup_EnumInfo))) = ((EnumInfo*)hl_map_get_own((u_ctx)->f_enums, (hl_str*)hl_unbox_ptr(hl_list_get(u_enum_names, u_eni, 1707L)), usf_dummy_enum()));
         if ((hl_list_len((u_en)->f_typeparams) == 0)) {
-            hl_str* hlc_h_9271 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5271;
-            hl_str* hlc_h_9272 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_en)->f_name));
-            hl_str* hlc_h_9273 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9271, hlc_h_9272);
-            hl_str* hlc_h_9274 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-            hl_str* hlc_h_9275 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9273, hlc_h_9274);
-            hl_str* hlc_h_9276 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_en)->f_name));
-            hl_str* hlc_h_9277 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9275, hlc_h_9276);
-            hl_str* hlc_h_9278 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-            hl_list_push(u_final, hl_str_concat_grow(hlc_h_9277, hlc_h_9278));
+            hl_str* hlc_h_9272 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5271;
+            hl_str* hlc_h_9273 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_en)->f_name));
+            hl_str* hlc_h_9274 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9272, hlc_h_9273);
+            hl_str* hlc_h_9275 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+            hl_str* hlc_h_9276 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9274, hlc_h_9275);
+            hl_str* hlc_h_9277 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(hl_retain((u_en)->f_name));
+            hl_str* hlc_h_9278 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9276, hlc_h_9277);
+            hl_str* hlc_h_9279 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+            hl_list_push(u_final, hl_str_concat_grow(hlc_h_9278, hlc_h_9279));
         }
         u_eni = hl_add_i64(u_eni, 1, 1711L);
     }
     int64_t u_ei2 = 0;
     while ((u_ei2 < hl_list_len((u_ctx)->f_enum_insts))) {
-        hl_str* hlc_h_9279 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5271;
-        hl_str* hlc_h_9280 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(usf_c_type_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_enum_insts, u_ei2, 1715L)))));
-        hl_str* hlc_h_9281 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9279, hlc_h_9280);
-        hl_str* hlc_h_9282 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-        hl_str* hlc_h_9283 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9281, hlc_h_9282);
-        hl_str* hlc_h_9284 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(usf_c_type_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_enum_insts, u_ei2, 1715L)))));
-        hl_str* hlc_h_9285 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9283, hlc_h_9284);
-        hl_str* hlc_h_9286 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
-        hl_list_push(u_final, hl_str_concat_grow(hlc_h_9285, hlc_h_9286));
+        hl_str* hlc_h_9280 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5271;
+        hl_str* hlc_h_9281 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(usf_c_type_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_enum_insts, u_ei2, 1715L)))));
+        hl_str* hlc_h_9282 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9280, hlc_h_9281);
+        hl_str* hlc_h_9283 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+        hl_str* hlc_h_9284 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9282, hlc_h_9283);
+        hl_str* hlc_h_9285 __attribute__((cleanup(hl_cleanup_str))) = usf_c_esc_type_name(usf_c_type_name(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_enum_insts, u_ei2, 1715L)))));
+        hl_str* hlc_h_9286 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9284, hlc_h_9285);
+        hl_str* hlc_h_9287 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4275;
+        hl_list_push(u_final, hl_str_concat_grow(hlc_h_9286, hlc_h_9287));
         u_ei2 = hl_add_i64(u_ei2, 1, 1716L);
     }
     hl_list_push(u_final, (hl_str*)&HLC_LIT_1);
@@ -42904,8 +42914,8 @@ hl_list* usf_gen_program(Ctx* u_ctx_p) {
     if ((u_ctx)->f_pgo_gen) {
         usf_concat_lines(hl_retain(u_final), usf_pgo_dump_lines(hl_retain(u_ctx)));
     }
-    hl_str* hlc_h_9287 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_695;
-    FnInfo* u_mf __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, hlc_h_9287, usf_dummy_fn()));
+    hl_str* hlc_h_9288 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_695;
+    FnInfo* u_mf __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, hlc_h_9288, usf_dummy_fn()));
     if ((u_ctx)->f_crate_freestanding) {
         hl_list_push(u_final, (hl_str*)&HLC_LIT_5426);
         hl_list_push(u_final, (hl_str*)&HLC_LIT_4385);
@@ -42913,8 +42923,8 @@ hl_list* usf_gen_program(Ctx* u_ctx_p) {
         if (usf_has_panic_handler(hl_retain(u_ctx))) {
             hl_list_push(u_final, (hl_str*)&HLC_LIT_5428);
         }
-        hl_str* hlc_h_9288 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_45;
-        if (hl_str_eq((u_mf)->f_ret, hlc_h_9288)) {
+        hl_str* hlc_h_9289 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_45;
+        if (hl_str_eq((u_mf)->f_ret, hlc_h_9289)) {
             hl_list_push(u_final, (hl_str*)&HLC_LIT_5429);
         } else {
             hl_list_push(u_final, (hl_str*)&HLC_LIT_5430);
@@ -42960,8 +42970,8 @@ hl_list* usf_gen_program(Ctx* u_ctx_p) {
     }
     hl_list_push(u_final, (hl_str*)&HLC_LIT_5449);
     hl_list_push(u_final, (hl_str*)&HLC_LIT_5450);
-    hl_str* hlc_h_9289 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_45;
-    if (hl_str_eq((u_mf)->f_ret, hlc_h_9289)) {
+    hl_str* hlc_h_9290 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_45;
+    if (hl_str_eq((u_mf)->f_ret, hlc_h_9290)) {
         hl_list_push(u_final, (hl_str*)&HLC_LIT_5451);
     } else {
         hl_list_push(u_final, (hl_str*)&HLC_LIT_5430);
@@ -43001,8 +43011,8 @@ hl_list* usf_gen_program(Ctx* u_ctx_p) {
 hl_list* usf_gen_enum_lines_simple(Ctx* u_ctx_p) {
     Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = u_ctx_p;
     hl_list* u_out __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9290 = hl_list_new(hl_str_release);
-    hlc_ll_9290;
+    hl_list* hlc_ll_9291 = hl_list_new(hl_str_release);
+    hlc_ll_9291;
 });
     hl_list* u_names __attribute__((cleanup(hl_cleanup_list))) = hl_map_keys((u_ctx)->f_enums);
     int64_t u_i = 0;
@@ -43010,8 +43020,8 @@ hl_list* usf_gen_enum_lines_simple(Ctx* u_ctx_p) {
         EnumInfo* u_en __attribute__((cleanup(hl_cleanup_EnumInfo))) = ((EnumInfo*)hl_map_get_own((u_ctx)->f_enums, (hl_str*)hl_unbox_ptr(hl_list_get(u_names, u_i, 1967L)), usf_dummy_enum()));
         if ((hl_list_len((u_en)->f_typeparams) == 0)) {
             hl_list* u_empty_targs __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9291 = hl_list_new(hl_str_release);
-    hlc_ll_9291;
+    hl_list* hlc_ll_9292 = hl_list_new(hl_str_release);
+    hlc_ll_9292;
 });
             usf_concat_lines(hl_retain(u_out), usf_gen_one_enum_full(hl_retain(u_ctx), usf_c_esc_type_name(hl_retain((u_en)->f_name)), hl_retain(u_en), hl_retain(u_empty_targs)));
         }
@@ -43038,8 +43048,8 @@ hl_str* usf_dir_of(hl_str* u_path_p) {
 hl_str* usf_join_path(hl_str* u_dir_p, hl_str* u_rel_p) {
     hl_str* u_dir __attribute__((cleanup(hl_cleanup_str))) = u_dir_p;
     hl_str* u_rel __attribute__((cleanup(hl_cleanup_str))) = u_rel_p;
-    hl_str* hlc_h_9292 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_223;
-    if (hl_str_eq(u_dir, hlc_h_9292)) {
+    hl_str* hlc_h_9293 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_223;
+    if (hl_str_eq(u_dir, hlc_h_9293)) {
         return hl_retain(u_rel);
     }
     if ((hl_str_len(u_dir) == 0)) {
@@ -43048,9 +43058,9 @@ hl_str* usf_join_path(hl_str* u_dir_p, hl_str* u_rel_p) {
     if ((hl_str_byte_at(u_dir, hl_sub_i64(hl_str_len(u_dir), 1, 36L)) == 47)) {
         return hl_str_concat(u_dir, u_rel);
     }
-    hl_str* hlc_h_9293 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_299;
-    hl_str* hlc_h_9294 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_dir, hlc_h_9293);
-    return hl_str_concat_grow(hlc_h_9294, u_rel);
+    hl_str* hlc_h_9294 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_299;
+    hl_str* hlc_h_9295 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_dir, hlc_h_9294);
+    return hl_str_concat_grow(hlc_h_9295, u_rel);
 }
 
 hl_str* usf_parent_dir(hl_str* u_dir_p) {
@@ -43084,21 +43094,21 @@ hl_str* usf_resolve_import_path(hl_str* u_imp_p, hl_str* u_entry_dir_p, hl_str* 
     hl_str* u_imp __attribute__((cleanup(hl_cleanup_str))) = u_imp_p;
     hl_str* u_entry_dir __attribute__((cleanup(hl_cleanup_str))) = u_entry_dir_p;
     hl_str* u_repo_root __attribute__((cleanup(hl_cleanup_str))) = u_repo_root_p;
-    hl_str* hlc_h_9295 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_628;
-    if ((hl_str_starts_with(u_imp, hlc_h_9295) || ({ hl_str* hlc_h_9296 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5467; hl_str_starts_with(u_imp, hlc_h_9296); }))) {
+    hl_str* hlc_h_9296 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_628;
+    if ((hl_str_starts_with(u_imp, hlc_h_9296) || ({ hl_str* hlc_h_9297 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5467; hl_str_starts_with(u_imp, hlc_h_9297); }))) {
         hl_str* u_subdir __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5468;
         int64_t u_cut = 4;
-        hl_str* hlc_h_9297 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5467;
-        if (hl_str_starts_with(u_imp, hlc_h_9297)) {
+        hl_str* hlc_h_9298 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5467;
+        if (hl_str_starts_with(u_imp, hlc_h_9298)) {
             { hl_str* __hl_old = u_subdir; u_subdir = (hl_str*)&HLC_LIT_5469; hl_str_release(__hl_old); }
             u_cut = 5;
         }
         hl_str* u_module_name __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_imp, u_cut, hl_str_len(u_imp));
-        hl_str* hlc_h_9298 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_299;
-        hl_str* hlc_h_9299 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_subdir, hlc_h_9298);
-        hl_str* hlc_h_9300 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9299, u_module_name);
-        hl_str* hlc_h_9301 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5470;
-        hl_str* u_rel __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9300, hlc_h_9301);
+        hl_str* hlc_h_9299 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_299;
+        hl_str* hlc_h_9300 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_subdir, hlc_h_9299);
+        hl_str* hlc_h_9301 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9300, u_module_name);
+        hl_str* hlc_h_9302 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5470;
+        hl_str* u_rel __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9301, hlc_h_9302);
         hl_str* u_d __attribute__((cleanup(hl_cleanup_str))) = hl_retain(u_entry_dir);
         int64_t u_tries = 0;
         while ((u_tries < 5)) {
@@ -43118,8 +43128,8 @@ hl_str* usf_resolve_import_path(hl_str* u_imp_p, hl_str* u_entry_dir_p, hl_str* 
             return hl_retain(u_fallback);
         }
         hl_str* u_cwd __attribute__((cleanup(hl_cleanup_str))) = hl_cwd_get();
-        hl_str* hlc_h_9302 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if ((!hl_str_eq(u_cwd, hlc_h_9302))) {
+        hl_str* hlc_h_9303 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if ((!hl_str_eq(u_cwd, hlc_h_9303))) {
             hl_str* u_cwd_candidate __attribute__((cleanup(hl_cleanup_str))) = usf_join_path(hl_retain(u_cwd), hl_retain(u_rel));
             if (hl_file_exists(hl_retain(u_cwd_candidate))) {
                 return hl_retain(u_cwd_candidate);
@@ -43161,27 +43171,27 @@ void usf_load_file_into(Ctx* u_ctx_p, hl_str* u_abs_path_p) {
     int64_t u_saved_pos = (u_ctx)->f_pos;
     hl_list* u_saved_imports __attribute__((cleanup(hl_cleanup_list))) = hl_retain((u_ctx)->f_imports);
     hl_str* u_saved_map_file __attribute__((cleanup(hl_cleanup_str))) = hl_retain((u_ctx)->f_cur_map_file);
-    { Ctx* hlc_fb_9303 = u_ctx;
-      hl_str* __hl_old = hlc_fb_9303->f_cur_map_file;
-      hlc_fb_9303->f_cur_map_file = hl_retain(u_abs_path);
-      hl_str_release(__hl_old); }
     { Ctx* hlc_fb_9304 = u_ctx;
-      hl_str* __hl_old = hlc_fb_9304->f_src;
-      hlc_fb_9304->f_src = hl_read_file(hl_retain(u_abs_path));
+      hl_str* __hl_old = hlc_fb_9304->f_cur_map_file;
+      hlc_fb_9304->f_cur_map_file = hl_retain(u_abs_path);
       hl_str_release(__hl_old); }
-    { Ctx* hlc_fb_9306 = u_ctx;
-      hl_list* __hl_old = hlc_fb_9306->f_toks;
-      hlc_fb_9306->f_toks = ({
-    hl_list* hlc_ll_9305 = hl_list_new(hl_release_Tok);
-    hlc_ll_9305;
+    { Ctx* hlc_fb_9305 = u_ctx;
+      hl_str* __hl_old = hlc_fb_9305->f_src;
+      hlc_fb_9305->f_src = hl_read_file(hl_retain(u_abs_path));
+      hl_str_release(__hl_old); }
+    { Ctx* hlc_fb_9307 = u_ctx;
+      hl_list* __hl_old = hlc_fb_9307->f_toks;
+      hlc_fb_9307->f_toks = ({
+    hl_list* hlc_ll_9306 = hl_list_new(hl_release_Tok);
+    hlc_ll_9306;
 });
       hl_list_release(__hl_old); }
     (u_ctx)->f_pos = 0;
-    { Ctx* hlc_fb_9308 = u_ctx;
-      hl_list* __hl_old = hlc_fb_9308->f_imports;
-      hlc_fb_9308->f_imports = ({
-    hl_list* hlc_ll_9307 = hl_list_new(hl_str_release);
-    hlc_ll_9307;
+    { Ctx* hlc_fb_9309 = u_ctx;
+      hl_list* __hl_old = hlc_fb_9309->f_imports;
+      hlc_fb_9309->f_imports = ({
+    hl_list* hlc_ll_9308 = hl_list_new(hl_str_release);
+    hlc_ll_9308;
 });
       hl_list_release(__hl_old); }
     usf_lex(hl_retain(u_ctx));
@@ -43191,36 +43201,36 @@ void usf_load_file_into(Ctx* u_ctx_p, hl_str* u_abs_path_p) {
     while ((u_i < hl_list_len(u_my_imports))) {
         hl_str* u_imp __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_my_imports, u_i, 171L)));
         hl_str* u_resolved __attribute__((cleanup(hl_cleanup_str))) = usf_resolve_import_path(hl_retain(u_imp), hl_retain(u_file_dir), hl_retain((u_ctx)->f_repo_root));
-        hl_str* hlc_h_9309 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if (hl_str_eq(u_resolved, hlc_h_9309)) {
-            hl_str* hlc_h_9310 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5471;
-            hl_panic_at(hl_str_concat_grow(hlc_h_9310, u_imp), 174L);
+        hl_str* hlc_h_9310 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if (hl_str_eq(u_resolved, hlc_h_9310)) {
+            hl_str* hlc_h_9311 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5471;
+            hl_panic_at(hl_str_concat_grow(hlc_h_9311, u_imp), 174L);
         }
         usf_load_file_into(hl_retain(u_ctx), hl_retain(u_resolved));
         u_i = hl_add_i64(u_i, 1, 177L);
     }
-    { Ctx* hlc_fb_9311 = u_ctx;
-      hl_str* __hl_old = hlc_fb_9311->f_src;
-      hlc_fb_9311->f_src = hl_retain(u_saved_src);
-      hl_str_release(__hl_old); }
     { Ctx* hlc_fb_9312 = u_ctx;
-      hl_list* __hl_old = hlc_fb_9312->f_toks;
-      hlc_fb_9312->f_toks = hl_retain(u_saved_toks);
+      hl_str* __hl_old = hlc_fb_9312->f_src;
+      hlc_fb_9312->f_src = hl_retain(u_saved_src);
+      hl_str_release(__hl_old); }
+    { Ctx* hlc_fb_9313 = u_ctx;
+      hl_list* __hl_old = hlc_fb_9313->f_toks;
+      hlc_fb_9313->f_toks = hl_retain(u_saved_toks);
       hl_list_release(__hl_old); }
     (u_ctx)->f_pos = u_saved_pos;
-    { Ctx* hlc_fb_9313 = u_ctx;
-      hl_list* __hl_old = hlc_fb_9313->f_imports;
-      hlc_fb_9313->f_imports = hl_retain(u_saved_imports);
-      hl_list_release(__hl_old); }
     { Ctx* hlc_fb_9314 = u_ctx;
-      hl_str* __hl_old = hlc_fb_9314->f_cur_map_file;
-      hlc_fb_9314->f_cur_map_file = hl_retain(u_saved_map_file);
+      hl_list* __hl_old = hlc_fb_9314->f_imports;
+      hlc_fb_9314->f_imports = hl_retain(u_saved_imports);
+      hl_list_release(__hl_old); }
+    { Ctx* hlc_fb_9315 = u_ctx;
+      hl_str* __hl_old = hlc_fb_9315->f_cur_map_file;
+      hlc_fb_9315->f_cur_map_file = hl_retain(u_saved_map_file);
       hl_str_release(__hl_old); }
 }
 
 hl_str* usf_run_strip_ext(hl_str* u_name_p) {
     hl_str* u_name __attribute__((cleanup(hl_cleanup_str))) = u_name_p;
-    if (((hl_str_len(u_name) >= 4) && ({ hl_str* hlc_h_9315 __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_name, hl_sub_i64(hl_str_len(u_name), 4, 204L), hl_str_len(u_name)); hl_str* hlc_h_9316 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5470; hl_str_eq(hlc_h_9315, hlc_h_9316); }))) {
+    if (((hl_str_len(u_name) >= 4) && ({ hl_str* hlc_h_9316 __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_name, hl_sub_i64(hl_str_len(u_name), 4, 204L), hl_str_len(u_name)); hl_str* hlc_h_9317 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5470; hl_str_eq(hlc_h_9316, hlc_h_9317); }))) {
         return hl_str_slice(u_name, 0, hl_sub_i64(hl_str_len(u_name), 4, 205L));
     }
     return hl_retain(u_name);
@@ -43252,14 +43262,14 @@ hl_str* usf_run_shell_quote(hl_str* u_arg_p) {
     if (usf_run_shell_safe(hl_retain(u_arg))) {
         return hl_retain(u_arg);
     }
-    hl_str* hlc_h_9317 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
-    hl_list* u_parts __attribute__((cleanup(hl_cleanup_list))) = hl_str_split(u_arg, hlc_h_9317);
     hl_str* hlc_h_9318 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
-    hl_str* hlc_h_9319 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5473;
-    hl_str* hlc_h_9320 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_parts, hlc_h_9319);
-    hl_str* hlc_h_9321 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9318, hlc_h_9320);
-    hl_str* hlc_h_9322 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
-    return hl_str_concat_grow(hlc_h_9321, hlc_h_9322);
+    hl_list* u_parts __attribute__((cleanup(hl_cleanup_list))) = hl_str_split(u_arg, hlc_h_9318);
+    hl_str* hlc_h_9319 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
+    hl_str* hlc_h_9320 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5473;
+    hl_str* hlc_h_9321 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_parts, hlc_h_9320);
+    hl_str* hlc_h_9322 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9319, hlc_h_9321);
+    hl_str* hlc_h_9323 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_53;
+    return hl_str_concat_grow(hlc_h_9322, hlc_h_9323);
 }
 
 int64_t usf_main(void) {
@@ -43277,16 +43287,16 @@ int64_t usf_main(void) {
     int64_t u_lto_threshold = 0;
     hl_str* u_target_feature __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
     bool u_opt_stats = false;
-    bool u_run_mode = ((hl_list_len(u_argv) >= 2) && ({ hl_str* hlc_h_9323 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5474; hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get(u_argv, 1, 290L)), hlc_h_9323); }));
+    bool u_run_mode = ((hl_list_len(u_argv) >= 2) && ({ hl_str* hlc_h_9324 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5474; hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get(u_argv, 1, 290L)), hlc_h_9324); }));
     hl_list* u_prog_args __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9324 = hl_list_new(hl_str_release);
-    hlc_ll_9324;
+    hl_list* hlc_ll_9325 = hl_list_new(hl_str_release);
+    hlc_ll_9325;
 });
     bool u_run_seen_input = false;
     bool u_run_flag_stop = false;
     hl_list* u_a __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9325 = hl_list_new(hl_str_release);
-    hlc_ll_9325;
+    hl_list* hlc_ll_9326 = hl_list_new(hl_str_release);
+    hlc_ll_9326;
 });
     int64_t u_ai = 1;
     if (u_run_mode) {
@@ -43294,7 +43304,7 @@ int64_t usf_main(void) {
     }
     while ((u_ai < hl_list_len(u_argv))) {
         hl_str* u_tok __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_argv, u_ai, 300L)));
-        if (((u_run_mode && ({ hl_str* hlc_h_9326 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5475; hl_str_eq(u_tok, hlc_h_9326); })) && (!u_run_flag_stop))) {
+        if (((u_run_mode && ({ hl_str* hlc_h_9327 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5475; hl_str_eq(u_tok, hlc_h_9327); })) && (!u_run_flag_stop))) {
             u_run_flag_stop = true;
             u_ai = hl_add_i64(u_ai, 1, 307L);
             continue;
@@ -43304,28 +43314,28 @@ int64_t usf_main(void) {
             u_ai = hl_add_i64(u_ai, 1, 314L);
             continue;
         }
-        hl_str* hlc_h_9327 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5476;
-        if (hl_str_eq(u_tok, hlc_h_9327)) {
+        hl_str* hlc_h_9328 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5476;
+        if (hl_str_eq(u_tok, hlc_h_9328)) {
             u_fast_mode = true;
         } else {
-            hl_str* hlc_h_9328 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5477;
-            if (hl_str_eq(u_tok, hlc_h_9328)) {
+            hl_str* hlc_h_9329 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5477;
+            if (hl_str_eq(u_tok, hlc_h_9329)) {
                 u_contracts_mode = true;
             } else {
-                hl_str* hlc_h_9329 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5478;
-                if (hl_str_eq(u_tok, hlc_h_9329)) {
+                hl_str* hlc_h_9330 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5478;
+                if (hl_str_eq(u_tok, hlc_h_9330)) {
                     u_pgo_gen = true;
                 } else {
-                    hl_str* hlc_h_9330 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5479;
-                    if (hl_str_eq(u_tok, hlc_h_9330)) {
+                    hl_str* hlc_h_9331 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5479;
+                    if (hl_str_eq(u_tok, hlc_h_9331)) {
                         u_no_libc = true;
                     } else {
-                        hl_str* hlc_h_9331 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5480;
-                        if (hl_str_eq(u_tok, hlc_h_9331)) {
+                        hl_str* hlc_h_9332 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5480;
+                        if (hl_str_eq(u_tok, hlc_h_9332)) {
                             u_debug_mode = true;
                         } else {
-                            hl_str* hlc_h_9332 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5481;
-                            if (hl_str_eq(u_tok, hlc_h_9332)) {
+                            hl_str* hlc_h_9333 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5481;
+                            if (hl_str_eq(u_tok, hlc_h_9333)) {
                                 if ((hl_add_i64(u_ai, 1, 344L) >= hl_list_len(u_argv))) {
                                     hl_println((hl_str*)&HLC_LIT_5482);
                                     return 2;
@@ -43333,39 +43343,39 @@ int64_t usf_main(void) {
                                 { hl_str* __hl_old = u_symbols_path; u_symbols_path = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_argv, hl_add_i64(u_ai, 1, 348L), 348L))); hl_str_release(__hl_old); }
                                 u_ai = hl_add_i64(u_ai, 1, 349L);
                             } else {
-                                hl_str* hlc_h_9333 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5483;
-                                if (hl_str_eq(u_tok, hlc_h_9333)) {
+                                hl_str* hlc_h_9334 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5483;
+                                if (hl_str_eq(u_tok, hlc_h_9334)) {
                                     if ((hl_add_i64(u_ai, 1, 360L) >= hl_list_len(u_argv))) {
                                         hl_println((hl_str*)&HLC_LIT_5484);
                                         return 2;
                                     }
                                     hl_str* u_t __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_argv, hl_add_i64(u_ai, 1, 364L), 364L)));
-                                    hl_str* hlc_h_9334 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5485;
-                                    if ((((!hl_str_eq(u_t, hlc_h_9334)) && ({ hl_str* hlc_h_9335 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5486; (!hl_str_eq(u_t, hlc_h_9335)); })) && ({ hl_str* hlc_h_9336 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5487; (!hl_str_eq(u_t, hlc_h_9336)); }))) {
-                                        hl_str* hlc_h_9337 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5488;
-                                        hl_str* hlc_h_9338 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9337, u_t);
-                                        hl_str* hlc_h_9339 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5489;
-                                        hl_println(hl_str_concat_grow(hlc_h_9338, hlc_h_9339));
+                                    hl_str* hlc_h_9335 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5485;
+                                    if ((((!hl_str_eq(u_t, hlc_h_9335)) && ({ hl_str* hlc_h_9336 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5486; (!hl_str_eq(u_t, hlc_h_9336)); })) && ({ hl_str* hlc_h_9337 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5487; (!hl_str_eq(u_t, hlc_h_9337)); }))) {
+                                        hl_str* hlc_h_9338 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5488;
+                                        hl_str* hlc_h_9339 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9338, u_t);
+                                        hl_str* hlc_h_9340 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5489;
+                                        hl_println(hl_str_concat_grow(hlc_h_9339, hlc_h_9340));
                                         return 2;
                                     }
                                     { hl_str* __hl_old = u_target_triple; u_target_triple = hl_retain(u_t); hl_str_release(__hl_old); }
                                     u_ai = hl_add_i64(u_ai, 1, 370L);
                                 } else {
-                                    hl_str* hlc_h_9340 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5490;
-                                    if (hl_str_eq(u_tok, hlc_h_9340)) {
+                                    hl_str* hlc_h_9341 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5490;
+                                    if (hl_str_eq(u_tok, hlc_h_9341)) {
                                         u_lto_mode = true;
                                     } else {
-                                        hl_str* hlc_h_9341 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5491;
-                                        if (hl_str_eq(u_tok, hlc_h_9341)) {
+                                        hl_str* hlc_h_9342 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5491;
+                                        if (hl_str_eq(u_tok, hlc_h_9342)) {
                                             u_lto_mode = true;
                                             u_lto_stats = true;
                                         } else {
-                                            hl_str* hlc_h_9342 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5492;
-                                            if (hl_str_eq(u_tok, hlc_h_9342)) {
+                                            hl_str* hlc_h_9343 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5492;
+                                            if (hl_str_eq(u_tok, hlc_h_9343)) {
                                                 u_opt_stats = true;
                                             } else {
-                                                hl_str* hlc_h_9343 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5493;
-                                                if (hl_str_eq(u_tok, hlc_h_9343)) {
+                                                hl_str* hlc_h_9344 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5493;
+                                                if (hl_str_eq(u_tok, hlc_h_9344)) {
                                                     if ((hl_add_i64(u_ai, 1, 393L) >= hl_list_len(u_argv))) {
                                                         hl_println((hl_str*)&HLC_LIT_5494);
                                                         return 2;
@@ -43380,55 +43390,55 @@ int64_t usf_main(void) {
                                                         u_nd = hl_add_i64(u_nd, 1, 407L);
                                                     }
                                                     if ((!u_digits_ok)) {
-                                                        hl_str* hlc_h_9344 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5495;
-                                                        hl_str* hlc_h_9345 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9344, u_n_str);
-                                                        hl_str* hlc_h_9346 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_129;
-                                                        hl_println(hl_str_concat_grow(hlc_h_9345, hlc_h_9346));
+                                                        hl_str* hlc_h_9345 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5495;
+                                                        hl_str* hlc_h_9346 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9345, u_n_str);
+                                                        hl_str* hlc_h_9347 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_129;
+                                                        hl_println(hl_str_concat_grow(hlc_h_9346, hlc_h_9347));
                                                         return 2;
                                                     }
                                                     int64_t u_n = hl_str_to_int(u_n_str);
                                                     if (((u_n < 1) || (u_n > 200))) {
-                                                        hl_str* hlc_h_9347 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5495;
-                                                        hl_str* hlc_h_9348 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9347, u_n_str);
-                                                        hl_str* hlc_h_9349 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_129;
-                                                        hl_println(hl_str_concat_grow(hlc_h_9348, hlc_h_9349));
+                                                        hl_str* hlc_h_9348 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5495;
+                                                        hl_str* hlc_h_9349 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9348, u_n_str);
+                                                        hl_str* hlc_h_9350 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_129;
+                                                        hl_println(hl_str_concat_grow(hlc_h_9349, hlc_h_9350));
                                                         return 2;
                                                     }
                                                     u_lto_mode = true;
                                                     u_lto_threshold = u_n;
                                                     u_ai = hl_add_i64(u_ai, 1, 420L);
                                                 } else {
-                                                    hl_str* hlc_h_9350 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5496;
-                                                    if (hl_str_eq(u_tok, hlc_h_9350)) {
+                                                    hl_str* hlc_h_9351 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5496;
+                                                    if (hl_str_eq(u_tok, hlc_h_9351)) {
                                                         if ((hl_add_i64(u_ai, 1, 426L) >= hl_list_len(u_argv))) {
                                                             hl_println((hl_str*)&HLC_LIT_5497);
                                                             return 2;
                                                         }
                                                         hl_str* u_feat __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_argv, hl_add_i64(u_ai, 1, 430L), 430L)));
-                                                        hl_str* hlc_h_9351 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5498;
-                                                        if ((hl_str_eq(u_feat, hlc_h_9351) || ({ hl_str* hlc_h_9352 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4740; hl_str_eq(u_feat, hlc_h_9352); }))) {
+                                                        hl_str* hlc_h_9352 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5498;
+                                                        if ((hl_str_eq(u_feat, hlc_h_9352) || ({ hl_str* hlc_h_9353 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4740; hl_str_eq(u_feat, hlc_h_9353); }))) {
                                                             { hl_str* __hl_old = u_target_feature; u_target_feature = (hl_str*)&HLC_LIT_4740; hl_str_release(__hl_old); }
                                                         } else {
-                                                            hl_str* hlc_h_9353 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5499;
-                                                            if ((hl_str_eq(u_feat, hlc_h_9353) || ({ hl_str* hlc_h_9354 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4498; hl_str_eq(u_feat, hlc_h_9354); }))) {
+                                                            hl_str* hlc_h_9354 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5499;
+                                                            if ((hl_str_eq(u_feat, hlc_h_9354) || ({ hl_str* hlc_h_9355 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4498; hl_str_eq(u_feat, hlc_h_9355); }))) {
                                                                 { hl_str* __hl_old = u_target_feature; u_target_feature = (hl_str*)&HLC_LIT_4498; hl_str_release(__hl_old); }
                                                             } else {
-                                                                hl_str* hlc_h_9355 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5500;
-                                                                if ((hl_str_eq(u_feat, hlc_h_9355) || ({ hl_str* hlc_h_9356 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4693; hl_str_eq(u_feat, hlc_h_9356); }))) {
+                                                                hl_str* hlc_h_9356 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5500;
+                                                                if ((hl_str_eq(u_feat, hlc_h_9356) || ({ hl_str* hlc_h_9357 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4693; hl_str_eq(u_feat, hlc_h_9357); }))) {
                                                                     { hl_str* __hl_old = u_target_feature; u_target_feature = (hl_str*)&HLC_LIT_4693; hl_str_release(__hl_old); }
                                                                 } else {
-                                                                    hl_str* hlc_h_9357 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5501;
-                                                                    if ((hl_str_eq(u_feat, hlc_h_9357) || ({ hl_str* hlc_h_9358 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4694; hl_str_eq(u_feat, hlc_h_9358); }))) {
+                                                                    hl_str* hlc_h_9358 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5501;
+                                                                    if ((hl_str_eq(u_feat, hlc_h_9358) || ({ hl_str* hlc_h_9359 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4694; hl_str_eq(u_feat, hlc_h_9359); }))) {
                                                                         { hl_str* __hl_old = u_target_feature; u_target_feature = (hl_str*)&HLC_LIT_4694; hl_str_release(__hl_old); }
                                                                     } else {
-                                                                        hl_str* hlc_h_9359 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5502;
-                                                                        if (hl_str_eq(u_feat, hlc_h_9359)) {
+                                                                        hl_str* hlc_h_9360 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5502;
+                                                                        if (hl_str_eq(u_feat, hlc_h_9360)) {
                                                                             { hl_str* __hl_old = u_target_feature; u_target_feature = usf_simd_detect_native_feature(); hl_str_release(__hl_old); }
                                                                         } else {
-                                                                            hl_str* hlc_h_9360 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5503;
-                                                                            hl_str* hlc_h_9361 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9360, u_feat);
-                                                                            hl_str* hlc_h_9362 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5504;
-                                                                            hl_println(hl_str_concat_grow(hlc_h_9361, hlc_h_9362));
+                                                                            hl_str* hlc_h_9361 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5503;
+                                                                            hl_str* hlc_h_9362 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9361, u_feat);
+                                                                            hl_str* hlc_h_9363 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5504;
+                                                                            hl_println(hl_str_concat_grow(hlc_h_9362, hlc_h_9363));
                                                                             return 2;
                                                                         }
                                                                     }
@@ -43437,8 +43447,8 @@ int64_t usf_main(void) {
                                                         }
                                                         u_ai = hl_add_i64(u_ai, 1, 463L);
                                                     } else {
-                                                        hl_str* hlc_h_9363 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5505;
-                                                        if (hl_str_eq(u_tok, hlc_h_9363)) {
+                                                        hl_str* hlc_h_9364 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5505;
+                                                        if (hl_str_eq(u_tok, hlc_h_9364)) {
                                                             if ((hl_add_i64(u_ai, 1, 465L) >= hl_list_len(u_argv))) {
                                                                 hl_println((hl_str*)&HLC_LIT_5506);
                                                                 return 2;
@@ -43446,9 +43456,9 @@ int64_t usf_main(void) {
                                                             { hl_str* __hl_old = u_pgo_use_path; u_pgo_use_path = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_argv, hl_add_i64(u_ai, 1, 469L), 469L))); hl_str_release(__hl_old); }
                                                             u_ai = hl_add_i64(u_ai, 1, 470L);
                                                         } else {
-                                                            hl_str* hlc_h_9364 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5507;
-                                                            if (hl_str_eq(u_tok, hlc_h_9364)) {
-                                                                if (((hl_add_i64(u_ai, 1, 472L) < hl_list_len(u_argv)) && ({ hl_str* hlc_h_9365 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5508; hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get(u_argv, hl_add_i64(u_ai, 1, 472L), 472L)), hlc_h_9365); }))) {
+                                                            hl_str* hlc_h_9365 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5507;
+                                                            if (hl_str_eq(u_tok, hlc_h_9365)) {
+                                                                if (((hl_add_i64(u_ai, 1, 472L) < hl_list_len(u_argv)) && ({ hl_str* hlc_h_9366 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5508; hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get(u_argv, hl_add_i64(u_ai, 1, 472L), 472L)), hlc_h_9366); }))) {
                                                                     u_fast_mode = true;
                                                                     u_ai = hl_add_i64(u_ai, 1, 474L);
                                                                 } else {
@@ -43477,39 +43487,39 @@ int64_t usf_main(void) {
         u_ai = hl_add_i64(u_ai, 1, 485L);
     }
     hl_str* u_audit_entry __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if (((hl_list_len(u_a) >= 1) && ({ hl_str* hlc_h_9366 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5510; hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get(u_a, 0, 496L)), hlc_h_9366); }))) {
+    if (((hl_list_len(u_a) >= 1) && ({ hl_str* hlc_h_9367 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5510; hl_str_eq((hl_str*)hl_unbox_ptr(hl_list_get(u_a, 0, 496L)), hlc_h_9367); }))) {
         if ((hl_list_len(u_a) < 2)) {
             hl_println((hl_str*)&HLC_LIT_5511);
             return 1;
         }
         { hl_str* __hl_old = u_audit_entry; u_audit_entry = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_a, 1, 501L))); hl_str_release(__hl_old); }
     }
-    hl_str* hlc_h_9367 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if ((!hl_str_eq(u_audit_entry, hlc_h_9367))) {
+    hl_str* hlc_h_9368 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if ((!hl_str_eq(u_audit_entry, hlc_h_9368))) {
         hl_str* u_entry_path __attribute__((cleanup(hl_cleanup_str))) = hl_retain(u_audit_entry);
         if ((!hl_file_exists(hl_retain(u_entry_path)))) {
-            hl_str* hlc_h_9368 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5512;
-            hl_println(hl_str_concat_grow(hlc_h_9368, u_entry_path));
+            hl_str* hlc_h_9369 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5512;
+            hl_println(hl_str_concat_grow(hlc_h_9369, u_entry_path));
             return 2;
         }
         hl_str* u_src __attribute__((cleanup(hl_cleanup_str))) = hl_read_file(hl_retain(u_entry_path));
         Ctx* u_ctx __attribute__((cleanup(hl_cleanup_Ctx))) = usf_new_ctx(hl_retain(u_src));
-        { Ctx* hlc_fb_9369 = u_ctx;
-          hl_str* __hl_old = hlc_fb_9369->f_entry_dir;
-          hlc_fb_9369->f_entry_dir = usf_dir_of(hl_retain(u_entry_path));
-          hl_str_release(__hl_old); }
         { Ctx* hlc_fb_9370 = u_ctx;
-          hl_str* __hl_old = hlc_fb_9370->f_repo_root;
-          hlc_fb_9370->f_repo_root = usf_parent_dir(hl_retain((u_ctx)->f_entry_dir));
+          hl_str* __hl_old = hlc_fb_9370->f_entry_dir;
+          hlc_fb_9370->f_entry_dir = usf_dir_of(hl_retain(u_entry_path));
           hl_str_release(__hl_old); }
         { Ctx* hlc_fb_9371 = u_ctx;
-          hl_str* __hl_old = hlc_fb_9371->f_target_triple;
-          hlc_fb_9371->f_target_triple = hl_retain(u_target_triple);
+          hl_str* __hl_old = hlc_fb_9371->f_repo_root;
+          hlc_fb_9371->f_repo_root = usf_parent_dir(hl_retain((u_ctx)->f_entry_dir));
+          hl_str_release(__hl_old); }
+        { Ctx* hlc_fb_9372 = u_ctx;
+          hl_str* __hl_old = hlc_fb_9372->f_target_triple;
+          hlc_fb_9372->f_target_triple = hl_retain(u_target_triple);
           hl_str_release(__hl_old); }
         usf_lex(hl_retain(u_ctx));
         usf_parse_program(hl_retain(u_ctx));
-        hl_str* hlc_h_9372 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if (((!hl_str_eq(u_target_triple, hlc_h_9372)) && (!(u_ctx)->f_crate_freestanding))) {
+        hl_str* hlc_h_9373 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if (((!hl_str_eq(u_target_triple, hlc_h_9373)) && (!(u_ctx)->f_crate_freestanding))) {
             (u_ctx)->f_crate_freestanding = true;
             (u_ctx)->f_crate_no_std = true;
         }
@@ -43518,10 +43528,10 @@ int64_t usf_main(void) {
         while ((u_i < hl_list_len(u_entry_imports))) {
             hl_str* u_imp __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_entry_imports, u_i, 529L)));
             hl_str* u_resolved __attribute__((cleanup(hl_cleanup_str))) = usf_resolve_import_path(hl_retain(u_imp), hl_retain((u_ctx)->f_entry_dir), hl_retain((u_ctx)->f_repo_root));
-            hl_str* hlc_h_9373 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-            if (hl_str_eq(u_resolved, hlc_h_9373)) {
-                hl_str* hlc_h_9374 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5513;
-                hl_println(hl_str_concat_grow(hlc_h_9374, u_imp));
+            hl_str* hlc_h_9374 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+            if (hl_str_eq(u_resolved, hlc_h_9374)) {
+                hl_str* hlc_h_9375 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5513;
+                hl_println(hl_str_concat_grow(hlc_h_9375, u_imp));
                 return 1;
             }
             usf_load_file_into(hl_retain(u_ctx), hl_retain(u_resolved));
@@ -43546,29 +43556,29 @@ int64_t usf_main(void) {
         hl_println((hl_str*)&HLC_LIT_5522);
         return 1;
     }
-    hl_str* hlc_h_9375 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if ((!hl_str_eq(u_target_triple, hlc_h_9375))) {
+    hl_str* hlc_h_9376 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if ((!hl_str_eq(u_target_triple, hlc_h_9376))) {
         if (u_no_libc) {
-            hl_str* hlc_h_9376 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5523;
-            hl_str* hlc_h_9377 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9376, u_target_triple);
-            hl_str* hlc_h_9378 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5524;
-            hl_println(hl_str_concat_grow(hlc_h_9377, hlc_h_9378));
+            hl_str* hlc_h_9377 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5523;
+            hl_str* hlc_h_9378 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9377, u_target_triple);
+            hl_str* hlc_h_9379 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5524;
+            hl_println(hl_str_concat_grow(hlc_h_9378, hlc_h_9379));
             return 2;
         }
-        hl_str* hlc_h_9379 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if ((!hl_str_eq(u_target_feature, hlc_h_9379))) {
-            hl_str* hlc_h_9380 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5525;
-            hl_str* hlc_h_9381 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9380, u_target_triple);
-            hl_str* hlc_h_9382 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5526;
-            hl_println(hl_str_concat_grow(hlc_h_9381, hlc_h_9382));
+        hl_str* hlc_h_9380 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if ((!hl_str_eq(u_target_feature, hlc_h_9380))) {
+            hl_str* hlc_h_9381 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5525;
+            hl_str* hlc_h_9382 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9381, u_target_triple);
+            hl_str* hlc_h_9383 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5526;
+            hl_println(hl_str_concat_grow(hlc_h_9382, hlc_h_9383));
             return 2;
         }
     }
-    if ((u_run_mode && ({ hl_str* hlc_h_9383 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq(u_target_triple, hlc_h_9383)); }))) {
-        hl_str* hlc_h_9384 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5527;
-        hl_str* hlc_h_9385 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9384, u_target_triple);
-        hl_str* hlc_h_9386 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5528;
-        hl_println(hl_str_concat_grow(hlc_h_9385, hlc_h_9386));
+    if ((u_run_mode && ({ hl_str* hlc_h_9384 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq(u_target_triple, hlc_h_9384)); }))) {
+        hl_str* hlc_h_9385 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5527;
+        hl_str* hlc_h_9386 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9385, u_target_triple);
+        hl_str* hlc_h_9387 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5528;
+        hl_println(hl_str_concat_grow(hlc_h_9386, hlc_h_9387));
         return 2;
     }
     if ((u_run_mode && u_no_libc)) {
@@ -43577,19 +43587,19 @@ int64_t usf_main(void) {
     }
     hl_str* u_entry_path_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_a, 0, 587L)));
     if ((!hl_file_exists(hl_retain(u_entry_path_2)))) {
-        hl_str* hlc_h_9387 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5512;
-        hl_println(hl_str_concat_grow(hlc_h_9387, u_entry_path_2));
+        hl_str* hlc_h_9388 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5512;
+        hl_println(hl_str_concat_grow(hlc_h_9388, u_entry_path_2));
         return 2;
     }
     hl_str* u_src_2 __attribute__((cleanup(hl_cleanup_str))) = hl_read_file(hl_retain(u_entry_path_2));
     Ctx* u_ctx_2 __attribute__((cleanup(hl_cleanup_Ctx))) = usf_new_ctx(hl_retain(u_src_2));
-    { Ctx* hlc_fb_9388 = u_ctx_2;
-      hl_str* __hl_old = hlc_fb_9388->f_entry_dir;
-      hlc_fb_9388->f_entry_dir = usf_dir_of(hl_retain(u_entry_path_2));
-      hl_str_release(__hl_old); }
     { Ctx* hlc_fb_9389 = u_ctx_2;
-      hl_str* __hl_old = hlc_fb_9389->f_repo_root;
-      hlc_fb_9389->f_repo_root = usf_parent_dir(hl_retain((u_ctx_2)->f_entry_dir));
+      hl_str* __hl_old = hlc_fb_9389->f_entry_dir;
+      hlc_fb_9389->f_entry_dir = usf_dir_of(hl_retain(u_entry_path_2));
+      hl_str_release(__hl_old); }
+    { Ctx* hlc_fb_9390 = u_ctx_2;
+      hl_str* __hl_old = hlc_fb_9390->f_repo_root;
+      hlc_fb_9390->f_repo_root = usf_parent_dir(hl_retain((u_ctx_2)->f_entry_dir));
       hl_str_release(__hl_old); }
     (u_ctx_2)->f_fast_mode = u_fast_mode;
     (u_ctx_2)->f_contracts_mode = u_contracts_mode;
@@ -43598,102 +43608,102 @@ int64_t usf_main(void) {
     (u_ctx_2)->f_lto_threshold = u_lto_threshold;
     (u_ctx_2)->f_lto_stats = u_lto_stats;
     (u_ctx_2)->f_opt_stats = u_opt_stats;
-    { Ctx* hlc_fb_9390 = u_ctx_2;
-      hl_str* __hl_old = hlc_fb_9390->f_target_feature;
-      hlc_fb_9390->f_target_feature = hl_retain(u_target_feature);
+    { Ctx* hlc_fb_9391 = u_ctx_2;
+      hl_str* __hl_old = hlc_fb_9391->f_target_feature;
+      hlc_fb_9391->f_target_feature = hl_retain(u_target_feature);
       hl_str_release(__hl_old); }
     (u_ctx_2)->f_no_libc = u_no_libc;
-    { Ctx* hlc_fb_9391 = u_ctx_2;
-      hl_str* __hl_old = hlc_fb_9391->f_target_triple;
-      hlc_fb_9391->f_target_triple = hl_retain(u_target_triple);
+    { Ctx* hlc_fb_9392 = u_ctx_2;
+      hl_str* __hl_old = hlc_fb_9392->f_target_triple;
+      hlc_fb_9392->f_target_triple = hl_retain(u_target_triple);
       hl_str_release(__hl_old); }
     hl_str* u_run_dir __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
     hl_str* u_run_bin __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
     hl_str* u_out_path __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
     if (u_run_mode) {
         hl_str* u_tmp_root __attribute__((cleanup(hl_cleanup_str))) = hl_env_get((hl_str*)&HLC_LIT_5530);
-        hl_str* hlc_h_9392 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if (hl_str_eq(u_tmp_root, hlc_h_9392)) {
+        hl_str* hlc_h_9393 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if (hl_str_eq(u_tmp_root, hlc_h_9393)) {
             { hl_str* __hl_old = u_tmp_root; u_tmp_root = (hl_str*)&HLC_LIT_5531; hl_str_release(__hl_old); }
         }
         hl_str* u_run_base __attribute__((cleanup(hl_cleanup_str))) = usf_run_strip_ext(usf_file_basename(hl_retain(u_entry_path_2)));
-        hl_str* hlc_h_9393 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5532;
-        hl_str* hlc_h_9394 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9393, u_run_base);
-        hl_str* hlc_h_9395 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_297;
-        hl_str* hlc_h_9396 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9394, hlc_h_9395);
-        hl_str* hlc_h_9397 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_instant_now_ns());
-        { hl_str* __hl_old = u_run_dir; u_run_dir = usf_join_path(hl_retain(u_tmp_root), hl_str_concat_grow(hlc_h_9396, hlc_h_9397)); hl_str_release(__hl_old); }
-        hl_str* hlc_h_9398 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5533;
-        hl_str* hlc_h_9399 __attribute__((cleanup(hl_cleanup_str))) = usf_run_shell_quote(hl_retain(u_run_dir));
-        int64_t u_mkdir_st = hl_proc_exec(hl_str_concat_grow(hlc_h_9398, hlc_h_9399));
+        hl_str* hlc_h_9394 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5532;
+        hl_str* hlc_h_9395 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9394, u_run_base);
+        hl_str* hlc_h_9396 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_297;
+        hl_str* hlc_h_9397 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9395, hlc_h_9396);
+        hl_str* hlc_h_9398 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_instant_now_ns());
+        { hl_str* __hl_old = u_run_dir; u_run_dir = usf_join_path(hl_retain(u_tmp_root), hl_str_concat_grow(hlc_h_9397, hlc_h_9398)); hl_str_release(__hl_old); }
+        hl_str* hlc_h_9399 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5533;
+        hl_str* hlc_h_9400 __attribute__((cleanup(hl_cleanup_str))) = usf_run_shell_quote(hl_retain(u_run_dir));
+        int64_t u_mkdir_st = hl_proc_exec(hl_str_concat_grow(hlc_h_9399, hlc_h_9400));
         if ((u_mkdir_st != 0)) {
-            hl_str* hlc_h_9400 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5534;
-            hl_str* hlc_h_9401 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9400, u_run_dir);
-            hl_str* hlc_h_9402 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5535;
-            hl_str* hlc_h_9403 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9401, hlc_h_9402);
-            hl_str* hlc_h_9404 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_mkdir_st);
-            hl_str* hlc_h_9405 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9403, hlc_h_9404);
-            hl_str* hlc_h_9406 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-            hl_println(hl_str_concat_grow(hlc_h_9405, hlc_h_9406));
+            hl_str* hlc_h_9401 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5534;
+            hl_str* hlc_h_9402 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9401, u_run_dir);
+            hl_str* hlc_h_9403 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5535;
+            hl_str* hlc_h_9404 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9402, hlc_h_9403);
+            hl_str* hlc_h_9405 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_mkdir_st);
+            hl_str* hlc_h_9406 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9404, hlc_h_9405);
+            hl_str* hlc_h_9407 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+            hl_println(hl_str_concat_grow(hlc_h_9406, hlc_h_9407));
             return 2;
         }
         { hl_str* __hl_old = u_run_bin; u_run_bin = usf_join_path(hl_retain(u_run_dir), hl_retain(u_run_base)); hl_str_release(__hl_old); }
-        hl_str* hlc_h_9407 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5536;
-        { hl_str* __hl_old = u_out_path; u_out_path = hl_str_concat(u_run_bin, hlc_h_9407); hl_str_release(__hl_old); }
+        hl_str* hlc_h_9408 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5536;
+        { hl_str* __hl_old = u_out_path; u_out_path = hl_str_concat(u_run_bin, hlc_h_9408); hl_str_release(__hl_old); }
     } else {
         { hl_str* __hl_old = u_out_path; u_out_path = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_a, 1, 642L))); hl_str_release(__hl_old); }
     }
-    if ((u_debug_mode && ({ hl_str* hlc_h_9408 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_297; hl_str_eq(u_out_path, hlc_h_9408); }))) {
+    if ((u_debug_mode && ({ hl_str* hlc_h_9409 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_297; hl_str_eq(u_out_path, hlc_h_9409); }))) {
         hl_println((hl_str*)&HLC_LIT_5537);
         return 2;
     }
-    hl_str* hlc_h_9409 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_297;
-    if (((!hl_str_eq(u_out_path, hlc_h_9409)) && (!hl_fs_is_dir(usf_parent_dir(hl_retain(u_out_path)))))) {
-        hl_str* hlc_h_9410 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5538;
-        hl_str* hlc_h_9411 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9410, u_out_path);
-        hl_str* hlc_h_9412 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5539;
-        hl_println(hl_str_concat_grow(hlc_h_9411, hlc_h_9412));
+    hl_str* hlc_h_9410 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_297;
+    if (((!hl_str_eq(u_out_path, hlc_h_9410)) && (!hl_fs_is_dir(usf_parent_dir(hl_retain(u_out_path)))))) {
+        hl_str* hlc_h_9411 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5538;
+        hl_str* hlc_h_9412 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9411, u_out_path);
+        hl_str* hlc_h_9413 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5539;
+        hl_println(hl_str_concat_grow(hlc_h_9412, hlc_h_9413));
         return 2;
     }
-    hl_str* hlc_h_9413 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if (((!hl_str_eq(u_symbols_path, hlc_h_9413)) && (!hl_fs_is_dir(usf_parent_dir(hl_retain(u_symbols_path)))))) {
-        hl_str* hlc_h_9414 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5538;
-        hl_str* hlc_h_9415 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9414, u_symbols_path);
-        hl_str* hlc_h_9416 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5539;
-        hl_println(hl_str_concat_grow(hlc_h_9415, hlc_h_9416));
+    hl_str* hlc_h_9414 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if (((!hl_str_eq(u_symbols_path, hlc_h_9414)) && (!hl_fs_is_dir(usf_parent_dir(hl_retain(u_symbols_path)))))) {
+        hl_str* hlc_h_9415 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5538;
+        hl_str* hlc_h_9416 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9415, u_symbols_path);
+        hl_str* hlc_h_9417 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5539;
+        hl_println(hl_str_concat_grow(hlc_h_9416, hlc_h_9417));
         return 2;
     }
     (u_ctx_2)->f_debug_mode = u_debug_mode;
-    { Ctx* hlc_fb_9417 = u_ctx_2;
-      hl_str* __hl_old = hlc_fb_9417->f_symbols_path;
-      hlc_fb_9417->f_symbols_path = hl_retain(u_symbols_path);
+    { Ctx* hlc_fb_9418 = u_ctx_2;
+      hl_str* __hl_old = hlc_fb_9418->f_symbols_path;
+      hlc_fb_9418->f_symbols_path = hl_retain(u_symbols_path);
       hl_str_release(__hl_old); }
-    hl_str* hlc_h_9418 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_297;
-    if ((!hl_str_eq(u_out_path, hlc_h_9418))) {
-        { Ctx* hlc_fb_9419 = u_ctx_2;
-          hl_str* __hl_old = hlc_fb_9419->f_out_name;
-          hlc_fb_9419->f_out_name = usf_file_basename(hl_retain(u_out_path));
+    hl_str* hlc_h_9419 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_297;
+    if ((!hl_str_eq(u_out_path, hlc_h_9419))) {
+        { Ctx* hlc_fb_9420 = u_ctx_2;
+          hl_str* __hl_old = hlc_fb_9420->f_out_name;
+          hlc_fb_9420->f_out_name = usf_file_basename(hl_retain(u_out_path));
           hl_str_release(__hl_old); }
     }
-    hl_str* hlc_h_9420 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if ((!hl_str_eq(u_pgo_use_path, hlc_h_9420))) {
+    hl_str* hlc_h_9421 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if ((!hl_str_eq(u_pgo_use_path, hlc_h_9421))) {
         if ((!hl_file_exists(hl_retain(u_pgo_use_path)))) {
-            hl_str* hlc_h_9421 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5540;
-            hl_println(hl_str_concat_grow(hlc_h_9421, u_pgo_use_path));
+            hl_str* hlc_h_9422 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5540;
+            hl_println(hl_str_concat_grow(hlc_h_9422, u_pgo_use_path));
             return 2;
         }
         hl_str* u_prof __attribute__((cleanup(hl_cleanup_str))) = hl_read_file(hl_retain(u_pgo_use_path));
         hl_str* u_perr __attribute__((cleanup(hl_cleanup_str))) = usf_pgo_load_profile(hl_retain(u_ctx_2), hl_retain(u_prof));
-        hl_str* hlc_h_9422 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if ((!hl_str_eq(u_perr, hlc_h_9422))) {
-            hl_str* hlc_h_9423 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5541;
-            hl_println(hl_str_concat_grow(hlc_h_9423, u_perr));
+        hl_str* hlc_h_9423 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if ((!hl_str_eq(u_perr, hlc_h_9423))) {
+            hl_str* hlc_h_9424 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5541;
+            hl_println(hl_str_concat_grow(hlc_h_9424, u_perr));
             return 2;
         }
     }
-    { Ctx* hlc_fb_9424 = u_ctx_2;
-      hl_str* __hl_old = hlc_fb_9424->f_cur_map_file;
-      hlc_fb_9424->f_cur_map_file = hl_retain(u_entry_path_2);
+    { Ctx* hlc_fb_9425 = u_ctx_2;
+      hl_str* __hl_old = hlc_fb_9425->f_cur_map_file;
+      hlc_fb_9425->f_cur_map_file = hl_retain(u_entry_path_2);
       hl_str_release(__hl_old); }
     usf_lex(hl_retain(u_ctx_2));
     usf_parse_program(hl_retain(u_ctx_2));
@@ -43702,41 +43712,41 @@ int64_t usf_main(void) {
     while ((u_i_2 < hl_list_len(u_entry_imports_2))) {
         hl_str* u_imp_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_entry_imports_2, u_i_2, 691L)));
         hl_str* u_resolved_2 __attribute__((cleanup(hl_cleanup_str))) = usf_resolve_import_path(hl_retain(u_imp_2), hl_retain((u_ctx_2)->f_entry_dir), hl_retain((u_ctx_2)->f_repo_root));
-        hl_str* hlc_h_9425 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if (hl_str_eq(u_resolved_2, hlc_h_9425)) {
-            hl_str* hlc_h_9426 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5513;
-            hl_println(hl_str_concat_grow(hlc_h_9426, u_imp_2));
+        hl_str* hlc_h_9426 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if (hl_str_eq(u_resolved_2, hlc_h_9426)) {
+            hl_str* hlc_h_9427 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5513;
+            hl_println(hl_str_concat_grow(hlc_h_9427, u_imp_2));
             return 1;
         }
         usf_load_file_into(hl_retain(u_ctx_2), hl_retain(u_resolved_2));
         u_i_2 = hl_add_i64(u_i_2, 1, 698L);
     }
-    { Ctx* hlc_fb_9427 = u_ctx_2;
-      hl_str* __hl_old = hlc_fb_9427->f_cur_map_file;
-      hlc_fb_9427->f_cur_map_file = (hl_str*)&HLC_LIT_1;
+    { Ctx* hlc_fb_9428 = u_ctx_2;
+      hl_str* __hl_old = hlc_fb_9428->f_cur_map_file;
+      hlc_fb_9428->f_cur_map_file = (hl_str*)&HLC_LIT_1;
       hl_str_release(__hl_old); }
-    hl_str* hlc_h_9428 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if (((!hl_str_eq(u_target_triple, hlc_h_9428)) && (!(u_ctx_2)->f_crate_freestanding))) {
+    hl_str* hlc_h_9429 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if (((!hl_str_eq(u_target_triple, hlc_h_9429)) && (!(u_ctx_2)->f_crate_freestanding))) {
         (u_ctx_2)->f_crate_freestanding = true;
         (u_ctx_2)->f_crate_no_std = true;
     }
     usf_check_program(hl_retain(u_ctx_2));
     hl_list* u_lines __attribute__((cleanup(hl_cleanup_list))) = usf_gen_program(hl_retain(u_ctx_2));
-    hl_str* hlc_h_9429 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4980;
-    hl_str* u_code __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_lines, hlc_h_9429);
-    hl_str* hlc_h_9430 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_297;
-    if (hl_str_eq(u_out_path, hlc_h_9430)) {
+    hl_str* hlc_h_9430 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4980;
+    hl_str* u_code __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_lines, hlc_h_9430);
+    hl_str* hlc_h_9431 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_297;
+    if (hl_str_eq(u_out_path, hlc_h_9431)) {
         hl_print(hl_retain(u_code));
         hl_println((hl_str*)&HLC_LIT_1);
     } else {
         hl_write_file(hl_retain(u_out_path), hl_retain(u_code));
     }
-    hl_str* hlc_h_9431 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if ((!hl_str_eq(u_symbols_path, hlc_h_9431))) {
-        hl_str* hlc_h_9432 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4980;
-        hl_str* hlc_h_9433 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join((u_ctx_2)->f_symtab, hlc_h_9432);
-        hl_str* hlc_h_9434 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4980;
-        hl_write_file(hl_retain(u_symbols_path), hl_str_concat_grow(hlc_h_9433, hlc_h_9434));
+    hl_str* hlc_h_9432 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if ((!hl_str_eq(u_symbols_path, hlc_h_9432))) {
+        hl_str* hlc_h_9433 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4980;
+        hl_str* hlc_h_9434 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join((u_ctx_2)->f_symtab, hlc_h_9433);
+        hl_str* hlc_h_9435 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4980;
+        hl_write_file(hl_retain(u_symbols_path), hl_str_concat_grow(hlc_h_9434, hlc_h_9435));
     }
     if ((u_ctx_2)->f_lto_stats) {
         usf_print_lto_stats(hl_retain(u_ctx_2));
@@ -43756,57 +43766,57 @@ int64_t usf_run_drive(hl_str* u_run_dir_p, hl_str* u_run_bin_p, hl_str* u_c_path
     hl_str* u_c_path __attribute__((cleanup(hl_cleanup_str))) = u_c_path_p;
     hl_list* u_prog_args __attribute__((cleanup(hl_cleanup_list))) = u_prog_args_p;
     hl_str* u_cc __attribute__((cleanup(hl_cleanup_str))) = hl_env_get((hl_str*)&HLC_LIT_5542);
-    hl_str* hlc_h_9435 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if (hl_str_eq(u_cc, hlc_h_9435)) {
-        { hl_str* __hl_old = u_cc; u_cc = hl_env_get((hl_str*)&HLC_LIT_5543); hl_str_release(__hl_old); }
-    }
     hl_str* hlc_h_9436 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
     if (hl_str_eq(u_cc, hlc_h_9436)) {
+        { hl_str* __hl_old = u_cc; u_cc = hl_env_get((hl_str*)&HLC_LIT_5543); hl_str_release(__hl_old); }
+    }
+    hl_str* hlc_h_9437 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if (hl_str_eq(u_cc, hlc_h_9437)) {
         { hl_str* __hl_old = u_cc; u_cc = (hl_str*)&HLC_LIT_840; hl_str_release(__hl_old); }
     }
-    hl_str* hlc_h_9437 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5544;
-    hl_str* hlc_h_9438 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_cc, hlc_h_9437);
-    hl_str* hlc_h_9439 __attribute__((cleanup(hl_cleanup_str))) = usf_run_shell_quote(hl_retain(u_run_bin));
-    hl_str* hlc_h_9440 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9438, hlc_h_9439);
-    hl_str* hlc_h_9441 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-    hl_str* hlc_h_9442 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9440, hlc_h_9441);
-    hl_str* hlc_h_9443 __attribute__((cleanup(hl_cleanup_str))) = usf_run_shell_quote(hl_retain(u_c_path));
-    hl_str* hlc_h_9444 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9442, hlc_h_9443);
-    hl_str* hlc_h_9445 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5545;
-    hl_str* u_cmd __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9444, hlc_h_9445);
+    hl_str* hlc_h_9438 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5544;
+    hl_str* hlc_h_9439 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_cc, hlc_h_9438);
+    hl_str* hlc_h_9440 __attribute__((cleanup(hl_cleanup_str))) = usf_run_shell_quote(hl_retain(u_run_bin));
+    hl_str* hlc_h_9441 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9439, hlc_h_9440);
+    hl_str* hlc_h_9442 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+    hl_str* hlc_h_9443 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9441, hlc_h_9442);
+    hl_str* hlc_h_9444 __attribute__((cleanup(hl_cleanup_str))) = usf_run_shell_quote(hl_retain(u_c_path));
+    hl_str* hlc_h_9445 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9443, hlc_h_9444);
+    hl_str* hlc_h_9446 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5545;
+    hl_str* u_cmd __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9445, hlc_h_9446);
     hl_str* u_extra __attribute__((cleanup(hl_cleanup_str))) = hl_env_get((hl_str*)&HLC_LIT_5546);
-    hl_str* hlc_h_9446 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if ((!hl_str_eq(u_extra, hlc_h_9446))) {
-        hl_str* hlc_h_9447 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-        hl_str* hlc_h_9448 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_cmd, hlc_h_9447);
-        { hl_str* __hl_old = u_cmd; u_cmd = hl_str_concat_grow(hlc_h_9448, u_extra); hl_str_release(__hl_old); }
+    hl_str* hlc_h_9447 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if ((!hl_str_eq(u_extra, hlc_h_9447))) {
+        hl_str* hlc_h_9448 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+        hl_str* hlc_h_9449 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_cmd, hlc_h_9448);
+        { hl_str* __hl_old = u_cmd; u_cmd = hl_str_concat_grow(hlc_h_9449, u_extra); hl_str_release(__hl_old); }
     }
     int64_t u_cc_st = hl_proc_exec(hl_retain(u_cmd));
     if ((u_cc_st != 0)) {
-        hl_str* hlc_h_9449 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5547;
-        hl_str* hlc_h_9450 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_cc_st);
-        hl_str* hlc_h_9451 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9449, hlc_h_9450);
-        hl_str* hlc_h_9452 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5548;
-        hl_println(hl_str_concat_grow(hlc_h_9451, hlc_h_9452));
-        hl_str* hlc_h_9453 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
-        hl_println(hl_str_concat_grow(hlc_h_9453, u_cmd));
-        hl_str* hlc_h_9454 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5549;
-        hl_println(hl_str_concat_grow(hlc_h_9454, u_c_path));
+        hl_str* hlc_h_9450 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5547;
+        hl_str* hlc_h_9451 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_cc_st);
+        hl_str* hlc_h_9452 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9450, hlc_h_9451);
+        hl_str* hlc_h_9453 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5548;
+        hl_println(hl_str_concat_grow(hlc_h_9452, hlc_h_9453));
+        hl_str* hlc_h_9454 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
+        hl_println(hl_str_concat_grow(hlc_h_9454, u_cmd));
+        hl_str* hlc_h_9455 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5549;
+        hl_println(hl_str_concat_grow(hlc_h_9455, u_c_path));
         return 2;
     }
     int64_t u_pid = hl_proc_spawn(hl_retain(u_run_bin), hl_retain(u_prog_args), 0, 0, 0);
     if ((u_pid < 1)) {
-        hl_str* hlc_h_9455 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5550;
-        hl_println(hl_str_concat_grow(hlc_h_9455, u_run_bin));
+        hl_str* hlc_h_9456 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5550;
+        hl_println(hl_str_concat_grow(hlc_h_9456, u_run_bin));
         return 2;
     }
     int64_t u_code = hl_proc_wait(u_pid);
-    hl_str* hlc_h_9456 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5551;
-    hl_str* hlc_h_9457 __attribute__((cleanup(hl_cleanup_str))) = usf_run_shell_quote(hl_retain(u_run_dir));
-    int64_t u_rm_st = hl_proc_exec(hl_str_concat_grow(hlc_h_9456, hlc_h_9457));
+    hl_str* hlc_h_9457 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5551;
+    hl_str* hlc_h_9458 __attribute__((cleanup(hl_cleanup_str))) = usf_run_shell_quote(hl_retain(u_run_dir));
+    int64_t u_rm_st = hl_proc_exec(hl_str_concat_grow(hlc_h_9457, hlc_h_9458));
     if ((u_rm_st != 0)) {
-        hl_str* hlc_h_9458 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5552;
-        hl_println(hl_str_concat_grow(hlc_h_9458, u_run_dir));
+        hl_str* hlc_h_9459 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5552;
+        hl_println(hl_str_concat_grow(hlc_h_9459, u_run_dir));
     }
     return u_code;
 }
@@ -43822,38 +43832,38 @@ void usf_print_lto_stats(Ctx* u_ctx_p) {
     int64_t u_struct_insts = hl_list_len((u_ctx)->f_struct_insts);
     int64_t u_enum_insts = hl_list_len((u_ctx)->f_enum_insts);
     hl_println((hl_str*)&HLC_LIT_5553);
-    hl_str* hlc_h_9459 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5554;
-    hl_str* hlc_h_9460 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_total_fns);
-    hl_println(hl_str_concat_grow(hlc_h_9459, hlc_h_9460));
-    hl_str* hlc_h_9461 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5555;
-    hl_str* hlc_h_9462 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_inline_n);
-    hl_println(hl_str_concat_grow(hlc_h_9461, hlc_h_9462));
-    hl_str* hlc_h_9463 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5556;
-    hl_str* hlc_h_9464 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_inlined_keys);
-    hl_println(hl_str_concat_grow(hlc_h_9463, hlc_h_9464));
-    hl_str* hlc_h_9465 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5557;
-    hl_str* hlc_h_9466 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_dropped);
-    hl_println(hl_str_concat_grow(hlc_h_9465, hlc_h_9466));
-    hl_str* hlc_h_9467 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5558;
-    hl_str* hlc_h_9468 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_budget);
-    hl_str* hlc_h_9469 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9467, hlc_h_9468);
-    hl_str* hlc_h_9470 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5559;
-    hl_println(hl_str_concat_grow(hlc_h_9469, hlc_h_9470));
-    hl_str* hlc_h_9471 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5560;
-    hl_str* hlc_h_9472 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_gen_insts);
-    hl_println(hl_str_concat_grow(hlc_h_9471, hlc_h_9472));
-    hl_str* hlc_h_9473 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5561;
-    hl_str* hlc_h_9474 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_struct_insts);
-    hl_println(hl_str_concat_grow(hlc_h_9473, hlc_h_9474));
-    hl_str* hlc_h_9475 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5562;
-    hl_str* hlc_h_9476 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_enum_insts);
-    hl_println(hl_str_concat_grow(hlc_h_9475, hlc_h_9476));
+    hl_str* hlc_h_9460 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5554;
+    hl_str* hlc_h_9461 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_total_fns);
+    hl_println(hl_str_concat_grow(hlc_h_9460, hlc_h_9461));
+    hl_str* hlc_h_9462 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5555;
+    hl_str* hlc_h_9463 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_inline_n);
+    hl_println(hl_str_concat_grow(hlc_h_9462, hlc_h_9463));
+    hl_str* hlc_h_9464 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5556;
+    hl_str* hlc_h_9465 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_inlined_keys);
+    hl_println(hl_str_concat_grow(hlc_h_9464, hlc_h_9465));
+    hl_str* hlc_h_9466 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5557;
+    hl_str* hlc_h_9467 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_dropped);
+    hl_println(hl_str_concat_grow(hlc_h_9466, hlc_h_9467));
+    hl_str* hlc_h_9468 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5558;
+    hl_str* hlc_h_9469 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_budget);
+    hl_str* hlc_h_9470 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9468, hlc_h_9469);
+    hl_str* hlc_h_9471 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5559;
+    hl_println(hl_str_concat_grow(hlc_h_9470, hlc_h_9471));
+    hl_str* hlc_h_9472 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5560;
+    hl_str* hlc_h_9473 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_gen_insts);
+    hl_println(hl_str_concat_grow(hlc_h_9472, hlc_h_9473));
+    hl_str* hlc_h_9474 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5561;
+    hl_str* hlc_h_9475 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_struct_insts);
+    hl_println(hl_str_concat_grow(hlc_h_9474, hlc_h_9475));
+    hl_str* hlc_h_9476 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5562;
+    hl_str* hlc_h_9477 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_enum_insts);
+    hl_println(hl_str_concat_grow(hlc_h_9476, hlc_h_9477));
     if ((u_inlined_keys > 0)) {
         hl_println((hl_str*)&HLC_LIT_5563);
         int64_t u_i = 0;
         while ((u_i < u_inlined_keys)) {
-            hl_str* hlc_h_9477 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-            hl_println(hl_str_concat_grow(hlc_h_9477, (hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_lto_inlined_report, u_i, 838L))));
+            hl_str* hlc_h_9478 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+            hl_println(hl_str_concat_grow(hlc_h_9478, (hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_lto_inlined_report, u_i, 838L))));
             u_i = hl_add_i64(u_i, 1, 839L);
         }
     }
@@ -43880,12 +43890,12 @@ void usf_print_opt_stats(Ctx* u_ctx_p) {
     while ((u_i < hl_list_len((u_ctx)->f_fn_order))) {
         hl_str* u_key __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_fn_order, u_i, 879L)));
         FnInfo* u_f __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, u_key, usf_dummy_fn()));
-        hl_str* hlc_h_9478 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_123;
-        if (hl_str_eq((u_f)->f_attr_inline, hlc_h_9478)) {
+        hl_str* hlc_h_9479 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_123;
+        if (hl_str_eq((u_f)->f_attr_inline, hlc_h_9479)) {
             u_inline_always = hl_add_i64(u_inline_always, 1, 882L);
         }
-        hl_str* hlc_h_9479 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124;
-        if (hl_str_eq((u_f)->f_attr_inline, hlc_h_9479)) {
+        hl_str* hlc_h_9480 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124;
+        if (hl_str_eq((u_f)->f_attr_inline, hlc_h_9480)) {
             u_inline_never = hl_add_i64(u_inline_never, 1, 885L);
         }
         if ((u_f)->f_attr_hot) {
@@ -43903,8 +43913,8 @@ void usf_print_opt_stats(Ctx* u_ctx_p) {
         if (((u_f)->f_attr_stack_size >= 0)) {
             u_stack_size_n = hl_add_i64(u_stack_size_n, 1, 900L);
         }
-        hl_str* hlc_h_9480 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if ((!hl_str_eq((u_f)->f_attr_section, hlc_h_9480))) {
+        hl_str* hlc_h_9481 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if ((!hl_str_eq((u_f)->f_attr_section, hlc_h_9481))) {
             u_section_n = hl_add_i64(u_section_n, 1, 904L);
         }
         if (((u_f)->f_attr_align >= 0)) {
@@ -43914,84 +43924,84 @@ void usf_print_opt_stats(Ctx* u_ctx_p) {
             u_tail_call_n = hl_add_i64(u_tail_call_n, 1, 911L);
             u_tail_site_n = hl_add_i64(u_tail_site_n, hl_map_get_i64((u_ctx)->f_tail_sites, u_key, 0), 912L);
         }
-        hl_str* hlc_h_9481 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if ((hl_str_eq((u_f)->f_attr_inline, hlc_h_9481) && usf_pgo_fn_is_hot(hl_retain(u_ctx), hl_retain(u_key)))) {
+        hl_str* hlc_h_9482 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if ((hl_str_eq((u_f)->f_attr_inline, hlc_h_9482) && usf_pgo_fn_is_hot(hl_retain(u_ctx), hl_retain(u_key)))) {
             u_pgo_hot_n = hl_add_i64(u_pgo_hot_n, 1, 915L);
         }
-        hl_str* hlc_h_9482 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if ((hl_str_eq((u_f)->f_attr_inline, hlc_h_9482) && usf_pgo_fn_is_cold(hl_retain(u_ctx), hl_retain(u_key)))) {
+        hl_str* hlc_h_9483 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if ((hl_str_eq((u_f)->f_attr_inline, hlc_h_9483) && usf_pgo_fn_is_cold(hl_retain(u_ctx), hl_retain(u_key)))) {
             u_pgo_cold_n = hl_add_i64(u_pgo_cold_n, 1, 918L);
         }
-        hl_str* hlc_h_9483 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if ((hl_str_eq((u_f)->f_attr_inline, hlc_h_9483) && usf_pgo_fn_inline(hl_retain(u_ctx), hl_retain(u_key)))) {
+        hl_str* hlc_h_9484 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if ((hl_str_eq((u_f)->f_attr_inline, hlc_h_9484) && usf_pgo_fn_inline(hl_retain(u_ctx), hl_retain(u_key)))) {
             u_pgo_inline_n = hl_add_i64(u_pgo_inline_n, 1, 921L);
         }
         u_i = hl_add_i64(u_i, 1, 923L);
     }
     hl_println((hl_str*)&HLC_LIT_5564);
-    hl_str* hlc_h_9484 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5565;
-    hl_str* hlc_h_9485 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_total);
-    hl_println(hl_str_concat_grow(hlc_h_9484, hlc_h_9485));
-    hl_str* hlc_h_9486 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5566;
-    hl_str* hlc_h_9487 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_inline_always);
-    hl_println(hl_str_concat_grow(hlc_h_9486, hlc_h_9487));
-    hl_str* hlc_h_9488 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5567;
-    hl_str* hlc_h_9489 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_inline_never);
-    hl_println(hl_str_concat_grow(hlc_h_9488, hlc_h_9489));
-    hl_str* hlc_h_9490 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5568;
-    hl_str* hlc_h_9491 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_hot_n);
-    hl_println(hl_str_concat_grow(hlc_h_9490, hlc_h_9491));
-    hl_str* hlc_h_9492 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5569;
-    hl_str* hlc_h_9493 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_cold_n);
-    hl_println(hl_str_concat_grow(hlc_h_9492, hlc_h_9493));
-    hl_str* hlc_h_9494 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5570;
-    hl_str* hlc_h_9495 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_irq_n);
-    hl_println(hl_str_concat_grow(hlc_h_9494, hlc_h_9495));
-    hl_str* hlc_h_9496 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5571;
-    hl_str* hlc_h_9497 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_no_red_zone_n);
-    hl_println(hl_str_concat_grow(hlc_h_9496, hlc_h_9497));
-    hl_str* hlc_h_9498 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5572;
-    hl_str* hlc_h_9499 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_stack_size_n);
-    hl_println(hl_str_concat_grow(hlc_h_9498, hlc_h_9499));
-    hl_str* hlc_h_9500 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5573;
-    hl_str* hlc_h_9501 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_section_n);
-    hl_println(hl_str_concat_grow(hlc_h_9500, hlc_h_9501));
-    hl_str* hlc_h_9502 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5574;
-    hl_str* hlc_h_9503 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_align_n);
-    hl_println(hl_str_concat_grow(hlc_h_9502, hlc_h_9503));
+    hl_str* hlc_h_9485 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5565;
+    hl_str* hlc_h_9486 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_total);
+    hl_println(hl_str_concat_grow(hlc_h_9485, hlc_h_9486));
+    hl_str* hlc_h_9487 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5566;
+    hl_str* hlc_h_9488 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_inline_always);
+    hl_println(hl_str_concat_grow(hlc_h_9487, hlc_h_9488));
+    hl_str* hlc_h_9489 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5567;
+    hl_str* hlc_h_9490 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_inline_never);
+    hl_println(hl_str_concat_grow(hlc_h_9489, hlc_h_9490));
+    hl_str* hlc_h_9491 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5568;
+    hl_str* hlc_h_9492 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_hot_n);
+    hl_println(hl_str_concat_grow(hlc_h_9491, hlc_h_9492));
+    hl_str* hlc_h_9493 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5569;
+    hl_str* hlc_h_9494 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_cold_n);
+    hl_println(hl_str_concat_grow(hlc_h_9493, hlc_h_9494));
+    hl_str* hlc_h_9495 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5570;
+    hl_str* hlc_h_9496 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_irq_n);
+    hl_println(hl_str_concat_grow(hlc_h_9495, hlc_h_9496));
+    hl_str* hlc_h_9497 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5571;
+    hl_str* hlc_h_9498 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_no_red_zone_n);
+    hl_println(hl_str_concat_grow(hlc_h_9497, hlc_h_9498));
+    hl_str* hlc_h_9499 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5572;
+    hl_str* hlc_h_9500 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_stack_size_n);
+    hl_println(hl_str_concat_grow(hlc_h_9499, hlc_h_9500));
+    hl_str* hlc_h_9501 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5573;
+    hl_str* hlc_h_9502 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_section_n);
+    hl_println(hl_str_concat_grow(hlc_h_9501, hlc_h_9502));
+    hl_str* hlc_h_9503 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5574;
+    hl_str* hlc_h_9504 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_align_n);
+    hl_println(hl_str_concat_grow(hlc_h_9503, hlc_h_9504));
     if (((u_ctx)->f_crate_stack_size >= 0)) {
-        hl_str* hlc_h_9504 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5575;
-        hl_str* hlc_h_9505 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_ctx)->f_crate_stack_size);
-        hl_str* hlc_h_9506 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9504, hlc_h_9505);
-        hl_str* hlc_h_9507 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5576;
-        hl_str* hlc_h_9508 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9506, hlc_h_9507);
-        hl_str* hlc_h_9509 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_ctx)->f_stack_budget_worst);
-        hl_str* hlc_h_9510 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9508, hlc_h_9509);
-        hl_str* hlc_h_9511 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_489;
-        hl_str* hlc_h_9512 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9510, hlc_h_9511);
-        hl_str* hlc_h_9513 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9512, (u_ctx)->f_stack_budget_path);
-        hl_str* hlc_h_9514 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-        hl_println(hl_str_concat_grow(hlc_h_9513, hlc_h_9514));
+        hl_str* hlc_h_9505 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5575;
+        hl_str* hlc_h_9506 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_ctx)->f_crate_stack_size);
+        hl_str* hlc_h_9507 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9505, hlc_h_9506);
+        hl_str* hlc_h_9508 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5576;
+        hl_str* hlc_h_9509 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9507, hlc_h_9508);
+        hl_str* hlc_h_9510 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_ctx)->f_stack_budget_worst);
+        hl_str* hlc_h_9511 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9509, hlc_h_9510);
+        hl_str* hlc_h_9512 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_489;
+        hl_str* hlc_h_9513 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9511, hlc_h_9512);
+        hl_str* hlc_h_9514 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9513, (u_ctx)->f_stack_budget_path);
+        hl_str* hlc_h_9515 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+        hl_println(hl_str_concat_grow(hlc_h_9514, hlc_h_9515));
     }
-    hl_str* hlc_h_9515 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5577;
-    hl_str* hlc_h_9516 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_tail_call_n);
-    hl_str* hlc_h_9517 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9515, hlc_h_9516);
-    hl_str* hlc_h_9518 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5578;
-    hl_str* hlc_h_9519 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9517, hlc_h_9518);
-    hl_str* hlc_h_9520 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_tail_site_n);
-    hl_str* hlc_h_9521 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9519, hlc_h_9520);
-    hl_str* hlc_h_9522 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5579;
-    hl_println(hl_str_concat_grow(hlc_h_9521, hlc_h_9522));
+    hl_str* hlc_h_9516 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5577;
+    hl_str* hlc_h_9517 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_tail_call_n);
+    hl_str* hlc_h_9518 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9516, hlc_h_9517);
+    hl_str* hlc_h_9519 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5578;
+    hl_str* hlc_h_9520 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9518, hlc_h_9519);
+    hl_str* hlc_h_9521 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_tail_site_n);
+    hl_str* hlc_h_9522 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9520, hlc_h_9521);
+    hl_str* hlc_h_9523 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5579;
+    hl_println(hl_str_concat_grow(hlc_h_9522, hlc_h_9523));
     if (usf_pgo_has_profile(hl_retain(u_ctx))) {
-        hl_str* hlc_h_9523 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5580;
-        hl_str* hlc_h_9524 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pgo_hot_n);
-        hl_println(hl_str_concat_grow(hlc_h_9523, hlc_h_9524));
-        hl_str* hlc_h_9525 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5581;
-        hl_str* hlc_h_9526 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pgo_cold_n);
-        hl_println(hl_str_concat_grow(hlc_h_9525, hlc_h_9526));
-        hl_str* hlc_h_9527 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5582;
-        hl_str* hlc_h_9528 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pgo_inline_n);
-        hl_println(hl_str_concat_grow(hlc_h_9527, hlc_h_9528));
+        hl_str* hlc_h_9524 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5580;
+        hl_str* hlc_h_9525 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pgo_hot_n);
+        hl_println(hl_str_concat_grow(hlc_h_9524, hlc_h_9525));
+        hl_str* hlc_h_9526 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5581;
+        hl_str* hlc_h_9527 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pgo_cold_n);
+        hl_println(hl_str_concat_grow(hlc_h_9526, hlc_h_9527));
+        hl_str* hlc_h_9528 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5582;
+        hl_str* hlc_h_9529 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_pgo_inline_n);
+        hl_println(hl_str_concat_grow(hlc_h_9528, hlc_h_9529));
     } else {
         hl_println((hl_str*)&HLC_LIT_5583);
     }
@@ -43999,15 +44009,15 @@ void usf_print_opt_stats(Ctx* u_ctx_p) {
         int64_t u_inlined_n = hl_list_len((u_ctx)->f_lto_inlined_report);
         int64_t u_sites = (u_ctx)->f_lto_inline_n;
         int64_t u_dropped = (u_ctx)->f_lto_dropped;
-        hl_str* hlc_h_9529 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5584;
-        hl_str* hlc_h_9530 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_sites);
-        hl_println(hl_str_concat_grow(hlc_h_9529, hlc_h_9530));
-        hl_str* hlc_h_9531 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5585;
-        hl_str* hlc_h_9532 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_inlined_n);
-        hl_println(hl_str_concat_grow(hlc_h_9531, hlc_h_9532));
-        hl_str* hlc_h_9533 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5586;
-        hl_str* hlc_h_9534 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_dropped);
-        hl_println(hl_str_concat_grow(hlc_h_9533, hlc_h_9534));
+        hl_str* hlc_h_9530 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5584;
+        hl_str* hlc_h_9531 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_sites);
+        hl_println(hl_str_concat_grow(hlc_h_9530, hlc_h_9531));
+        hl_str* hlc_h_9532 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5585;
+        hl_str* hlc_h_9533 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_inlined_n);
+        hl_println(hl_str_concat_grow(hlc_h_9532, hlc_h_9533));
+        hl_str* hlc_h_9534 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5586;
+        hl_str* hlc_h_9535 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_dropped);
+        hl_println(hl_str_concat_grow(hlc_h_9534, hlc_h_9535));
     } else {
         hl_println((hl_str*)&HLC_LIT_5587);
     }
@@ -44020,16 +44030,16 @@ void usf_print_opt_stats(Ctx* u_ctx_p) {
         int64_t u_ci = 0;
         while ((u_ci < hl_list_len((u_ctx)->f_layout_order))) {
             hl_str* u_lay __attribute__((cleanup(hl_cleanup_str))) = ((hl_str*)hl_map_get_own((u_ctx)->f_layout_map, (hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_layout_order, u_ci, 973L)), (hl_str*)&HLC_LIT_304));
-            hl_str* hlc_h_9535 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_175;
-            if (hl_str_eq(u_lay, hlc_h_9535)) {
+            hl_str* hlc_h_9536 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_175;
+            if (hl_str_eq(u_lay, hlc_h_9536)) {
                 hlc_ss_i64(u_lay_counts, 0, 4, hl_add_i64(hlc_sg_i64(u_lay_counts, 0, 4, 975L), 1, 975L), 975L);
             } else {
-                hl_str* hlc_h_9536 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_176;
-                if (hl_str_eq(u_lay, hlc_h_9536)) {
+                hl_str* hlc_h_9537 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_176;
+                if (hl_str_eq(u_lay, hlc_h_9537)) {
                     hlc_ss_i64(u_lay_counts, 1, 4, hl_add_i64(hlc_sg_i64(u_lay_counts, 1, 4, 977L), 1, 977L), 977L);
                 } else {
-                    hl_str* hlc_h_9537 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_540;
-                    if (hl_str_eq(u_lay, hlc_h_9537)) {
+                    hl_str* hlc_h_9538 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_540;
+                    if (hl_str_eq(u_lay, hlc_h_9538)) {
                         hlc_ss_i64(u_lay_counts, 2, 4, hl_add_i64(hlc_sg_i64(u_lay_counts, 2, 4, 979L), 1, 979L), 979L);
                     } else {
                         hlc_ss_i64(u_lay_counts, 3, 4, hl_add_i64(hlc_sg_i64(u_lay_counts, 3, 4, 981L), 1, 981L), 981L);
@@ -44038,21 +44048,21 @@ void usf_print_opt_stats(Ctx* u_ctx_p) {
             }
             u_ci = hl_add_i64(u_ci, 1, 983L);
         }
-        hl_str* hlc_h_9538 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5588;
-        hl_str* hlc_h_9539 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hlc_sg_i64(u_lay_counts, 0, 4, 985L));
-        hl_println(hl_str_concat_grow(hlc_h_9538, hlc_h_9539));
-        hl_str* hlc_h_9540 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5589;
-        hl_str* hlc_h_9541 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hlc_sg_i64(u_lay_counts, 1, 4, 986L));
-        hl_println(hl_str_concat_grow(hlc_h_9540, hlc_h_9541));
-        hl_str* hlc_h_9542 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5590;
-        hl_str* hlc_h_9543 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hlc_sg_i64(u_lay_counts, 2, 4, 987L));
-        hl_println(hl_str_concat_grow(hlc_h_9542, hlc_h_9543));
-        hl_str* hlc_h_9544 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5591;
-        hl_str* hlc_h_9545 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hlc_sg_i64(u_lay_counts, 3, 4, 988L));
-        hl_println(hl_str_concat_grow(hlc_h_9544, hlc_h_9545));
-        hl_str* hlc_h_9546 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5592;
-        hl_str* hlc_h_9547 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len((u_ctx)->f_layout_order));
-        hl_println(hl_str_concat_grow(hlc_h_9546, hlc_h_9547));
+        hl_str* hlc_h_9539 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5588;
+        hl_str* hlc_h_9540 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hlc_sg_i64(u_lay_counts, 0, 4, 985L));
+        hl_println(hl_str_concat_grow(hlc_h_9539, hlc_h_9540));
+        hl_str* hlc_h_9541 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5589;
+        hl_str* hlc_h_9542 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hlc_sg_i64(u_lay_counts, 1, 4, 986L));
+        hl_println(hl_str_concat_grow(hlc_h_9541, hlc_h_9542));
+        hl_str* hlc_h_9543 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5590;
+        hl_str* hlc_h_9544 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hlc_sg_i64(u_lay_counts, 2, 4, 987L));
+        hl_println(hl_str_concat_grow(hlc_h_9543, hlc_h_9544));
+        hl_str* hlc_h_9545 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5591;
+        hl_str* hlc_h_9546 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hlc_sg_i64(u_lay_counts, 3, 4, 988L));
+        hl_println(hl_str_concat_grow(hlc_h_9545, hlc_h_9546));
+        hl_str* hlc_h_9547 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5592;
+        hl_str* hlc_h_9548 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len((u_ctx)->f_layout_order));
+        hl_println(hl_str_concat_grow(hlc_h_9547, hlc_h_9548));
     }
     hl_println((hl_str*)&HLC_LIT_1);
     hl_println((hl_str*)&HLC_LIT_5593);
@@ -44068,12 +44078,12 @@ void usf_print_opt_stats(Ctx* u_ctx_p) {
         hl_str* u_key_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_fn_order, u_j, 1003L)));
         FnInfo* u_f_2 __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, u_key_2, usf_dummy_fn()));
         hl_str* u_inline_col __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        hl_str* hlc_h_9548 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_123;
-        if (hl_str_eq((u_f_2)->f_attr_inline, hlc_h_9548)) {
+        hl_str* hlc_h_9549 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_123;
+        if (hl_str_eq((u_f_2)->f_attr_inline, hlc_h_9549)) {
             { hl_str* __hl_old = u_inline_col; u_inline_col = (hl_str*)&HLC_LIT_5596; hl_str_release(__hl_old); }
         } else {
-            hl_str* hlc_h_9549 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124;
-            if (hl_str_eq((u_f_2)->f_attr_inline, hlc_h_9549)) {
+            hl_str* hlc_h_9550 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_124;
+            if (hl_str_eq((u_f_2)->f_attr_inline, hlc_h_9550)) {
                 { hl_str* __hl_old = u_inline_col; u_inline_col = (hl_str*)&HLC_LIT_5597; hl_str_release(__hl_old); }
             } else {
                 if (usf_pgo_fn_inline(hl_retain(u_ctx), hl_retain(u_key_2))) {
@@ -44103,35 +44113,35 @@ void usf_print_opt_stats(Ctx* u_ctx_p) {
         }
         hl_str* u_frame_col __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
         if ((u_f_2)->f_attr_irq_handler) {
-            hl_str* hlc_h_9550 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5603;
-            u_frame_col = hl_str_concat_own(u_frame_col, hlc_h_9550);
-        }
-        if ((u_f_2)->f_attr_no_red_zone) {
-            hl_str* hlc_h_9551 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5604;
+            hl_str* hlc_h_9551 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5603;
             u_frame_col = hl_str_concat_own(u_frame_col, hlc_h_9551);
         }
+        if ((u_f_2)->f_attr_no_red_zone) {
+            hl_str* hlc_h_9552 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5604;
+            u_frame_col = hl_str_concat_own(u_frame_col, hlc_h_9552);
+        }
         if (((u_f_2)->f_attr_stack_size >= 0)) {
-            hl_str* hlc_h_9552 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5605;
-            hl_str* hlc_h_9553 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_frame_col, hlc_h_9552);
-            hl_str* hlc_h_9554 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_f_2)->f_attr_stack_size);
-            { hl_str* __hl_old = u_frame_col; u_frame_col = hl_str_concat_grow(hlc_h_9553, hlc_h_9554); hl_str_release(__hl_old); }
+            hl_str* hlc_h_9553 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5605;
+            hl_str* hlc_h_9554 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_frame_col, hlc_h_9553);
+            hl_str* hlc_h_9555 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_f_2)->f_attr_stack_size);
+            { hl_str* __hl_old = u_frame_col; u_frame_col = hl_str_concat_grow(hlc_h_9554, hlc_h_9555); hl_str_release(__hl_old); }
         }
         if ((u_f_2)->f_attr_tail_call) {
             int64_t u_tc_n = hl_map_get_i64((u_ctx)->f_tail_sites, u_key_2, 0);
-            hl_str* hlc_h_9555 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5606;
-            hl_str* hlc_h_9556 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_frame_col, hlc_h_9555);
-            hl_str* hlc_h_9557 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_tc_n);
-            hl_str* hlc_h_9558 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9556, hlc_h_9557);
-            hl_str* hlc_h_9559 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-            { hl_str* __hl_old = u_frame_col; u_frame_col = hl_str_concat_grow(hlc_h_9558, hlc_h_9559); hl_str_release(__hl_old); }
+            hl_str* hlc_h_9556 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5606;
+            hl_str* hlc_h_9557 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_frame_col, hlc_h_9556);
+            hl_str* hlc_h_9558 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_tc_n);
+            hl_str* hlc_h_9559 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9557, hlc_h_9558);
+            hl_str* hlc_h_9560 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+            { hl_str* __hl_old = u_frame_col; u_frame_col = hl_str_concat_grow(hlc_h_9559, hlc_h_9560); hl_str_release(__hl_old); }
         }
-        hl_str* hlc_h_9560 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if (hl_str_eq(u_frame_col, hlc_h_9560)) {
+        hl_str* hlc_h_9561 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if (hl_str_eq(u_frame_col, hlc_h_9561)) {
             { hl_str* __hl_old = u_frame_col; u_frame_col = (hl_str*)&HLC_LIT_297; hl_str_release(__hl_old); }
         }
         hl_str* u_source_col __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        hl_str* hlc_h_9561 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if ((((((((!hl_str_eq((u_f_2)->f_attr_inline, hlc_h_9561)) || (u_f_2)->f_attr_hot) || (u_f_2)->f_attr_cold) || (u_f_2)->f_attr_irq_handler) || (u_f_2)->f_attr_no_red_zone) || ((u_f_2)->f_attr_stack_size >= 0)) || (u_f_2)->f_attr_tail_call)) {
+        hl_str* hlc_h_9562 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if ((((((((!hl_str_eq((u_f_2)->f_attr_inline, hlc_h_9562)) || (u_f_2)->f_attr_hot) || (u_f_2)->f_attr_cold) || (u_f_2)->f_attr_irq_handler) || (u_f_2)->f_attr_no_red_zone) || ((u_f_2)->f_attr_stack_size >= 0)) || (u_f_2)->f_attr_tail_call)) {
             { hl_str* __hl_old = u_source_col; u_source_col = (hl_str*)&HLC_LIT_5607; hl_str_release(__hl_old); }
         } else {
             if (((usf_pgo_fn_is_hot(hl_retain(u_ctx), hl_retain(u_key_2)) || usf_pgo_fn_is_cold(hl_retain(u_ctx), hl_retain(u_key_2))) || usf_pgo_fn_inline(hl_retain(u_ctx), hl_retain(u_key_2)))) {
@@ -44144,20 +44154,20 @@ void usf_print_opt_stats(Ctx* u_ctx_p) {
         hl_str* u_padded_inline __attribute__((cleanup(hl_cleanup_str))) = usf_pad_right(hl_retain(u_inline_col), hlc_sg_i64(u_widths, 1, 4, 1059L));
         hl_str* u_padded_hotcold __attribute__((cleanup(hl_cleanup_str))) = usf_pad_right(hl_retain(u_hotcold_col), hlc_sg_i64(u_widths, 2, 4, 1060L));
         hl_str* u_padded_frame __attribute__((cleanup(hl_cleanup_str))) = usf_pad_right(hl_retain(u_frame_col), hlc_sg_i64(u_widths, 3, 4, 1061L));
-        hl_str* hlc_h_9562 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-        hl_str* hlc_h_9563 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9562, u_padded_name);
-        hl_str* hlc_h_9564 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
-        hl_str* hlc_h_9565 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9563, hlc_h_9564);
-        hl_str* hlc_h_9566 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9565, u_padded_inline);
-        hl_str* hlc_h_9567 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
-        hl_str* hlc_h_9568 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9566, hlc_h_9567);
-        hl_str* hlc_h_9569 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9568, u_padded_hotcold);
-        hl_str* hlc_h_9570 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
-        hl_str* hlc_h_9571 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9569, hlc_h_9570);
-        hl_str* hlc_h_9572 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9571, u_padded_frame);
-        hl_str* hlc_h_9573 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
-        hl_str* hlc_h_9574 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9572, hlc_h_9573);
-        hl_println(hl_str_concat_grow(hlc_h_9574, u_source_col));
+        hl_str* hlc_h_9563 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+        hl_str* hlc_h_9564 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9563, u_padded_name);
+        hl_str* hlc_h_9565 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
+        hl_str* hlc_h_9566 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9564, hlc_h_9565);
+        hl_str* hlc_h_9567 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9566, u_padded_inline);
+        hl_str* hlc_h_9568 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
+        hl_str* hlc_h_9569 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9567, hlc_h_9568);
+        hl_str* hlc_h_9570 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9569, u_padded_hotcold);
+        hl_str* hlc_h_9571 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
+        hl_str* hlc_h_9572 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9570, hlc_h_9571);
+        hl_str* hlc_h_9573 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9572, u_padded_frame);
+        hl_str* hlc_h_9574 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
+        hl_str* hlc_h_9575 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9573, hlc_h_9574);
+        hl_println(hl_str_concat_grow(hlc_h_9575, u_source_col));
         u_j = hl_add_i64(u_j, 1, 1064L);
     }
     if ((u_tail_call_n > 0)) {
@@ -44175,19 +44185,19 @@ void usf_print_opt_stats(Ctx* u_ctx_p) {
                 hl_str* u_padded_tsites __attribute__((cleanup(hl_cleanup_str))) = usf_pad_right(hl_str_from_int64(u_tc_n_2), 6);
                 hl_str* u_padded_tparams __attribute__((cleanup(hl_cleanup_str))) = usf_pad_right(hl_str_from_int64(hl_list_len((u_f_3)->f_params)), 7);
                 hl_str* u_padded_tret __attribute__((cleanup(hl_cleanup_str))) = usf_pad_right(hl_retain((u_f_3)->f_ret), 8);
-                hl_str* hlc_h_9575 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-                hl_str* hlc_h_9576 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9575, u_padded_tname);
-                hl_str* hlc_h_9577 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
-                hl_str* hlc_h_9578 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9576, hlc_h_9577);
-                hl_str* hlc_h_9579 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9578, u_padded_tsites);
-                hl_str* hlc_h_9580 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-                hl_str* hlc_h_9581 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9579, hlc_h_9580);
-                hl_str* hlc_h_9582 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9581, u_padded_tparams);
-                hl_str* hlc_h_9583 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-                hl_str* hlc_h_9584 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9582, hlc_h_9583);
-                hl_str* hlc_h_9585 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9584, u_padded_tret);
-                hl_str* hlc_h_9586 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5613;
-                hl_println(hl_str_concat_grow(hlc_h_9585, hlc_h_9586));
+                hl_str* hlc_h_9576 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+                hl_str* hlc_h_9577 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9576, u_padded_tname);
+                hl_str* hlc_h_9578 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
+                hl_str* hlc_h_9579 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9577, hlc_h_9578);
+                hl_str* hlc_h_9580 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9579, u_padded_tsites);
+                hl_str* hlc_h_9581 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+                hl_str* hlc_h_9582 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9580, hlc_h_9581);
+                hl_str* hlc_h_9583 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9582, u_padded_tparams);
+                hl_str* hlc_h_9584 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+                hl_str* hlc_h_9585 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9583, hlc_h_9584);
+                hl_str* hlc_h_9586 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9585, u_padded_tret);
+                hl_str* hlc_h_9587 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5613;
+                hl_println(hl_str_concat_grow(hlc_h_9586, hlc_h_9587));
             }
             u_tj = hl_add_i64(u_tj, 1, 1088L);
         }
@@ -44210,17 +44220,17 @@ void usf_print_opt_stats(Ctx* u_ctx_p) {
             hl_str* u_padded_lkey __attribute__((cleanup(hl_cleanup_str))) = usf_pad_right(hl_retain(u_disp_key), 36);
             hl_str* u_padded_lay __attribute__((cleanup(hl_cleanup_str))) = usf_pad_right(hl_retain(u_lay_2), 9);
             hl_str* u_padded_cap __attribute__((cleanup(hl_cleanup_str))) = usf_pad_right(hl_str_from_int64(u_capv), 5);
-            hl_str* hlc_h_9587 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-            hl_str* hlc_h_9588 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9587, u_padded_lkey);
-            hl_str* hlc_h_9589 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
-            hl_str* hlc_h_9590 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9588, hlc_h_9589);
-            hl_str* hlc_h_9591 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9590, u_padded_lay);
-            hl_str* hlc_h_9592 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
-            hl_str* hlc_h_9593 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9591, hlc_h_9592);
-            hl_str* hlc_h_9594 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9593, u_padded_cap);
-            hl_str* hlc_h_9595 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
-            hl_str* hlc_h_9596 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9594, hlc_h_9595);
-            hl_println(hl_str_concat_grow(hlc_h_9596, u_why));
+            hl_str* hlc_h_9588 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+            hl_str* hlc_h_9589 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9588, u_padded_lkey);
+            hl_str* hlc_h_9590 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
+            hl_str* hlc_h_9591 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9589, hlc_h_9590);
+            hl_str* hlc_h_9592 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9591, u_padded_lay);
+            hl_str* hlc_h_9593 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
+            hl_str* hlc_h_9594 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9592, hlc_h_9593);
+            hl_str* hlc_h_9595 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9594, u_padded_cap);
+            hl_str* hlc_h_9596 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
+            hl_str* hlc_h_9597 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9595, hlc_h_9596);
+            hl_println(hl_str_concat_grow(hlc_h_9597, u_why));
             u_lk_i = hl_add_i64(u_lk_i, 1, 1115L);
         }
     }
@@ -44238,8 +44248,8 @@ void usf_print_audit(Ctx* u_ctx_p) {
         FnInfo* u_f __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, u_key, usf_dummy_fn()));
         hl_list* u_declared __attribute__((cleanup(hl_cleanup_list))) = hl_retain((u_f)->f_effects);
         hl_list* u_computed __attribute__((cleanup(hl_cleanup_list))) = ((hl_list*)hl_map_get_own((u_ctx)->f_computed_effects, u_key, ({
-    hl_list* hlc_ll_9597 = hl_list_new(hl_str_release);
-    hlc_ll_9597;
+    hl_list* hlc_ll_9598 = hl_list_new(hl_str_release);
+    hlc_ll_9598;
 })));
         hl_str* u_decl_disp __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
         if ((u_f)->f_is_pure) {
@@ -44247,43 +44257,43 @@ void usf_print_audit(Ctx* u_ctx_p) {
         }
         int64_t u_j = 0;
         while ((u_j < hl_list_len(u_declared))) {
-            hl_str* hlc_h_9598 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-            if ((!hl_str_eq(u_decl_disp, hlc_h_9598))) {
-                hl_str* hlc_h_9599 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-                u_decl_disp = hl_str_concat_own(u_decl_disp, hlc_h_9599);
+            hl_str* hlc_h_9599 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+            if ((!hl_str_eq(u_decl_disp, hlc_h_9599))) {
+                hl_str* hlc_h_9600 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+                u_decl_disp = hl_str_concat_own(u_decl_disp, hlc_h_9600);
             }
             u_decl_disp = hl_str_concat_own(u_decl_disp, (hl_str*)hl_unbox_ptr(hl_list_get(u_declared, u_j, 1143L)));
             u_j = hl_add_i64(u_j, 1, 1144L);
         }
-        hl_str* hlc_h_9600 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if (hl_str_eq(u_decl_disp, hlc_h_9600)) {
+        hl_str* hlc_h_9601 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if (hl_str_eq(u_decl_disp, hlc_h_9601)) {
             { hl_str* __hl_old = u_decl_disp; u_decl_disp = (hl_str*)&HLC_LIT_482; hl_str_release(__hl_old); }
         }
         hl_str* u_comp_disp __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
         int64_t u_k = 0;
         while ((u_k < hl_list_len(u_computed))) {
-            hl_str* hlc_h_9601 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-            if ((!hl_str_eq(u_comp_disp, hlc_h_9601))) {
-                hl_str* hlc_h_9602 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-                u_comp_disp = hl_str_concat_own(u_comp_disp, hlc_h_9602);
+            hl_str* hlc_h_9602 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+            if ((!hl_str_eq(u_comp_disp, hlc_h_9602))) {
+                hl_str* hlc_h_9603 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+                u_comp_disp = hl_str_concat_own(u_comp_disp, hlc_h_9603);
             }
             u_comp_disp = hl_str_concat_own(u_comp_disp, (hl_str*)hl_unbox_ptr(hl_list_get(u_computed, u_k, 1155L)));
             u_k = hl_add_i64(u_k, 1, 1156L);
         }
-        hl_str* hlc_h_9603 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if (hl_str_eq(u_comp_disp, hlc_h_9603)) {
+        hl_str* hlc_h_9604 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if (hl_str_eq(u_comp_disp, hlc_h_9604)) {
             { hl_str* __hl_old = u_comp_disp; u_comp_disp = (hl_str*)&HLC_LIT_679; hl_str_release(__hl_old); }
         }
         hl_str* u_padded __attribute__((cleanup(hl_cleanup_str))) = usf_pad_right(hl_retain(u_key), 30);
         hl_str* u_padded_decl __attribute__((cleanup(hl_cleanup_str))) = usf_pad_right(hl_retain(u_decl_disp), 30);
-        hl_str* hlc_h_9604 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
-        hl_str* hlc_h_9605 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9604, u_padded);
-        hl_str* hlc_h_9606 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
-        hl_str* hlc_h_9607 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9605, hlc_h_9606);
-        hl_str* hlc_h_9608 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9607, u_padded_decl);
-        hl_str* hlc_h_9609 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
-        hl_str* hlc_h_9610 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9608, hlc_h_9609);
-        hl_println(hl_str_concat_grow(hlc_h_9610, u_comp_disp));
+        hl_str* hlc_h_9605 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
+        hl_str* hlc_h_9606 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9605, u_padded);
+        hl_str* hlc_h_9607 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
+        hl_str* hlc_h_9608 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9606, hlc_h_9607);
+        hl_str* hlc_h_9609 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9608, u_padded_decl);
+        hl_str* hlc_h_9610 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5195;
+        hl_str* hlc_h_9611 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9609, hlc_h_9610);
+        hl_println(hl_str_concat_grow(hlc_h_9611, u_comp_disp));
         u_i = hl_add_i64(u_i, 1, 1165L);
     }
     hl_println((hl_str*)&HLC_LIT_5617);
@@ -44296,83 +44306,83 @@ void usf_print_audit(Ctx* u_ctx_p) {
             hl_println((hl_str*)&HLC_LIT_5621);
         }
     }
-    hl_str* hlc_h_9611 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if ((!hl_str_eq((u_ctx)->f_target_triple, hlc_h_9611))) {
-        hl_str* hlc_h_9612 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5622;
-        hl_str* hlc_h_9613 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9612, (u_ctx)->f_target_triple);
-        hl_str* hlc_h_9614 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5623;
-        hl_println(hl_str_concat_grow(hlc_h_9613, hlc_h_9614));
+    hl_str* hlc_h_9612 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if ((!hl_str_eq((u_ctx)->f_target_triple, hlc_h_9612))) {
+        hl_str* hlc_h_9613 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5622;
+        hl_str* hlc_h_9614 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9613, (u_ctx)->f_target_triple);
+        hl_str* hlc_h_9615 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5623;
+        hl_println(hl_str_concat_grow(hlc_h_9614, hlc_h_9615));
     }
     if (((u_ctx)->f_crate_stack_size >= 0)) {
-        hl_str* hlc_h_9615 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5624;
-        hl_str* hlc_h_9616 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_ctx)->f_crate_stack_size);
-        hl_str* hlc_h_9617 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9615, hlc_h_9616);
-        hl_str* hlc_h_9618 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5625;
-        hl_str* hlc_h_9619 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9617, hlc_h_9618);
-        hl_str* hlc_h_9620 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_ctx)->f_stack_budget_worst);
-        hl_str* hlc_h_9621 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9619, hlc_h_9620);
-        hl_str* hlc_h_9622 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_489;
-        hl_str* hlc_h_9623 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9621, hlc_h_9622);
-        hl_str* hlc_h_9624 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9623, (u_ctx)->f_stack_budget_path);
-        hl_str* hlc_h_9625 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-        hl_println(hl_str_concat_grow(hlc_h_9624, hlc_h_9625));
+        hl_str* hlc_h_9616 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5624;
+        hl_str* hlc_h_9617 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_ctx)->f_crate_stack_size);
+        hl_str* hlc_h_9618 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9616, hlc_h_9617);
+        hl_str* hlc_h_9619 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5625;
+        hl_str* hlc_h_9620 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9618, hlc_h_9619);
+        hl_str* hlc_h_9621 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64((u_ctx)->f_stack_budget_worst);
+        hl_str* hlc_h_9622 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9620, hlc_h_9621);
+        hl_str* hlc_h_9623 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_489;
+        hl_str* hlc_h_9624 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9622, hlc_h_9623);
+        hl_str* hlc_h_9625 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9624, (u_ctx)->f_stack_budget_path);
+        hl_str* hlc_h_9626 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+        hl_println(hl_str_concat_grow(hlc_h_9625, hlc_h_9626));
     }
-    hl_str* hlc_h_9626 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if ((!hl_str_eq((u_ctx)->f_crate_boot_header, hlc_h_9626))) {
-        hl_str* hlc_h_9627 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5626;
-        hl_str* hlc_h_9628 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9627, (u_ctx)->f_crate_boot_header);
-        hl_str* hlc_h_9629 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5627;
-        hl_str* hlc_h_9630 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9628, hlc_h_9629);
-        hl_str* hlc_h_9631 __attribute__((cleanup(hl_cleanup_str))) = usf_boot_header_section(hl_retain((u_ctx)->f_crate_boot_header));
-        hl_str* hlc_h_9632 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9630, hlc_h_9631);
-        hl_str* hlc_h_9633 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
-        hl_println(hl_str_concat_grow(hlc_h_9632, hlc_h_9633));
+    hl_str* hlc_h_9627 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if ((!hl_str_eq((u_ctx)->f_crate_boot_header, hlc_h_9627))) {
+        hl_str* hlc_h_9628 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5626;
+        hl_str* hlc_h_9629 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9628, (u_ctx)->f_crate_boot_header);
+        hl_str* hlc_h_9630 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5627;
+        hl_str* hlc_h_9631 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9629, hlc_h_9630);
+        hl_str* hlc_h_9632 __attribute__((cleanup(hl_cleanup_str))) = usf_boot_header_section(hl_retain((u_ctx)->f_crate_boot_header));
+        hl_str* hlc_h_9633 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9631, hlc_h_9632);
+        hl_str* hlc_h_9634 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_57;
+        hl_println(hl_str_concat_grow(hlc_h_9633, hlc_h_9634));
     }
     if ((hl_list_len((u_ctx)->f_irq_proof_lines) > 0)) {
         hl_println((hl_str*)&HLC_LIT_5628);
         int64_t u_irq_i = 0;
         while ((u_irq_i < hl_list_len((u_ctx)->f_irq_proof_lines))) {
-            hl_str* hlc_h_9634 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-            hl_println(hl_str_concat_grow(hlc_h_9634, (hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_irq_proof_lines, u_irq_i, 1204L))));
+            hl_str* hlc_h_9635 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+            hl_println(hl_str_concat_grow(hlc_h_9635, (hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_irq_proof_lines, u_irq_i, 1204L))));
             u_irq_i = hl_add_i64(u_irq_i, 1, 1205L);
         }
     }
     hl_list* u_secret_rows __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9635 = hl_list_new(hl_str_release);
-    hlc_ll_9635;
+    hl_list* hlc_ll_9636 = hl_list_new(hl_str_release);
+    hlc_ll_9636;
 });
     int64_t u_sec_i = 0;
     while ((u_sec_i < hl_list_len((u_ctx)->f_fn_order))) {
         hl_str* u_skey __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_fn_order, u_sec_i, 1214L)));
         FnInfo* u_sf __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, u_skey, usf_dummy_fn()));
-        hl_str* hlc_h_9636 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-        if ((!hl_str_eq((u_sf)->f_attr_secrets, hlc_h_9636))) {
-            hl_str* hlc_h_9637 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_99;
-            hl_list* u_parts __attribute__((cleanup(hl_cleanup_list))) = hl_str_split((u_sf)->f_attr_secrets, hlc_h_9637);
+        hl_str* hlc_h_9637 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+        if ((!hl_str_eq((u_sf)->f_attr_secrets, hlc_h_9637))) {
+            hl_str* hlc_h_9638 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_99;
+            hl_list* u_parts __attribute__((cleanup(hl_cleanup_list))) = hl_str_split((u_sf)->f_attr_secrets, hlc_h_9638);
             hl_str* u_joined __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
             int64_t u_pj = 0;
             while ((u_pj < hl_list_len(u_parts))) {
                 if ((u_pj == 0)) {
                     { hl_str* __hl_old = u_joined; u_joined = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_parts, u_pj, 1222L))); hl_str_release(__hl_old); }
                 } else {
-                    hl_str* hlc_h_9638 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-                    hl_str* hlc_h_9639 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_joined, hlc_h_9638);
-                    { hl_str* __hl_old = u_joined; u_joined = hl_str_concat_grow(hlc_h_9639, (hl_str*)hl_unbox_ptr(hl_list_get(u_parts, u_pj, 1224L))); hl_str_release(__hl_old); }
+                    hl_str* hlc_h_9639 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+                    hl_str* hlc_h_9640 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_joined, hlc_h_9639);
+                    { hl_str* __hl_old = u_joined; u_joined = hl_str_concat_grow(hlc_h_9640, (hl_str*)hl_unbox_ptr(hl_list_get(u_parts, u_pj, 1224L))); hl_str_release(__hl_old); }
                 }
                 u_pj = hl_add_i64(u_pj, 1, 1226L);
             }
-            hl_str* hlc_h_9640 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-            hl_str* hlc_h_9641 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9640, u_skey);
-            hl_str* hlc_h_9642 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_593;
-            hl_str* hlc_h_9643 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9641, hlc_h_9642);
-            hl_list_push(u_secret_rows, hl_str_concat_grow(hlc_h_9643, u_joined));
+            hl_str* hlc_h_9641 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+            hl_str* hlc_h_9642 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9641, u_skey);
+            hl_str* hlc_h_9643 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_593;
+            hl_str* hlc_h_9644 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9642, hlc_h_9643);
+            hl_list_push(u_secret_rows, hl_str_concat_grow(hlc_h_9644, u_joined));
         }
         u_sec_i = hl_add_i64(u_sec_i, 1, 1230L);
     }
     if ((hl_list_len(u_secret_rows) > 0)) {
-        hl_str* hlc_h_9644 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5629;
-        hl_str* hlc_h_9645 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len(u_secret_rows));
-        hl_println(hl_str_concat_grow(hlc_h_9644, hlc_h_9645));
+        hl_str* hlc_h_9645 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5629;
+        hl_str* hlc_h_9646 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len(u_secret_rows));
+        hl_println(hl_str_concat_grow(hlc_h_9645, hlc_h_9646));
         int64_t u_sec_j = 0;
         while ((u_sec_j < hl_list_len(u_secret_rows))) {
             hl_println(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_secret_rows, u_sec_j, 1236L))));
@@ -44380,48 +44390,48 @@ void usf_print_audit(Ctx* u_ctx_p) {
         }
     }
     hl_list* u_ct_rows __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9646 = hl_list_new(hl_str_release);
-    hlc_ll_9646;
+    hl_list* hlc_ll_9647 = hl_list_new(hl_str_release);
+    hlc_ll_9647;
 });
     int64_t u_cti = 0;
     while ((u_cti < hl_list_len((u_ctx)->f_fn_order))) {
         hl_str* u_ckey __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_fn_order, u_cti, 1246L)));
         FnInfo* u_cf __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, u_ckey, usf_dummy_fn()));
-        if (((u_cf)->f_attr_ct && ({ hl_str* hlc_h_9647 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_cf)->f_attr_secrets, hlc_h_9647)); }))) {
-            hl_str* hlc_h_9648 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_99;
-            hl_list* u_cparts __attribute__((cleanup(hl_cleanup_list))) = hl_str_split((u_cf)->f_attr_secrets, hlc_h_9648);
+        if (((u_cf)->f_attr_ct && ({ hl_str* hlc_h_9648 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; (!hl_str_eq((u_cf)->f_attr_secrets, hlc_h_9648)); }))) {
+            hl_str* hlc_h_9649 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_99;
+            hl_list* u_cparts __attribute__((cleanup(hl_cleanup_list))) = hl_str_split((u_cf)->f_attr_secrets, hlc_h_9649);
             hl_str* u_cjoined __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
             int64_t u_cj = 0;
             while ((u_cj < hl_list_len(u_cparts))) {
                 if ((u_cj == 0)) {
                     { hl_str* __hl_old = u_cjoined; u_cjoined = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_cparts, u_cj, 1254L))); hl_str_release(__hl_old); }
                 } else {
-                    hl_str* hlc_h_9649 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-                    hl_str* hlc_h_9650 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_cjoined, hlc_h_9649);
-                    { hl_str* __hl_old = u_cjoined; u_cjoined = hl_str_concat_grow(hlc_h_9650, (hl_str*)hl_unbox_ptr(hl_list_get(u_cparts, u_cj, 1256L))); hl_str_release(__hl_old); }
+                    hl_str* hlc_h_9650 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+                    hl_str* hlc_h_9651 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat(u_cjoined, hlc_h_9650);
+                    { hl_str* __hl_old = u_cjoined; u_cjoined = hl_str_concat_grow(hlc_h_9651, (hl_str*)hl_unbox_ptr(hl_list_get(u_cparts, u_cj, 1256L))); hl_str_release(__hl_old); }
                 }
                 u_cj = hl_add_i64(u_cj, 1, 1258L);
             }
-            hl_str* hlc_h_9651 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-            hl_str* hlc_h_9652 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9651, u_ckey);
-            hl_str* hlc_h_9653 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5630;
-            hl_str* hlc_h_9654 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9652, hlc_h_9653);
-            hl_list_push(u_ct_rows, hl_str_concat_grow(hlc_h_9654, u_cjoined));
+            hl_str* hlc_h_9652 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+            hl_str* hlc_h_9653 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9652, u_ckey);
+            hl_str* hlc_h_9654 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5630;
+            hl_str* hlc_h_9655 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9653, hlc_h_9654);
+            hl_list_push(u_ct_rows, hl_str_concat_grow(hlc_h_9655, u_cjoined));
         }
         u_cti = hl_add_i64(u_cti, 1, 1262L);
     }
     if ((hl_list_len(u_ct_rows) > 0)) {
-        hl_str* hlc_h_9655 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5631;
-        hl_str* hlc_h_9656 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len(u_ct_rows));
-        hl_println(hl_str_concat_grow(hlc_h_9655, hlc_h_9656));
+        hl_str* hlc_h_9656 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5631;
+        hl_str* hlc_h_9657 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len(u_ct_rows));
+        hl_println(hl_str_concat_grow(hlc_h_9656, hlc_h_9657));
         int64_t u_ctj = 0;
         while ((u_ctj < hl_list_len(u_ct_rows))) {
             hl_println(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_ct_rows, u_ctj, 1268L))));
             u_ctj = hl_add_i64(u_ctj, 1, 1269L);
         }
     }
-    hl_str* hlc_h_9657 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-    if (hl_str_eq((u_ctx)->f_crate_link_script, hlc_h_9657)) {
+    hl_str* hlc_h_9658 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+    if (hl_str_eq((u_ctx)->f_crate_link_script, hlc_h_9658)) {
         hl_println((hl_str*)&HLC_LIT_5632);
     } else {
         int64_t u_named = 0;
@@ -44429,8 +44439,8 @@ void usf_print_audit(Ctx* u_ctx_p) {
         int64_t u_si = 0;
         while ((u_si < hl_list_len((u_ctx)->f_fn_order))) {
             FnInfo* u_sf_2 __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, (hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_fn_order, u_si, 1279L)), usf_dummy_fn()));
-            hl_str* hlc_h_9658 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-            if ((!hl_str_eq((u_sf_2)->f_attr_section, hlc_h_9658))) {
+            hl_str* hlc_h_9659 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+            if ((!hl_str_eq((u_sf_2)->f_attr_section, hlc_h_9659))) {
                 u_named = hl_add_i64(u_named, 1, 1281L);
             }
             if (((u_sf_2)->f_attr_align >= 0)) {
@@ -44438,41 +44448,41 @@ void usf_print_audit(Ctx* u_ctx_p) {
             }
             u_si = hl_add_i64(u_si, 1, 1286L);
         }
-        hl_str* hlc_h_9659 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5633;
-        hl_str* hlc_h_9660 __attribute__((cleanup(hl_cleanup_str))) = usf_link_script_path(hl_retain(u_ctx));
-        hl_str* hlc_h_9661 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9659, hlc_h_9660);
-        hl_str* hlc_h_9662 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_517;
-        hl_str* hlc_h_9663 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9661, hlc_h_9662);
-        hl_str* hlc_h_9664 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_named);
-        hl_str* hlc_h_9665 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9663, hlc_h_9664);
-        hl_str* hlc_h_9666 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5634;
-        hl_str* hlc_h_9667 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9665, hlc_h_9666);
-        hl_str* hlc_h_9668 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len((u_ctx)->f_link_script_patterns));
-        hl_str* hlc_h_9669 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9667, hlc_h_9668);
-        hl_str* hlc_h_9670 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5635;
-        hl_println(hl_str_concat_grow(hlc_h_9669, hlc_h_9670));
+        hl_str* hlc_h_9660 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5633;
+        hl_str* hlc_h_9661 __attribute__((cleanup(hl_cleanup_str))) = usf_link_script_path(hl_retain(u_ctx));
+        hl_str* hlc_h_9662 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9660, hlc_h_9661);
+        hl_str* hlc_h_9663 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_517;
+        hl_str* hlc_h_9664 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9662, hlc_h_9663);
+        hl_str* hlc_h_9665 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_named);
+        hl_str* hlc_h_9666 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9664, hlc_h_9665);
+        hl_str* hlc_h_9667 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5634;
+        hl_str* hlc_h_9668 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9666, hlc_h_9667);
+        hl_str* hlc_h_9669 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len((u_ctx)->f_link_script_patterns));
+        hl_str* hlc_h_9670 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9668, hlc_h_9669);
+        hl_str* hlc_h_9671 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5635;
+        hl_println(hl_str_concat_grow(hlc_h_9670, hlc_h_9671));
         if ((u_aligned > 0)) {
-            hl_str* hlc_h_9671 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5636;
-            hl_str* hlc_h_9672 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_aligned);
-            hl_println(hl_str_concat_grow(hlc_h_9671, hlc_h_9672));
+            hl_str* hlc_h_9672 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5636;
+            hl_str* hlc_h_9673 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(u_aligned);
+            hl_println(hl_str_concat_grow(hlc_h_9672, hlc_h_9673));
         }
     }
     hl_list* u_cap_rows __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9673 = hl_list_new(hl_str_release);
-    hlc_ll_9673;
+    hl_list* hlc_ll_9674 = hl_list_new(hl_str_release);
+    hlc_ll_9674;
 });
     int64_t u_capi = 0;
     while ((u_capi < hl_list_len((u_ctx)->f_fn_order))) {
         hl_str* u_capkey __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get((u_ctx)->f_fn_order, u_capi, 1300L)));
         hl_list* u_cgrants __attribute__((cleanup(hl_cleanup_list))) = usf_cap_grants(hl_retain(u_ctx), hl_retain(u_capkey));
         if ((hl_list_len(u_cgrants) > 0)) {
-            hl_str* hlc_h_9674 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
-            hl_str* hlc_h_9675 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9674, u_capkey);
-            hl_str* hlc_h_9676 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_593;
-            hl_str* hlc_h_9677 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9675, hlc_h_9676);
-            hl_str* hlc_h_9678 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
-            hl_str* hlc_h_9679 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_cgrants, hlc_h_9678);
-            hl_list_push(u_cap_rows, hl_str_concat_grow(hlc_h_9677, hlc_h_9679));
+            hl_str* hlc_h_9675 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_4310;
+            hl_str* hlc_h_9676 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9675, u_capkey);
+            hl_str* hlc_h_9677 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_593;
+            hl_str* hlc_h_9678 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9676, hlc_h_9677);
+            hl_str* hlc_h_9679 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_51;
+            hl_str* hlc_h_9680 __attribute__((cleanup(hl_cleanup_str))) = hl_str_join(u_cgrants, hlc_h_9679);
+            hl_list_push(u_cap_rows, hl_str_concat_grow(hlc_h_9678, hlc_h_9680));
         }
         u_capi = hl_add_i64(u_capi, 1, 1305L);
     }
@@ -44499,41 +44509,41 @@ void usf_print_audit(Ctx* u_ctx_p) {
     hl_println((hl_str*)&HLC_LIT_5649);
     hl_println((hl_str*)&HLC_LIT_1);
     hl_list* u_targs_users __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9680 = hl_list_new(hl_str_release);
-    hlc_ll_9680;
-});
-    hl_list* u_rft_users __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_9681 = hl_list_new(hl_str_release);
     hlc_ll_9681;
 });
-    hl_list* u_rl_users __attribute__((cleanup(hl_cleanup_list))) = ({
+    hl_list* u_rft_users __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_9682 = hl_list_new(hl_str_release);
     hlc_ll_9682;
+});
+    hl_list* u_rl_users __attribute__((cleanup(hl_cleanup_list))) = ({
+    hl_list* hlc_ll_9683 = hl_list_new(hl_str_release);
+    hlc_ll_9683;
 });
     int64_t u_si_2 = 0;
     while ((u_si_2 < hl_list_len(u_keys))) {
         hl_str* u_skey_2 __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_keys, u_si_2, 1338L)));
         hl_list* u_callees __attribute__((cleanup(hl_cleanup_list))) = ((hl_list*)hl_map_get_own((u_ctx)->f_edges, u_skey_2, ({
-    hl_list* hlc_ll_9683 = hl_list_new(hl_str_release);
-    hlc_ll_9683;
+    hl_list* hlc_ll_9684 = hl_list_new(hl_str_release);
+    hlc_ll_9684;
 })));
         int64_t u_cj_2 = 0;
         while ((u_cj_2 < hl_list_len(u_callees))) {
             hl_str* u_ce __attribute__((cleanup(hl_cleanup_str))) = hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_callees, u_cj_2, 1342L)));
-            hl_str* hlc_h_9684 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1088;
-            if (hl_str_eq(u_ce, hlc_h_9684)) {
+            hl_str* hlc_h_9685 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1088;
+            if (hl_str_eq(u_ce, hlc_h_9685)) {
                 if ((!usf_list_has(hl_retain(u_targs_users), hl_retain(u_skey_2)))) {
                     hl_list_push(u_targs_users, hl_retain(u_skey_2));
                 }
             }
-            hl_str* hlc_h_9685 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1076;
-            if (hl_str_eq(u_ce, hlc_h_9685)) {
+            hl_str* hlc_h_9686 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1076;
+            if (hl_str_eq(u_ce, hlc_h_9686)) {
                 if ((!usf_list_has(hl_retain(u_rft_users), hl_retain(u_skey_2)))) {
                     hl_list_push(u_rft_users, hl_retain(u_skey_2));
                 }
             }
-            hl_str* hlc_h_9686 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1079;
-            if (hl_str_eq(u_ce, hlc_h_9686)) {
+            hl_str* hlc_h_9687 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1079;
+            if (hl_str_eq(u_ce, hlc_h_9687)) {
                 if ((!usf_list_has(hl_retain(u_rl_users), hl_retain(u_skey_2)))) {
                     hl_list_push(u_rl_users, hl_retain(u_skey_2));
                 }
@@ -44546,8 +44556,8 @@ void usf_print_audit(Ctx* u_ctx_p) {
         hl_println((hl_str*)&HLC_LIT_5650);
         int64_t u_ti = 0;
         while ((u_ti < hl_list_len(u_targs_users))) {
-            hl_str* hlc_h_9687 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5651;
-            hl_println(hl_str_concat_grow(hlc_h_9687, (hl_str*)hl_unbox_ptr(hl_list_get(u_targs_users, u_ti, 1366L))));
+            hl_str* hlc_h_9688 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5651;
+            hl_println(hl_str_concat_grow(hlc_h_9688, (hl_str*)hl_unbox_ptr(hl_list_get(u_targs_users, u_ti, 1366L))));
             u_ti = hl_add_i64(u_ti, 1, 1367L);
         }
     } else {
@@ -44557,8 +44567,8 @@ void usf_print_audit(Ctx* u_ctx_p) {
         hl_println((hl_str*)&HLC_LIT_5653);
         int64_t u_ri = 0;
         while ((u_ri < hl_list_len(u_rft_users))) {
-            hl_str* hlc_h_9688 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5651;
-            hl_println(hl_str_concat_grow(hlc_h_9688, (hl_str*)hl_unbox_ptr(hl_list_get(u_rft_users, u_ri, 1376L))));
+            hl_str* hlc_h_9689 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5651;
+            hl_println(hl_str_concat_grow(hlc_h_9689, (hl_str*)hl_unbox_ptr(hl_list_get(u_rft_users, u_ri, 1376L))));
             u_ri = hl_add_i64(u_ri, 1, 1377L);
         }
     } else {
@@ -44568,24 +44578,24 @@ void usf_print_audit(Ctx* u_ctx_p) {
         hl_println((hl_str*)&HLC_LIT_5655);
         int64_t u_li = 0;
         while ((u_li < hl_list_len(u_rl_users))) {
-            hl_str* hlc_h_9689 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5651;
-            hl_println(hl_str_concat_grow(hlc_h_9689, (hl_str*)hl_unbox_ptr(hl_list_get(u_rl_users, u_li, 1386L))));
+            hl_str* hlc_h_9690 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5651;
+            hl_println(hl_str_concat_grow(hlc_h_9690, (hl_str*)hl_unbox_ptr(hl_list_get(u_rl_users, u_li, 1386L))));
             u_li = hl_add_i64(u_li, 1, 1387L);
         }
     } else {
         hl_println((hl_str*)&HLC_LIT_5656);
     }
     hl_list* u_ffi_src_rows __attribute__((cleanup(hl_cleanup_list))) = ({
-    hl_list* hlc_ll_9690 = hl_list_new(hl_str_release);
-    hlc_ll_9690;
-});
-    hl_list* u_ffi_sink_rows __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_9691 = hl_list_new(hl_str_release);
     hlc_ll_9691;
 });
-    hl_list* u_ffi_plain_rows __attribute__((cleanup(hl_cleanup_list))) = ({
+    hl_list* u_ffi_sink_rows __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_9692 = hl_list_new(hl_str_release);
     hlc_ll_9692;
+});
+    hl_list* u_ffi_plain_rows __attribute__((cleanup(hl_cleanup_list))) = ({
+    hl_list* hlc_ll_9693 = hl_list_new(hl_str_release);
+    hlc_ll_9693;
 });
     int64_t u_fi = 0;
     while ((u_fi < hl_list_len(u_keys))) {
@@ -44593,26 +44603,26 @@ void usf_print_audit(Ctx* u_ctx_p) {
         FnInfo* u_ff __attribute__((cleanup(hl_cleanup_FnInfo))) = ((FnInfo*)hl_map_get_own((u_ctx)->f_fns, u_fkey, usf_dummy_fn()));
         if ((u_ff)->f_is_extern) {
             if ((u_ff)->f_attr_taint_source) {
-                hl_str* hlc_h_9693 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5651;
-                hl_str* hlc_h_9694 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9693, u_fkey);
-                hl_str* hlc_h_9695 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5657;
-                hl_str* hlc_h_9696 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9694, hlc_h_9695);
-                hl_list_push(u_ffi_src_rows, hl_str_concat_grow(hlc_h_9696, (u_ff)->f_ret));
+                hl_str* hlc_h_9694 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5651;
+                hl_str* hlc_h_9695 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9694, u_fkey);
+                hl_str* hlc_h_9696 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5657;
+                hl_str* hlc_h_9697 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9695, hlc_h_9696);
+                hl_list_push(u_ffi_src_rows, hl_str_concat_grow(hlc_h_9697, (u_ff)->f_ret));
             }
-            hl_str* hlc_h_9697 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-            if ((!hl_str_eq((u_ff)->f_attr_taint_sinks, hlc_h_9697))) {
-                hl_str* hlc_h_9698 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5651;
-                hl_str* hlc_h_9699 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9698, u_fkey);
-                hl_str* hlc_h_9700 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_593;
-                hl_str* hlc_h_9701 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9699, hlc_h_9700);
-                hl_list_push(u_ffi_sink_rows, hl_str_concat_grow(hlc_h_9701, (u_ff)->f_attr_taint_sinks));
+            hl_str* hlc_h_9698 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+            if ((!hl_str_eq((u_ff)->f_attr_taint_sinks, hlc_h_9698))) {
+                hl_str* hlc_h_9699 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5651;
+                hl_str* hlc_h_9700 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9699, u_fkey);
+                hl_str* hlc_h_9701 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_593;
+                hl_str* hlc_h_9702 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9700, hlc_h_9701);
+                hl_list_push(u_ffi_sink_rows, hl_str_concat_grow(hlc_h_9702, (u_ff)->f_attr_taint_sinks));
             }
-            if (((!(u_ff)->f_attr_taint_source) && ({ hl_str* hlc_h_9702 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; hl_str_eq((u_ff)->f_attr_taint_sinks, hlc_h_9702); }))) {
-                hl_str* hlc_h_9703 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5651;
-                hl_str* hlc_h_9704 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9703, u_fkey);
-                hl_str* hlc_h_9705 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5657;
-                hl_str* hlc_h_9706 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9704, hlc_h_9705);
-                hl_list_push(u_ffi_plain_rows, hl_str_concat_grow(hlc_h_9706, (u_ff)->f_ret));
+            if (((!(u_ff)->f_attr_taint_source) && ({ hl_str* hlc_h_9703 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1; hl_str_eq((u_ff)->f_attr_taint_sinks, hlc_h_9703); }))) {
+                hl_str* hlc_h_9704 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5651;
+                hl_str* hlc_h_9705 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9704, u_fkey);
+                hl_str* hlc_h_9706 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5657;
+                hl_str* hlc_h_9707 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_9705, hlc_h_9706);
+                hl_list_push(u_ffi_plain_rows, hl_str_concat_grow(hlc_h_9707, (u_ff)->f_ret));
             }
         }
         u_fi = hl_add_i64(u_fi, 1, 1418L);
@@ -44621,25 +44631,25 @@ void usf_print_audit(Ctx* u_ctx_p) {
         hl_println((hl_str*)&HLC_LIT_5658);
     } else {
         hl_println((hl_str*)&HLC_LIT_5659);
-        hl_str* hlc_h_9707 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5660;
-        hl_str* hlc_h_9708 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len(u_ffi_src_rows));
-        hl_println(hl_str_concat_grow(hlc_h_9707, hlc_h_9708));
+        hl_str* hlc_h_9708 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5660;
+        hl_str* hlc_h_9709 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len(u_ffi_src_rows));
+        hl_println(hl_str_concat_grow(hlc_h_9708, hlc_h_9709));
         int64_t u_fsj = 0;
         while ((u_fsj < hl_list_len(u_ffi_src_rows))) {
             hl_println(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_ffi_src_rows, u_fsj, 1427L))));
             u_fsj = hl_add_i64(u_fsj, 1, 1428L);
         }
-        hl_str* hlc_h_9709 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5661;
-        hl_str* hlc_h_9710 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len(u_ffi_sink_rows));
-        hl_println(hl_str_concat_grow(hlc_h_9709, hlc_h_9710));
+        hl_str* hlc_h_9710 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5661;
+        hl_str* hlc_h_9711 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len(u_ffi_sink_rows));
+        hl_println(hl_str_concat_grow(hlc_h_9710, hlc_h_9711));
         int64_t u_fkj = 0;
         while ((u_fkj < hl_list_len(u_ffi_sink_rows))) {
             hl_println(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_ffi_sink_rows, u_fkj, 1433L))));
             u_fkj = hl_add_i64(u_fkj, 1, 1434L);
         }
-        hl_str* hlc_h_9711 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5662;
-        hl_str* hlc_h_9712 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len(u_ffi_plain_rows));
-        hl_println(hl_str_concat_grow(hlc_h_9711, hlc_h_9712));
+        hl_str* hlc_h_9712 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_5662;
+        hl_str* hlc_h_9713 __attribute__((cleanup(hl_cleanup_str))) = hl_str_from_int64(hl_list_len(u_ffi_plain_rows));
+        hl_println(hl_str_concat_grow(hlc_h_9712, hlc_h_9713));
         int64_t u_fpj = 0;
         while ((u_fpj < hl_list_len(u_ffi_plain_rows))) {
             hl_println(hl_retain((hl_str*)hl_unbox_ptr(hl_list_get(u_ffi_plain_rows, u_fpj, 1439L))));
@@ -44658,8 +44668,8 @@ hl_str* usf_pad_right(hl_str* u_s_p, int64_t u_n_p) {
     hl_str* u_out __attribute__((cleanup(hl_cleanup_str))) = hl_retain(u_s);
     int64_t u_i = 0;
     while ((u_i < hl_sub_i64(u_n, u_sl, 1453L))) {
-        hl_str* hlc_h_9713 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
-        u_out = hl_str_concat_own(u_out, hlc_h_9713);
+        hl_str* hlc_h_9714 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_90;
+        u_out = hl_str_concat_own(u_out, hlc_h_9714);
         u_i = hl_add_i64(u_i, 1, 1455L);
     }
     return hl_retain(u_out);
