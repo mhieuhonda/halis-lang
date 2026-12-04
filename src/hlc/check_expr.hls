@@ -9,6 +9,12 @@ fn check_fn_body(ctx: Ctx, key: str) -> void {
     let f: FnInfo = ctx.fns.get_or(key, dummy_fn())
     let saved_ret: str = ctx.cur_fn_ret
     let saved_tp: list[str] = ctx.cur_typeparams
+    # Deep-scan fix: set the fn's return type BEFORE the contract pass —
+    # contracts used to check against the stale (initially "void") ret,
+    # so a `?` inside a requires clause of a fn returning Option[T]
+    # died with "cannot be used in a void function".
+    ctx.cur_fn_ret = f.ret
+    ctx.cur_typeparams = f.typeparams
     # Stage 17 (v0.28.0-alpha): validate the contracts (and, for
     # contracted fns, run the interval proof pass over the body).
     check_contracts_hlc(ctx, key, f)
@@ -21,8 +27,6 @@ fn check_fn_body(ctx: Ctx, key: str) -> void {
         ctx.cur_typeparams = saved_tp
         return
     }
-    ctx.cur_fn_ret = f.ret
-    ctx.cur_typeparams = f.typeparams
     let env: list[map[str, Binding]] = []
     let scope0: map[str, Binding] = map_new()
     if f.is_method {
@@ -422,7 +426,13 @@ fn check_stmt(ctx: Ctx, env: list[map[str, Binding]], cur: str, f: FnInfo, sidx:
     } else if s.kind == "return" {
         if f.ret == "void" {
             if s.value != -1 {
-                cerr(s.line, "void function cannot return a value")
+                # bottom-type rule: return panic(...) in a void fn is
+                # unreachable, not an error (the non-void branch's
+                # return-type check already tolerates never).
+                let vt0: str = check_expr(ctx, env, cur, s.value, "void")
+                if vt0 != "never" {
+                    cerr(s.line, "void function cannot return a value")
+                }
             }
         } else {
             if s.value == -1 {
@@ -1466,7 +1476,8 @@ fn check_lvalue(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int) -> str
             cerr(ctx.exprs[e].line, "cannot use index on type " + tt)
         }
         let it: str = check_expr(ctx, env, cur, ctx.exprs[e].right, "")
-        if it != "int" {
+        # bottom-type rule (BUG-06 family): a never index is unreachable
+        if it != "int" && it != "never" {
             cerr(ctx.exprs[e].line, "index must be int, got " + it)
         }
         let et: str = list_elem_t(tt)
@@ -1517,10 +1528,15 @@ fn check_expr(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, expected
     } else if k == "un" {
         let vt: str = check_expr(ctx, env, cur, ctx.exprs[e].left, "")
         if ctx.exprs[e].op == "!" {
-            if vt != "bool" {
-                cerr(ctx.exprs[e].line, "operator ! expects bool, got " + vt)
+            # bottom-type rule (mirrors unary -): !panic(...) is never
+            if vt == "never" {
+                ctx.exprs[e].t = "never"
+            } else {
+                if vt != "bool" {
+                    cerr(ctx.exprs[e].line, "operator ! expects bool, got " + vt)
+                }
+                ctx.exprs[e].t = "bool"
             }
-            ctx.exprs[e].t = "bool"
         } else {
             # Stage 43 deep-scan fix: propagate `never` for unary minus
             # (e.g. `-panic("...")` should type-check as `never`).
@@ -1545,6 +1561,11 @@ fn check_expr(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, expected
             cerr(ctx.exprs[e].line, "cannot use index on type " + tt)
         }
         let it: str = check_expr(ctx, env, cur, ctx.exprs[e].right, "")
+        # bottom-type rule (BUG-06 family): a never index is unreachable
+        if it == "never" {
+            ctx.exprs[e].t = "never"
+            return "never"
+        }
         if it != "int" {
             cerr(ctx.exprs[e].line, "index must be int, got " + it)
         }
@@ -1729,7 +1750,7 @@ fn check_listlit(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, expec
         } else {
             vt = check_expr(ctx, env, cur, ctx.exprs[e].args.get(i), elem)
         }
-        if vt != elem {
+        if vt != elem && vt != "never" {
             cerr(ctx.exprs[e].line, "list element mismatch: expected " + elem + ", got " + vt)
         }
         i = i + 1
@@ -1809,6 +1830,19 @@ fn check_structlit(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, exp
         add_edge(ctx, cur, "@default." + name)
     }
     # Type-check each provided field against the instantiated declared type.
+    # Deep-scan fix (mirrors check_enum_variant): the first pass must not
+    # reject a field whose declared type still mentions an unbound type
+    # param — instantiate_type leaves those EMPTY, so `Box { v: 1 }` with
+    # no contextual type died with a garbled "expected , got int" instead
+    # of inferring T=int. Hint only when the instantiated type is
+    # concrete, tolerate `never` (bottom type), unify, then RE-VALIDATE
+    # every field against the final instantiation below.
+    let first_ft: list[str] = []
+    let mut ffi: int = 0
+    while ffi < provided.len() {
+        first_ft.push("")
+        ffi = ffi + 1
+    }
     let mut fi: int = 0
     while fi < provided.len() {
         let decl_ftype: str = st.ftypes.get(fi)
@@ -1818,8 +1852,13 @@ fn check_structlit(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, exp
         } else {
             inst_ftype = decl_ftype
         }
-        let vt: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(fi), inst_ftype)
-        if vt != inst_ftype {
+        let mut hint: str = inst_ftype
+        if typeparams.len() > 0 && type_mentions_typeparam(decl_ftype, typeparams) {
+            hint = ""
+        }
+        let vt: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(fi), hint)
+        first_ft.set(fi, vt)
+        if vt != inst_ftype && vt != "never" && !type_mentions_typeparam(decl_ftype, typeparams) {
             cerr(line, "field type " + st.fields.get(fi) + " mismatch: expected " + inst_ftype + ", got " + vt)
         }
         # Stage 98: constant field values are held to the field's
@@ -1832,7 +1871,7 @@ fn check_structlit(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, exp
                 "field '" + name + "." + st.fields.get(fi) + "'", line)
         }
         # If generic, try to infer type args from provided field values.
-        if typeparams.len() > 0 {
+        if typeparams.len() > 0 && vt != "never" {
             unify_into(ctx, decl_ftype, vt, typeparams, targs)
         }
         fi = fi + 1
@@ -1845,6 +1884,18 @@ fn check_structlit(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, exp
                 cerr(line, "cannot infer type argument for struct " + name + "; provide a contextual type")
             }
             ti = ti + 1
+        }
+        # Re-validate every provided field against the FINAL instantiation
+        # (the first pass skipped fields whose type mentioned a type param
+        # that was unbound at the time — same law as check_enum_variant).
+        let mut rf: int = 0
+        while rf < provided.len() {
+            let fin_ft: str = instantiate_type(st.ftypes.get(rf), typeparams, targs)
+            let rvt: str = first_ft.get(rf)
+            if rvt != "" && rvt != "never" && rvt != fin_ft {
+                cerr(line, "field type " + st.fields.get(rf) + " mismatch: expected " + fin_ft + ", got " + rvt)
+            }
+            rf = rf + 1
         }
         let inst_t: str = name + "[" + join(targs, ", ") + "]"
         # Record this struct instantiation for codegen — only if all type
@@ -1981,8 +2032,13 @@ fn check_call(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, expected
                 # params still get no hint ("" — the literal alone
                 # cannot resolve them).
                 let mut hint: str = ""
-                if !type_mentions_typeparam(f.ptypes.get(ai), typeparams) {
-                    hint = f.ptypes.get(ai)
+                # Deep-scan fix: instantiate with the type args bound by
+                # EARLIER arguments before deciding the hint — f(1, [])
+                # binds T=int at arg 0, so arg 1's list[T] param must
+                # hint list[int], not nothing.
+                let inst_hint: str = instantiate_type(f.ptypes.get(ai), typeparams, targs)
+                if !type_mentions_typeparam(inst_hint, typeparams) {
+                    hint = inst_hint
                 }
                 let at: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(ai), hint)
                 first_at.set(ai, at)

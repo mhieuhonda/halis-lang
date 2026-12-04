@@ -41,7 +41,7 @@ fn freestanding_prelude_lines() -> list[str] {
     r.push("    if (n > (size_t)-1 - (size_t)8) __builtin_trap();")
     r.push("    size_t total = n + (size_t)8;")
     r.push("    size_t a = (total + (size_t)7) & ~(size_t)7;")
-    r.push("    if (a < total || hl_heap_pos + a > (size_t)HL_HEAP_SIZE) __builtin_trap();")
+    r.push("    if (a < total || hl_heap_pos + a < hl_heap_pos || hl_heap_pos + a > (size_t)HL_HEAP_SIZE) __builtin_trap();")
     r.push("    unsigned char* base = &hl_heap_u.hl_buf[hl_heap_pos];")
     r.push("    *(size_t*)base = n;")
     r.push("    hl_heap_pos += a;")
@@ -197,12 +197,18 @@ fn fs_hosted_decl_lines(real_stat: bool) -> list[str] {
     r.push("// types where a body needs one; never constructed by live code).")
     if real_stat {
         # Stage 92: the no-libc build stat()s FOR REAL (the compiler's
-        # own file_exists), so the struct must be the KERNEL layout —
-        # st_mode at offset 24 and st_size at 48 on x86-64, and the
-        # same offsets in the aarch64/riscv64 generic layout. The
-        # freestanding prelude keeps the minimal fake (its users never
-        # reach the filesystem).
+        # own file_exists), so the struct must be the KERNEL layout.
+        # Deep-scan fix: x86-64's glibc layout (st_nlink 8 bytes,
+        # st_mode at 24) is NOT the asm-generic layout aarch64/riscv64
+        # fill via newfstatat (st_nlink 4 bytes, st_mode at 20) — one
+        # struct cannot serve both, so the emission is per-arch now
+        # (st_size lands at 48 either way). The freestanding prelude
+        # keeps the minimal fake (its users never reach the filesystem).
+        r.push("#if defined(__x86_64__)")
         r.push("struct stat { unsigned long st_dev; unsigned long st_ino; unsigned long st_nlink; unsigned int st_mode; unsigned int st_uid; unsigned int st_gid; unsigned int __hl_pad0; unsigned long st_rdev; long st_size; long st_blksize; long st_blocks; long st_atime; long st_atime_nsec; long st_mtime; long st_mtime_nsec; long st_ctime; long st_ctime_nsec; long __hl_pad1[3]; };")
+        r.push("#else /* asm-generic: aarch64, riscv64 */")
+        r.push("struct stat { unsigned long st_dev; unsigned long st_ino; unsigned int st_nlink; unsigned int st_mode; unsigned int st_uid; unsigned int st_gid; unsigned long st_rdev; unsigned long __hl_pad0; long st_size; long st_blksize; long st_blocks; long st_atime; long st_atime_nsec; long st_mtime; long st_mtime_nsec; long st_ctime; long st_ctime_nsec; long __hl_pad1[3]; };")
+        r.push("#endif")
         r.push("#define S_ISREG(m) (((m) & 0170000) == 0100000)")
         r.push("#define S_ISDIR(m) (((m) & 0170000) == 0040000)")
     } else {
@@ -1261,8 +1267,12 @@ fn proc_runtime_lines() -> list[str] {
     r.push("static int64_t hl_proc_child_close(int64_t hl_pid, int64_t fd_kind) {")
     r.push("    if (hl_pid < 1 || hl_pid > HL_PROC_MAX_CHILDREN) return -1;")
     r.push("    struct hl_proc_child* c = &hl_proc_children[hl_pid - 1];")
-    r.push("    if (c->os_pid == 0) return -1;")
     r.push("    if (fd_kind < 0 || fd_kind > 2) return -1;")
+    r.push("    // Deep-scan fix: os_pid was read BEFORE the lock, unlike every")
+    r.push("    // sibling — a concurrent proc_spawn claiming the slot could be")
+    r.push("    // observed half-written. Fetch it under g_proc_mu.")
+    r.push("    pthread_mutex_lock(&g_proc_mu);")
+    r.push("    if (c->os_pid == 0) { pthread_mutex_unlock(&g_proc_mu); return -1; }")
     r.push("    int* fd_ptr;")
     r.push("    if (fd_kind == 0) fd_ptr = &c->stdin_fd;")
     r.push("    else if (fd_kind == 1) fd_ptr = &c->stdout_fd;")
@@ -1716,6 +1726,19 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
     r.push("        char pbuf[4096];")
     r.push("        char* pp = realpath(tmp, pbuf);")
     r.push("        if (!pp) hl_die(\"sandbox violation: cannot resolve path\");")
+    r.push("        // Deep-scan fix: realpath fails for a path whose final component")
+    r.push("        // is a DANGLING symlink (target not yet existing). The re-join")
+    r.push("        // below would pass the prefix check and the later open/truncate")
+    r.push("        // would follow the symlink OUT of the sandbox — fail closed.")
+    r.push("        // Hosted only: the no-libc world has no readlink shim and")
+    r.push("        // never sets a sandbox root in practice.")
+    r.push("        #ifndef HL_NO_LIBC")
+    r.push("        {")
+    r.push("            char lk[4096];")
+    r.push("            if (readlink(path, lk, sizeof(lk) - 1) >= 0)")
+    r.push("                hl_die(\"sandbox violation: path resolves outside the sandbox\");")
+    r.push("        }")
+    r.push("        #endif")
     r.push("        // Re-append the basename.")
     r.push("        // Deep-scan-28 fix (off-by-one): when the path has NO")
     r.push("        // separator the strip loop empties tmp and re-appends")
@@ -2159,8 +2182,12 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
             r.push("    if (!g_det_on) return;")
             r.push("    size_t cap = (size_t)(chs->len * 24 + 8);")
             r.push("    char* buf = (char*)malloc(cap);")
-            r.push("    if (!buf) hl_die(\"out of memory\");")
-            r.push("    size_t off = 0;")
+    r.push("    if (!buf) hl_die(\"out of memory\");")
+    r.push("    // Deep-scan fix: with an empty channel list no loop iteration")
+    r.push("    // ever wrote into buf — the trace printed it with %s and read")
+    r.push("    // past the 8-byte chunk. NUL it up front.")
+    r.push("    buf[0] = 0;")
+    r.push("    size_t off = 0;")
             r.push("    for (int64_t i = 0; i < chs->len; i++) {")
             r.push("        hl_chan* c = (hl_chan*)chs->items[i];")
             r.push("        off += (size_t)snprintf(buf + off, cap - off, \"%sch%lld\",")

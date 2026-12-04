@@ -728,6 +728,20 @@ fn gen_match_expr(ctx: Ctx, e: int) -> str {
             arm_locals.set(arm_keys.get(aki), ctx.gen_locals.get_or(arm_keys.get(aki), ""))
             aki = aki + 1
         }
+        # Deep-scan fix: clear_hoists after each arm wiped the SHARED
+        # hoist map — an enclosing hoist_all pass (e.g. a concat parent
+        # that reserved this match as its child) lost its still-pending
+        # key: the parent's temp declaration came out nameless
+        # (`hl_str*  = ...;`, a gcc parse error) and the match was
+        # re-generated at every later reference. Snapshot the map at the
+        # arm's start and restore it where clear_hoists stood.
+        let hoist_keys: list[str] = ctx.hoist_map.keys()
+        let hoist_vals: list[str] = []
+        let mut hki: int = 0
+        while hki < hoist_keys.len() {
+            hoist_vals.push(ctx.hoist_map.get_or(hoist_keys.get(hki), ""))
+            hki = hki + 1
+        }
         if arm.pat_kind == "wildcard" {
             has_wildcard = true
             block.push("    else {")
@@ -746,7 +760,12 @@ fn gen_match_expr(ctx: Ctx, e: int) -> str {
             } else {
                 block.push("        " + gen_expr(ctx, arm.body) + ";")
             }
-            clear_hoists(ctx)
+            ctx.hoist_map = map_new()
+            let mut hri: int = 0
+            while hri < hoist_keys.len() {
+                ctx.hoist_map.set(hoist_keys.get(hri), hoist_vals.get(hri))
+                hri = hri + 1
+            }
             block.push("    }")
         } else {
             let cond: str = tmp_name + "->tag == " + ename + "__TAG_" + arm.variant + "_" + c_esc_type_name(c_type_name(scrut_t))
@@ -793,12 +812,22 @@ fn gen_match_expr(ctx: Ctx, e: int) -> str {
                 let bv: str = gen_expr(ctx, arm.body)
                 let bf: bool = expr_fresh(ctx, arm.body)
                 block.push("        hlc_m_r = " + own_wrap(ctx, arm.body_t, bv, bf) + ";")
-                clear_hoists(ctx)
+                ctx.hoist_map = map_new()
+                let mut hri2: int = 0
+                while hri2 < hoist_keys.len() {
+                    ctx.hoist_map.set(hoist_keys.get(hri2), hoist_vals.get(hri2))
+                    hri2 = hri2 + 1
+                }
             } else {
                 collect_hoist(ctx, arm.body)
                 hoist_all(ctx, block, "        ")
                 block.push("        " + gen_expr(ctx, arm.body) + ";")
-                clear_hoists(ctx)
+                ctx.hoist_map = map_new()
+                let mut hri4: int = 0
+                while hri4 < hoist_keys.len() {
+                    ctx.hoist_map.set(hoist_keys.get(hri4), hoist_vals.get(hri4))
+                    hri4 = hri4 + 1
+                }
             }
             block.push("    }")
         }
@@ -1356,10 +1385,23 @@ fn gen_stmt(ctx: Ctx, sidx: int, ind: str) -> void {
                     flush_null_after(ctx, ind + "    ")
                     if want_ens {
                         let ef2: FnInfo = ctx.fns.get_or(ctx.cur_fn, dummy_fn())
+                        # Deep-scan fix: `result` was bound to the per-return
+                        # temp and never restored — a body binding named
+                        # `result` (legal: contracts check in a params-only
+                        # env) then resolved to the closed block's dead temp
+                        # for the REST of the function (undeclared identifier
+                        # in the emitted C). Save and restore around the
+                        # check; "" behaves as absent for every consumer.
+                        let had_res: bool = ctx.gen_locals.has("result")
+                        let old_res: str = ctx.gen_locals.get_or("result", "")
                         ctx.gen_locals.set("result", tmp)
                         ctx.out.push(ind + "    if (!(" + gen_expr(ctx, ef2.ensures_e)
                         + ")) hl_die(\"contract violation: ensures of '"
                         + ef2.name + "' (function postcondition failed at runtime)\");")
+                        ctx.gen_locals.set("result", old_res)
+                        if !had_res && old_res == "" {
+                            ctx.gen_locals.set("result", "")
+                        }
                     }
                     if want_ref {
                         let rc: str = refine_pred_cexpr(ctx, s.rpred, tmp)

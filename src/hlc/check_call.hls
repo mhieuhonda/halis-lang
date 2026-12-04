@@ -1654,7 +1654,19 @@ fn check_method(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int) -> str
             if f.typeparams.len() > 0 {
                 let mut ai: int = 0
                 while ai < nargs {
-                    let at: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(ai), "")
+                    # Deep-scan-24 parity for METHODS: pass the parameter
+                    # type as the contextual hint when the INSTANTIATED
+                    # param (struct params already substituted) does not
+                    # mention a method type param — a concrete list[int]
+                    # param of a generic method accepts an empty list
+                    # literal, exactly like the free-function path.
+                    let pt0: str = f.ptypes.get(ai + 1)
+                    let inst_pt0: str = instantiate_type(pt0, st.typeparams, type_args(tt))
+                    let mut mhint: str = ""
+                    if !type_mentions_typeparam(inst_pt0, f.typeparams) {
+                        mhint = inst_pt0
+                    }
+                    let at: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(ai), mhint)
                     first_at.set(ai, at)
                     if at != "never" {
                         # pt is f.ptypes.get(ai+1) — instantiate struct type
@@ -2044,24 +2056,11 @@ fn check_enum_variant(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, 
         targs.push("")
         ti = ti + 1
     }
-    # First pass: infer from args.
-    # first_at cache (the check_call / check_method law): the second
-    # pass used to re-run check_expr on every payload — re-running the
-    # arg re-ran its moves, so `Option.Some(take(xs))` died with a
-    # spurious "use of moved value".
-    let first_at: list[str] = []
-    if typeparams.len() > 0 && with_args {
-        let mut ai: int = 0
-        while ai < nargs {
-            let at: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(ai), "")
-            first_at.push(at)
-            if at != "never" {
-                unify_into(ctx, payloads.get(ai), at, typeparams, targs)
-            }
-            ai = ai + 1
-        }
-    }
-    # Second pass: try contextual expected type.
+    # Contextual expected type FIRST (deep-scan fix, mirrors the struct
+    # literal path): Result.Ok(Option.None) could never infer — the arg
+    # check ran before the context merged, so a payload-less nested
+    # variant literal died with "cannot infer type argument" even when
+    # the return type fully determined it.
     if typeparams.len() > 0 && expected != "" && type_base(expected) == ename {
         let eargs: list[str] = type_args(expected)
         if eargs.len() == typeparams.len() {
@@ -2072,6 +2071,30 @@ fn check_enum_variant(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, 
                 }
                 j = j + 1
             }
+        }
+    }
+    # Then infer from args.
+    # first_at cache (the check_call / check_method law): the second
+    # pass used to re-run check_expr on every payload — re-running the
+    # arg re-ran its moves, so `Option.Some(take(xs))` died with a
+    # spurious "use of moved value".
+    let first_at: list[str] = []
+    if typeparams.len() > 0 && with_args {
+        let mut ai: int = 0
+        while ai < nargs {
+            # Hint when the payload type is concrete after the merge
+            # above (deep-scan-24 parity).
+            let ph: str = instantiate_type(payloads.get(ai), typeparams, targs)
+            let mut mhint: str = ""
+            if !type_mentions_typeparam(ph, typeparams) {
+                mhint = ph
+            }
+            let at: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(ai), mhint)
+            first_at.push(at)
+            if at != "never" {
+                unify_into(ctx, payloads.get(ai), at, typeparams, targs)
+            }
+            ai = ai + 1
         }
     }
     # If any type param is still unbound, error.

@@ -8,7 +8,10 @@
 fn check_match(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, expected: str) -> str {
     let scrut_t: str = check_expr(ctx, env, cur, ctx.exprs[e].left, "")
     if scrut_t == "never" {
-        cerr(ctx.exprs[e].line, "never value cannot be used in match")
+        # bottom-type rule: match panic(...) is unreachable (mirrors
+        # the qmark / index / field receiver paths)
+        ctx.exprs[e].t = "never"
+        return "never"
     }
     let ename: str = type_base(scrut_t)
     if !ctx.enums.has(ename) {
@@ -344,11 +347,38 @@ fn check_qmark(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, expecte
         cerr(ctx.exprs[e].line, "? operator: enclosing function returns " + cur_ret + ", cannot propagate " + ename)
     }
     # BUG-3 fix: verify the error payload type matches the enclosing
-    # function's error type argument.
+    # function's error type argument. Deep-scan fix: the error param is
+    # not always the LAST type arg (Result[T, E] puts it last,
+    # Loaded[E, T] puts it first) — locate the Err payload's own
+    # position among the enum's type params and read THAT arg.
     if err_payload_t != "" {
         let cur_ret_args: list[str] = type_args(cur_ret)
         if cur_ret_args.len() > 0 {
-            let fn_err_t: str = cur_ret_args.get(cur_ret_args.len() - 1)
+            # The Err payload's DECLARED type names the type param —
+            # err_payload_t is already instantiated here (e.g. "str"),
+            # so locate the param position via the variant's raw
+            # payload, not the instantiated one.
+            let mut ep: int = -1
+            let mut k: int = 0
+            while k < en.variants.len() {
+                if en.variants.get(k) == "Err" {
+                    let dp: str = en.payloads.get(k).get(0)
+                    let mut q: int = 0
+                    while q < en.typeparams.len() {
+                        if en.typeparams.get(q) == dp {
+                            ep = q
+                        }
+                        q = q + 1
+                    }
+                }
+                k = k + 1
+            }
+            let mut fn_err_t: str = ""
+            if ep >= 0 && ep < cur_ret_args.len() {
+                fn_err_t = cur_ret_args.get(ep)
+            } else {
+                fn_err_t = cur_ret_args.get(cur_ret_args.len() - 1)
+            }
             if err_payload_t != fn_err_t {
                 cerr(ctx.exprs[e].line, "? operator: error payload type " + err_payload_t + " does not match enclosing function's error type " + fn_err_t + " (in return type " + cur_ret + ")")
             }
