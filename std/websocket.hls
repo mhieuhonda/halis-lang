@@ -1136,6 +1136,53 @@ fn ws_read_frame(stream: TcpStream) -> Result[WsFrame, str] uses IO, Net {
     return Result.Err("frame read timeout (too many reads)")
 }
 
+# WsReader — a BUFFERED frame reader. ws_read_frame discards whatever
+# follows the first complete frame in its buffer, so two frames that
+# arrive coalesced in one TCP read lose the second one. WsReader keeps
+# the unconsumed bytes for the next call.
+struct WsReader {
+    stream: TcpStream,
+    buf: str
+}
+
+fn ws_reader_new(stream: TcpStream) -> WsReader {
+    return WsReader { stream: stream, buf: "" }
+}
+
+# ws_reader_next(r) — read the next frame, feeding the leftover buffer
+# first. Same errors as ws_read_frame.
+fn ws_reader_next(mut r: WsReader) -> Result[WsFrame, str] uses IO, Net {
+    let max_attempts: int = ws_max_frame_size() / net_max_recv() + 16
+    let mut attempts: int = 0
+    while attempts < max_attempts {
+        attempts = attempts + 1
+        let total: int = ws_frame_decode_length(r.buf)
+        if total < 0 {
+            return Result.Err("frame too large")
+        }
+        if total > 0 && r.buf.len() >= total {
+            # Full frame: decode the first `total` bytes, keep the
+            # rest for the next call.
+            let frame_r: Result[WsFrame, str] = ws_frame_decode(r.buf.slice(0, total))
+            if result_is_err(frame_r) {
+                return frame_r
+            }
+            r.buf = r.buf.slice(total, r.buf.len())
+            return frame_r
+        }
+        # Need more bytes.
+        let chunk: str = r.stream.read(net_max_recv())
+        if chunk.len() == 0 {
+            if r.buf.len() == 0 {
+                return Result.Err("connection closed")
+            }
+            return Result.Err("connection closed mid-frame")
+        }
+        r.buf = r.buf + chunk
+    }
+    return Result.Err("frame read timeout (too many reads)")
+}
+
 # ============================================================================
 # Observability — describe the protocol for diagnostics.
 # ============================================================================

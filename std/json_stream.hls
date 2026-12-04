@@ -928,8 +928,12 @@ fn json_reader_try_parse_keyword(mut r: JsonReader, word: str, token: JsonToken)
 #     or '}').
 #   - ARRAY_VAL  -> ARRAY_VAL (the next non-ws token should be ','
 #     or ']').
-#   - TOP        -> DONE (root value emitted; only trailing ws).
-#   - DONE       -> error (trailing data after root value).
+#   - TOP        -> DONE (root value emitted; only trailing ws — or,
+#     in an NDJSON stream, the NEXT value re-enters TOP, see step 3 of
+#     json_reader_next_token).
+#   - DONE       -> unreachable in practice (step 3 restarts DONE to
+#     TOP before any value byte reaches the handlers); kept as a
+#     defensive error.
 #   - OBJECT_KEY -> error (a value where a key was expected).
 #   - OBJECT_COLON -> error (a value where ':' was expected).
 fn json_reader_after_value(mut r: JsonReader) -> void {
@@ -1006,6 +1010,35 @@ fn json_reader_next_token(mut r: JsonReader) -> Result[Option[JsonToken], str] {
         }
         # Step 3: look at the next byte.
         let c: int = r.buf.byte_at(r.pos)
+        # NDJSON (deep-scan fix): the previous root value completed
+        # (state DONE) and another value is already waiting. A second
+        # root is legal ONLY when a NEWLINE separates it from the
+        # previous one — the NDJSON law. The whitespace run between
+        # the two values is entirely in the buffer: walk it backward
+        # looking for '\n' (the walk stops at the previous value's
+        # last byte). `true false` on one line stays trailing data
+        # (Section 11); the '\n'-separated records parse (Section 17).
+        # (The corpus could not see this bug before: the interpreter
+        # and the native legs both panicked identically, so the
+        # differential gate stayed green.)
+        if r.state == json_state_done() {
+            let mut wi: int = r.pos - 1
+            let mut saw_nl: bool = false
+            while wi >= 0 {
+                let wb: int = r.buf.byte_at(wi)
+                if wb != 32 && wb != 9 && wb != 10 && wb != 13 {
+                    break
+                }
+                if wb == 10 {
+                    saw_nl = true
+                }
+                wi = wi - 1
+            }
+            if saw_nl {
+                r.state = json_state_top()
+                r.sep = 0
+            }
+        }
         # Structural tokens.
         if c == 123 {
             # '{' — ObjectStart. It is a VALUE where it appears: the

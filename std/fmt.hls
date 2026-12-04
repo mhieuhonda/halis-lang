@@ -640,8 +640,16 @@ fn fmt_format_int_raw(x: int, spec: FmtSpec) -> str {
 }
 
 # fmt_format_float_raw(x, spec) -> str. Format a float honoring the
-# precision (if specified) and type specifier.
+# precision (if specified) and type specifier. {:e} — the scientific
+# form the grammar has accepted since Stage 42 — used to fall through
+# to plain Display (a documented specifier that never rendered).
 fn fmt_format_float_raw(x: float, spec: FmtSpec) -> str {
+    if spec.type_kind == fmt_type_scientific() {
+        if spec.precision >= 0 {
+            return _fmt_sci(x, spec.precision)
+        }
+        return _fmt_sci(x, 6)
+    }
     if spec.precision >= 0 {
         return fmt_float_with_precision(x, spec.precision)
     }
@@ -798,33 +806,256 @@ fn fmt_int_hex(x: int, upper: bool) -> str {
 # Float formatting with precision.
 # ============================================================================
 
-# fmt_float_with_precision(x, p) -> str. Format a float with `p`
-# decimal places. Rounds half-to-even (matches Python's format spec
-# 'g' for fixed precision). The implementation uses a string-form
-# approach to avoid float-precision loss:
-#   - For non-negative x, multiply by 10^p, round to int, format,
-#     insert '.' at position len - p.
-#   - For negative x, format as "-" + fmt_float_with_precision(-x, p).
-#
-# Edge cases:
-#   - NaN -> "nan"
-#   - +Inf -> "inf"
-#   - -Inf -> "-inf"
-#
-# Deep-scan-21 fix (MEDIUM, safety): cap effective precision at 17
-# (the round-trip precision for IEEE-754 double). For `p > 17`, the
-# `scale = 10^p` computation overflows `double` (~1.8e308) once
-# `p > 308` — `scale` becomes `inf`, `scaled = inf`, and downstream
-# arithmetic produces `nan`/`inf` (wrong output, not a crash). For
-# very large `x` (e.g. `1e300`) and `p > 0`, `scaled` exceeds int64
-# range — `scaled.to_int()` panics in both the interpreter and the
-# native runtime. The fix:
-#   1. Cap effective precision at 17. Beyond 17, the extra digits
-#      are noise (the double can't represent them).
-#   2. For `x >= 2^63 / 10^p` (i.e. `scaled` would overflow int64),
-#      fall back to `x.to_str()` (the runtime's `%.6f` form). The
-#      caller gets a valid string, even if not the requested
-#      precision — they would have gotten garbage otherwise.
+# ============================================================================
+# The exact decimal engine — base-1e9 bignums over the double's exact
+# value (deep-scan-31): the old fixed-precision path scaled in double
+# arithmetic, so 2.675 * 100.0 rounded UP to 267.5 in a FIRST rounding
+# and half-even then answered 268 — Python answers 267, because the
+# double's true decimal expansion is 2.67499999...82. The engine below
+# never multiplies in floating point: it splits the double into its
+# exact mantissa m and exponent e (x == m * 2^e), and every division
+# by 2^s becomes a multiplication by 5^s over a division by 10^s
+# (2^s == 10^s / 5^s) — exact integer limb work, with the half-even
+# tie decided on the value's REAL remainder, not a rounded product.
+# ============================================================================
+
+# _fmt_split_double(x) -> [m, e] with x == m * 2^e exactly (x finite,
+# x >= 0). Every step is a *2 or /2 — exact in the range walked.
+fn _fmt_split_double(x: float) -> list[int] {
+    if x == 0.0 {
+        return [0, 0]
+    }
+    let mut v: float = x
+    let mut e: int = 0
+    while v >= 2.0 {
+        v = v / 2.0
+        e = e + 1
+    }
+    while v < 1.0 {
+        v = v * 2.0
+        e = e - 1
+    }
+    # v in [1, 2): at most 53 significant bits, so v * 2^52 is an
+    # exact integer in [2^52, 2^53) and to_int is lossless.
+    let m: int = (v * 4503599627370496.0).to_int()
+    return [m, e - 52]
+}
+
+# _fmt_bn_* — little-endian base-1e9 limbs. The base IS a power of ten,
+# so every division below is a division by 10^j: exact limb work (see
+# _fmt_bn_div_pow10_round). Limbs stay canonical (< 1e9) at all times.
+
+# _fmt_bn_from_int(v) — v >= 0 as limbs. A split mantissa is up to
+# 2^53 — TWO limbs; initializing a bignum with [m] stored the whole
+# mantissa in one limb and corrupted every comparison downstream.
+fn _fmt_bn_from_int(v: int) -> list[int] {
+    if v < 1000000000 {
+        return [v]
+    }
+    return [v % 1000000000, v / 1000000000]
+}
+
+# _fmt_bn_mul10(a) — a *= 10, in place.
+fn _fmt_bn_mul10(a: list[int]) -> void {
+    let mut carry: int = 0
+    let mut i: int = 0
+    while i < a.len() {
+        let cur: int = a.get(i) * 10 + carry
+        a.set(i, cur % 1000000000)
+        carry = cur / 1000000000
+        i = i + 1
+    }
+    if carry > 0 {
+        a.push(carry)
+    }
+}
+
+# _fmt_bn_shl1(a) — a *= 2, in place.
+fn _fmt_bn_shl1(a: list[int]) -> void {
+    let mut carry: int = 0
+    let mut i: int = 0
+    while i < a.len() {
+        let cur: int = a.get(i) * 2 + carry
+        a.set(i, cur % 1000000000)
+        carry = cur / 1000000000
+        i = i + 1
+    }
+    if carry > 0 {
+        a.push(carry)
+    }
+}
+
+# _fmt_bn_mul5(a) — a *= 5, in place.
+fn _fmt_bn_mul5(a: list[int]) -> void {
+    let mut carry: int = 0
+    let mut i: int = 0
+    while i < a.len() {
+        let cur: int = a.get(i) * 5 + carry
+        a.set(i, cur % 1000000000)
+        carry = cur / 1000000000
+        i = i + 1
+    }
+    if carry > 0 {
+        a.push(carry)
+    }
+}
+
+# _fmt_bn_add1(a) — a += 1, in place.
+fn _fmt_bn_add1(a: list[int]) -> void {
+    let mut i: int = 0
+    let mut carry: int = 1
+    while carry > 0 && i < a.len() {
+        let cur: int = a.get(i) + carry
+        a.set(i, cur % 1000000000)
+        carry = cur / 1000000000
+        i = i + 1
+    }
+    if carry > 0 {
+        a.push(carry)
+    }
+}
+
+# _fmt_bn_add(a, b) — a + b as a new list.
+fn _fmt_bn_add(a: list[int], b: list[int]) -> list[int] {
+    let out: list[int] = []
+    let mut i: int = 0
+    let mut carry: int = 0
+    while i < a.len() || i < b.len() || carry > 0 {
+        let mut cur: int = carry
+        if i < a.len() {
+            cur = cur + a.get(i)
+        }
+        if i < b.len() {
+            cur = cur + b.get(i)
+        }
+        out.push(cur % 1000000000)
+        carry = cur / 1000000000
+        i = i + 1
+    }
+    return out
+}
+
+# _fmt_bn_cmp(a, b) — -1 / 0 / 1, ignoring leading zero limbs.
+fn _fmt_bn_cmp(a: list[int], b: list[int]) -> int {
+    let mut ai: int = a.len() - 1
+    while ai > 0 && a.get(ai) == 0 {
+        ai = ai - 1
+    }
+    let mut bi: int = b.len() - 1
+    while bi > 0 && b.get(bi) == 0 {
+        bi = bi - 1
+    }
+    if ai < bi {
+        return -1
+    }
+    if ai > bi {
+        return 1
+    }
+    while ai >= 0 {
+        if a.get(ai) < b.get(ai) {
+            return -1
+        }
+        if a.get(ai) > b.get(ai) {
+            return 1
+        }
+        ai = ai - 1
+    }
+    return 0
+}
+
+# _fmt_bn_is_odd(a) — the low limb's lowest bit.
+fn _fmt_bn_is_odd(a: list[int]) -> bool {
+    return a.len() > 0 && a.get(0) % 2 == 1
+}
+
+# _fmt_bn_to_str(a) — the decimal digits (top limb unpadded, the rest
+# zero-padded to 9).
+fn _fmt_bn_to_str(a: list[int]) -> str {
+    let mut i: int = a.len() - 1
+    while i > 0 && a.get(i) == 0 {
+        i = i - 1
+    }
+    let mut s: str = a.get(i).to_str()
+    let mut j: int = i - 1
+    while j >= 0 {
+        let mut pad: str = a.get(j).to_str()
+        while pad.len() < 9 {
+            pad = "0" + pad
+        }
+        s = s + pad
+        j = j - 1
+    }
+    return s
+}
+
+# _fmt_bn_div_pow10_round(a, j) — the digits of round(a / 10^j), the
+# tie going to the even quotient, on the EXACT remainder (a >= 0,
+# j >= 1). The base is a power of ten, so this is exact limb work:
+# j9 = j / 9 whole limbs drop straight into the remainder, and the
+# rest is one short division by 10^(j % 9).
+fn _fmt_bn_div_pow10_round(a: list[int], j: int) -> str {
+    let j9: int = j / 9
+    let jr: int = j % 9
+    let mut small: int = 1
+    let mut t: int = 0
+    while t < jr {
+        small = small * 10
+        t = t + 1
+    }
+    let mut rem: int = 0
+    let mut q: list[int] = []
+    if a.len() > j9 {
+        # Short division of the limbs from j9 up, top to bottom; the
+        # quotient limbs come out big-endian, so reverse them.
+        let qb: list[int] = []
+        let mut qi: int = a.len() - 1
+        while qi >= j9 {
+            let cur: int = rem * 1000000000 + a.get(qi)
+            qb.push(cur / small)
+            rem = cur % small
+            qi = qi - 1
+        }
+        let mut rvi: int = qb.len() - 1
+        while rvi >= 0 {
+            q.push(qb.get(rvi))
+            rvi = rvi - 1
+        }
+    }
+    if q.len() == 0 {
+        q.push(0)
+    }
+    # The remainder bignum: a's low j9 limbs (all of a when it is
+    # shorter), plus rem as limb j9 (0 when the loop above never ran).
+    let r: list[int] = []
+    let mut ri: int = 0
+    while ri < j9 && ri < a.len() {
+        r.push(a.get(ri))
+        ri = ri + 1
+    }
+    r.push(rem)
+    # 10^j as limbs: j9 zeros, then 10^jr.
+    let d: list[int] = []
+    let mut di: int = 0
+    while di < j9 {
+        d.push(0)
+        di = di + 1
+    }
+    d.push(small)
+    let cmp: int = _fmt_bn_cmp(_fmt_bn_add(r, r), d)
+    if cmp > 0 {
+        _fmt_bn_add1(q)
+    } else {
+        if cmp == 0 && _fmt_bn_is_odd(q) {
+            _fmt_bn_add1(q)
+        }
+    }
+    return _fmt_bn_to_str(q)
+}
+
+# fmt_float_with_precision(x, p) -> str. EXACT half-to-even on the
+# double's true value (Python's '.Pf' semantics). Edge cases as
+# before: NaN -> "nan", +Inf -> "inf", -Inf -> "-inf"; effective
+# precision capped at 17 (beyond that the double has no more bits).
 fn fmt_float_with_precision(x: float, p: int) -> str {
     if p < 0 {
         return x.to_str()
@@ -841,60 +1072,194 @@ fn fmt_float_with_precision(x: float, p: int) -> str {
     if x < 0.0 {
         return "-" + fmt_float_with_precision(0.0 - x, p)
     }
-    # Cap effective precision at 17 (round-trip precision for double).
-    # Beyond this, the extra digits are noise.
+    if x == 0.0 {
+        if p == 0 {
+            return "0"
+        }
+        let mut z: str = "0."
+        let mut zi: int = 0
+        while zi < p {
+            z = z + "0"
+            zi = zi + 1
+        }
+        return z
+    }
     let mut eff_p: int = p
     if eff_p > 17 {
         eff_p = 17
     }
-    # Compute scale = 10^eff_p. For eff_p <= 17, this is < 1e18 (well
-    # within double range).
-    let mut scale: float = 1.0
+    let me: list[int] = _fmt_split_double(x)
+    let n: list[int] = _fmt_bn_from_int(me.get(0))
     let mut k: int = 0
     while k < eff_p {
-        scale = scale * 10.0
+        _fmt_bn_mul10(n)
         k = k + 1
     }
-    let scaled: float = x * scale
-    # If `scaled` would overflow int64 (i.e. scaled >= 2^63),
-    # fall back to the default Display form. This avoids the
-    # `float.to_int out of int64 range` panic.
-    if scaled >= 9223372036854775808.0 {
-        return x.to_str()
-    }
-    # Round half-to-even.
-    let floor_val: float = scaled - (scaled % 1.0)
-    let frac: float = scaled - floor_val
-    let mut rounded: float = floor_val
-    if frac > 0.5 {
-        rounded = floor_val + 1.0
-    } else if frac == 0.5 {
-        # Round to even.
-        let floor_int: int = floor_val.to_int()
-        if floor_int % 2 == 1 {
-            rounded = floor_val + 1.0
+    let e: int = me.get(1)
+    let mut digits: str = ""
+    if e >= 0 {
+        # x * 10^p is an integer: double it e times, no rounding at all.
+        let mut ei: int = 0
+        while ei < e {
+            _fmt_bn_shl1(n)
+            ei = ei + 1
         }
+        digits = _fmt_bn_to_str(n)
+    } else {
+        # Divide by 2^-e exactly: x * 10^p == m * 10^p * 5^s / 10^s
+        # with s = -e (2^s == 10^s / 5^s) — ONE exact power-of-ten
+        # division, the half-even tie on the true remainder.
+        let s: int = 0 - e
+        let mut si: int = 0
+        while si < s {
+            _fmt_bn_mul5(n)
+            si = si + 1
+        }
+        digits = _fmt_bn_div_pow10_round(n, s)
     }
-    # Stage 43 deep-scan fix: after rounding, `rounded` might have
-    # crossed the 2^63 boundary (e.g. scaled = 2^63 - 0.5 rounds up
-    # to 2^63). Re-check before calling to_int().
-    if rounded >= 9223372036854775808.0 {
-        return x.to_str()
-    }
-    let int_part: int = rounded.to_int()
-    # Format as int, then insert '.' at the right place.
-    let int_str: str = int_part.to_str()
     if eff_p == 0 {
-        return int_str
+        return digits
     }
-    # Pad with leading zeros if needed.
-    let mut padded: str = int_str
+    let mut padded: str = digits
     while padded.len() < eff_p + 1 {
         padded = "0" + padded
     }
-    # Insert '.' at position len - eff_p.
     let dot_pos: int = padded.len() - eff_p
     return padded.slice(0, dot_pos) + "." + padded.slice(dot_pos, padded.len())
+}
+
+# _fmt_floor_div(a, b) — floor division (Halis int division truncates
+# toward zero; a negative binary exponent needs the floor).
+fn _fmt_floor_div(a: int, b: int) -> int {
+    let q: int = a / b
+    if a % b != 0 && a < 0 {
+        return q - 1
+    }
+    return q
+}
+
+# _fmt_sci(x, p) — the {:e} engine (Python's '.Pe'): the digits of
+# round(x * 10^(p - E10)) with half-even on the exact value, where E10
+# = floor(log10(|x|)) — estimated from the binary exponent and
+# corrected by digit counting.
+fn _fmt_sci(x: float, p: int) -> str {
+    if x != x {
+        return "nan"
+    }
+    if x == 1.0 / 0.0 {
+        return "inf"
+    }
+    if x == -1.0 / 0.0 {
+        return "-inf"
+    }
+    let mut sign: str = ""
+    if x < 0.0 || (x == 0.0 && x.to_str().byte_at(0) == 45) {
+        sign = "-"
+    }
+    if x == 0.0 {
+        let mut mant: str = "0"
+        if p > 0 {
+            mant = "0."
+            let mut zi: int = 0
+            while zi < p {
+                mant = mant + "0"
+                zi = zi + 1
+            }
+        }
+        return sign + mant + "e+00"
+    }
+    let mut ax: float = x
+    if ax < 0.0 {
+        ax = 0.0 - ax
+    }
+    let me: list[int] = _fmt_split_double(ax)
+    let m: int = me.get(0)
+    let e: int = me.get(1)
+    # |x| in [2^(e+52), 2^(e+53)): log10|x| = (e+52) * log10(2) + [0,
+    # 0.301) — the estimate is E10 or E10 - 1, and the digit-count
+    # loop below corrects the rest.
+    let mut e10: int = _fmt_floor_div((e + 52) * 30103, 100000)
+    let mut digits: str = ""
+    let mut tries: int = 0
+    while tries < 4 {
+        tries = tries + 1
+        let k: int = p - e10
+        if k >= 0 {
+            # N = m * 10^k, then the 2^e half (integer, or ONE exact
+            # power-of-ten division — see fmt_float_with_precision).
+            let n: list[int] = _fmt_bn_from_int(m)
+            let mut ki: int = 0
+            while ki < k {
+                _fmt_bn_mul10(n)
+                ki = ki + 1
+            }
+            if e >= 0 {
+                let mut ei: int = 0
+                while ei < e {
+                    _fmt_bn_shl1(n)
+                    ei = ei + 1
+                }
+                digits = _fmt_bn_to_str(n)
+            } else {
+                let s: int = 0 - e
+                let mut si: int = 0
+                while si < s {
+                    _fmt_bn_mul5(n)
+                    si = si + 1
+                }
+                digits = _fmt_bn_div_pow10_round(n, s)
+            }
+        } else {
+            # Negative power: x * 10^(p - e10) == m / (2^s * 10^j) when
+            # e < 0 (s = -e, j = -k), and that is m * 5^s / 10^(s + j)
+            # — still ONE exact power-of-ten division. When e >= 0 the
+            # 2^e is an integer factor of the numerator instead.
+            let j: int = 0 - k
+            let n: list[int] = _fmt_bn_from_int(m)
+            if e >= 0 {
+                let mut ei: int = 0
+                while ei < e {
+                    _fmt_bn_shl1(n)
+                    ei = ei + 1
+                }
+                digits = _fmt_bn_div_pow10_round(n, j)
+            } else {
+                let s: int = 0 - e
+                let mut si: int = 0
+                while si < s {
+                    _fmt_bn_mul5(n)
+                    si = si + 1
+                }
+                digits = _fmt_bn_div_pow10_round(n, s + j)
+            }
+        }
+        if digits.len() == p + 1 {
+            break
+        }
+        if digits.len() > p + 1 {
+            e10 = e10 + 1
+        } else {
+            e10 = e10 - 1
+        }
+    }
+    # The exponent: sign always, at least two digits (Python's law).
+    let mut ex: str = "+"
+    if e10 < 0 {
+        ex = "-"
+    }
+    let mut ea: int = e10
+    if ea < 0 {
+        ea = 0 - ea
+    }
+    let mut es: str = ea.to_str()
+    if es.len() < 2 {
+        es = "0" + es
+    }
+    let mut frac: str = ""
+    if p > 0 {
+        frac = "." + digits.slice(1, digits.len())
+    }
+    return sign + digits.slice(0, 1) + frac + "e" + ex + es
 }
 
 # ============================================================================
@@ -932,11 +1297,16 @@ fn fmt_apply_width(s: str, spec: FmtSpec, v: FmtValue) -> str {
             if int_v >= 0 {
                 return fmt_pad_left(s, spec.width, "0")
             }
-            # Negative: pad after the '-' sign.
-            let sign_str: str = "-"
-            let digits: str = s.slice(1, s.len())
-            let padded_digits: str = fmt_pad_left(digits, spec.width - 1, "0")
-            return sign_str + padded_digits
+            # Negative: pad after the '-' sign — but ONLY when the
+            # leading byte is one: the binary formatter emits the
+            # two's-complement pattern with NO sign, and stripping
+            # its first '1' digit corrupted the value.
+            if s.len() > 0 && s.byte_at(0) == 45 {
+                let digits: str = s.slice(1, s.len())
+                let padded_digits: str = fmt_pad_left(digits, spec.width - 1, "0")
+                return "-" + padded_digits
+            }
+            return fmt_pad_left(s, spec.width, "0")
         }
     }
     if align == fmt_align_left() {
