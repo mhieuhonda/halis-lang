@@ -1522,6 +1522,31 @@ fn gen_program(ctx: Ctx) -> list[str] {
         let ml: FnInfo = ctx.fns.get_or("main", dummy_fn())
         cerr(ml.line, "--no-libc cannot be combined with #![freestanding] (a freestanding crate already emits its own _start and no-libc runtime)")
     }
+    # Deep-scan fix: two different HLS fn keys can mangle to the SAME C
+    # name — a method "Container.f" and a top-level fn "Container_f"
+    # both become usf_Container_f, and the failure only surfaced as a
+    # bare gcc redefinition error the user had to decode (the runtime's
+    # law is "never a link error the user has to decode"). Refuse up
+    # front, naming both sides of the conflict.
+    let mut ci: int = 0
+    let seen_cnames: map[str, str] = map_new()
+    while ci < ctx.fn_order.len() {
+        let ck: str = ctx.fn_order.get(ci)
+        let cf: FnInfo = ctx.fns.get_or(ck, dummy_fn())
+        if cf.typeparams.len() > 0 {
+            # Generic fns emit per-instantiation names (c_mangled_fn_name);
+            # their plain key never reaches C on its own.
+            ci = ci + 1
+            continue
+        }
+        let cn: str = c_fn_name(ck)
+        if seen_cnames.has(cn) {
+            cerr(cf.line, "function '" + ck + "' and '" + seen_cnames.get_or(cn, "")
+                + "' mangle to the same C name '" + cn + "' — rename one of them")
+        }
+        seen_cnames.set(cn, ck)
+        ci = ci + 1
+    }
     # 1. emit function bodies first (they collect struct/enum/clone
     # instantiations as they are generated).
     # Stage 20 (v0.36.0-alpha) — LTO phase A: under --lto, only

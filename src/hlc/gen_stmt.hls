@@ -1221,7 +1221,16 @@ fn gen_stmt(ctx: Ctx, sidx: int, ind: str) -> void {
             ctx.out.push(ind + "    hl_list* " + itn
             + " __attribute__((cleanup(hl_cleanup_list))) = " + it_c + ";")
         } else {
-            ctx.out.push(ind + "    hl_list* " + itn + " = " + it_c + ";")
+            # Deep-scan fix: a borrowed iterable was held unguarded — a
+            # loop body that reassigns or drops the binding (the endorsed
+            # whole-binding revive pattern) dropped the refcount to zero
+            # and freed the list underneath the loop: every later element
+            # read touched freed memory. Take one reference for the loop's
+            # lifetime; the cleanup releases it on every exit (loop end,
+            # break, return) while the binding keeps its own.
+            ctx.out.push(ind + "    hl_list* " + itn
+            + " __attribute__((cleanup(hl_cleanup_list))) = " + it_c + ";")
+            ctx.out.push(ind + "    if (" + itn + ") " + itn + "->refcnt++;")
         }
         ctx.out.push(ind + "    int64_t " + itn_len + " = hl_list_len(" + itn + ");")
         ctx.out.push(ind + "    int64_t " + iv + ";")
@@ -1732,8 +1741,20 @@ fn gen_asm(ctx: Ctx, s: StmtN, ind: str) -> void {
                     temp_wb_stack.push(0)
                 } else {
                     # index lvalue
-                    let lst_c: str = asm_list_base_c(ctx, ctx.exprs[op.expr_idx].left)
-                    let idx_c: str = gen_expr(ctx, ctx.exprs[op.expr_idx].right)
+                    # Deep-scan fix: the index (and a non-trivial list
+                    # base) was embedded as TEXT in BOTH the pre-asm read
+                    # and the post-asm writeback — a side-effecting index
+                    # (a call) ran twice. Materialise both into temps once,
+                    # before the asm; ident bases are already pure.
+                    let mut lst_c: str = asm_list_base_c(ctx, ctx.exprs[op.expr_idx].left)
+                    let idx_src: str = gen_expr(ctx, ctx.exprs[op.expr_idx].right)
+                    if ctx.exprs[ctx.exprs[op.expr_idx].left].kind != "ident" {
+                        let bt2: str = fresh_tmp(ctx, "hlc_asm_l")
+                        ctx.out.push(ind + "hl_list* " + bt2 + " = " + lst_c + ";")
+                        lst_c = bt2
+                    }
+                    let idx_c: str = fresh_tmp(ctx, "hlc_asm_i")
+                    ctx.out.push(ind + "int64_t " + idx_c + " = " + idx_src + ";")
                     let stk: bool = ctx.exprs[ctx.exprs[op.expr_idx].left].kind == "ident" && is_stack_var(ctx, ctx.exprs[ctx.exprs[op.expr_idx].left].name)
                     temp_lists.set(jr, lst_c)
                     temp_indices.set(jr, idx_c)
@@ -1781,8 +1802,18 @@ fn gen_asm(ctx: Ctx, s: StmtN, ind: str) -> void {
                 # The lvalue is `xs[i]`. Generate a temp.
                 let lhs_e: int = ctx.exprs[op.expr_idx].left
                 let idx_e: int = ctx.exprs[op.expr_idx].right
-                let lst_c: str = asm_list_base_c(ctx, lhs_e)
-                let idx_c: str = gen_expr(ctx, idx_e)
+                let mut lst_c: str = asm_list_base_c(ctx, lhs_e)
+                # Deep-scan fix (same as the register-variable path): the
+                # index and any non-trivial base ran twice (pre-asm read +
+                # post-asm writeback) — materialise both once, before the asm.
+                let idx_src2: str = gen_expr(ctx, idx_e)
+                if ctx.exprs[lhs_e].kind != "ident" {
+                    let bt3: str = fresh_tmp(ctx, "hlc_asm_l")
+                    ctx.out.push(ind + "hl_list* " + bt3 + " = " + lst_c + ";")
+                    lst_c = bt3
+                }
+                let idx_c: str = fresh_tmp(ctx, "hlc_asm_i")
+                ctx.out.push(ind + "int64_t " + idx_c + " = " + idx_src2 + ";")
                 let stk: bool = ctx.exprs[lhs_e].kind == "ident" && is_stack_var(ctx, ctx.exprs[lhs_e].name)
                 let tmp: str = fresh_tmp(ctx, "hlc_asm_t")
                 let elem_t: str = ctx.exprs[op.expr_idx].t
