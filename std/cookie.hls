@@ -519,6 +519,21 @@ fn cookie_new(name: str, value: str) -> SetCookie {
 # "Sun, 06 Nov 1994 08:49:37 GMT"). Use cookie_format_http_date to
 # format a Unix timestamp.
 fn cookie_with_expires(sc: SetCookie, http_date: str) -> SetCookie {
+    # expires is the one attribute rendered VERBATIM into Set-Cookie
+    # (every other builder field sanitises) — reject the attribute
+    # separator and control bytes so a caller-supplied date cannot
+    # inject extra cookie attributes ('; Domain=...').
+    if http_date.contains(";") {
+        panic("cookie_with_expires: invalid HTTP date (contains ';'): " + http_date)
+    }
+    let mut ci: int = 0
+    while ci < http_date.len() {
+        let cb: int = http_date.byte_at(ci)
+        if cb < 32 || cb == 127 {
+            panic("cookie_with_expires: invalid HTTP date (control byte): " + http_date)
+        }
+        ci = ci + 1
+    }
     return SetCookie {
         name: sc.name,
         value: sc.value,
@@ -901,7 +916,10 @@ fn cookie_b64url_ok(s: str) -> bool {
         if c == 61 {
             # Padding: only inside a FULL final block, never the
             # unpadded 2/3-char tail, never before the last block.
-            if n % 4 != 0 || i + 4 != n {
+            # (i + 4 != n rejected EVERY padded input — for "XY=="
+            # the '=' sits at n-2, so i + 4 == n + 2 — and no padded
+            # signature ever passed verification.)
+            if n % 4 != 0 || i + 4 < n {
                 return false
             }
             if i % 4 < 2 {

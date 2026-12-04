@@ -379,6 +379,24 @@ fn http_parse_request(s: str) -> Result[HttpRequest, str] {
     if headers.len() > http_max_headers() {
         return Result.Err("http_parse_request: too many headers (>" + http_max_headers().to_str() + ")")
     }
+    # RFC 7230 request-smuggling guards: reject duplicate
+    # Content-Length values (a repeated header was silently
+    # first-wins) and the Content-Length + Transfer-Encoding
+    # combination outright.
+    let mut cl_count: int = 0
+    let mut hi: int = 0
+    while hi < headers.len() {
+        if str_to_lower_ascii(headers.get(hi).name) == "content-length" {
+            cl_count = cl_count + 1
+        }
+        hi = hi + 1
+    }
+    if cl_count > 1 {
+        return Result.Err("http_parse_request: multiple Content-Length headers")
+    }
+    if http_header_has(headers, "Content-Length") && http_header_has(headers, "Transfer-Encoding") {
+        return Result.Err("http_parse_request: Content-Length combined with Transfer-Encoding")
+    }
     # Determine the body length.
     let mut body: str = ""
     if http_header_has(headers, "Content-Length") {
@@ -447,6 +465,9 @@ fn http_parse_response(s: str) -> Result[HttpResponse, str] {
     }
     let headers: list[HttpHeader] = result_unwrap(headers_result)
     let mut body: str = ""
+    if http_header_has(headers, "Transfer-Encoding") {
+        return Result.Err("http_parse_response: chunked Transfer-Encoding not supported")
+    }
     if http_header_has(headers, "Content-Length") {
         let cl_str: str = http_header_get(headers, "Content-Length")
         let cl: int = http_parse_content_length(cl_str)
@@ -463,6 +484,15 @@ fn http_parse_response(s: str) -> Result[HttpResponse, str] {
             body = s.slice(body_start, n)
         } else {
             body = s.slice(body_start, body_start + cl)
+        }
+    } else {
+        # RFC 7230 3.3.3 rule 7: no Content-Length and no
+        # Transfer-Encoding — the body runs to the connection close,
+        # not to the header terminator. Returning "" here handed
+        # http_get an empty body for every close-delimited response.
+        let body_start: int = http_body_start(s, line_end)
+        if body_start >= 0 {
+            body = s.slice(body_start, n)
         }
     }
     return Result.Ok(HttpResponse {
@@ -862,7 +892,9 @@ fn http_serialize_response(resp: HttpResponse) -> str {
         out = out + h.name + ": " + h.value + http_crlf()
         i = i + 1
     }
-    if !has_cl {
+    # RFC 7230 3.3.2: a server MUST NOT send Content-Length on 1xx /
+    # 204 / 304 responses.
+    if !has_cl && resp.status != 204 && resp.status != 304 && resp.status / 100 != 1 {
         out = out + "Content-Length: " + resp.body.len().to_str() + http_crlf()
     }
     # Always send Connection: close (Stage 38 does not support keep-alive).
@@ -1017,14 +1049,21 @@ fn http_handle_one(conn: TcpStream) -> void uses IO, Net {
             body_start_off = http_find_header_end(raw)
             if body_start_off >= 0 {
                 have_headers = true
-                # Parse just the headers to find Content-Length.
-                let header_part: str = raw.slice(0, body_start_off)
-                let header_only: str = header_part + http_crlf() + http_crlf()
-                let probe_r: Result[HttpRequest, str] = http_parse_request(header_only)
-                if result_is_ok(probe_r) {
-                    let probe: HttpRequest = result_unwrap(probe_r)
-                    if http_header_has(probe.headers, "Content-Length") {
-                        need_body = http_parse_content_length(http_header_get(probe.headers, "Content-Length"))
+                # Read Content-Length from a HEADERS-ONLY parse. The
+                # full parser rejects header-only input whenever a
+                # body is declared ("body shorter than Content-Length"),
+                # so the probe used to fail for every POST and
+                # need_body stayed 0 — the loop broke the instant the
+                # headers arrived and any POST whose body landed in a
+                # later TCP segment answered a bogus 400.
+                let line_end0: int = http_find_line_end(raw, 0)
+                if line_end0 >= 0 {
+                    let hdrs_r: Result[list[HttpHeader], str] = http_parse_headers(raw, line_end0)
+                    if result_is_ok(hdrs_r) {
+                        let hdrs: list[HttpHeader] = result_unwrap(hdrs_r)
+                        if http_header_has(hdrs, "Content-Length") {
+                            need_body = http_parse_content_length(http_header_get(hdrs, "Content-Length"))
+                        }
                     }
                 }
             }
