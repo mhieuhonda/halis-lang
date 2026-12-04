@@ -303,12 +303,12 @@ fn toml_parse_basic_string(p: TomlParser) -> str {
                 # \uXXXX
                 toml_advance(p)
                 let hex: str = toml_take_n(p, 4)
-                out.push(chr(toml_parse_hex(hex)))
+                toml_push_utf8(out, toml_parse_hex(hex))
             } else if esc == 85 {
                 # \UXXXXXXXX
                 toml_advance(p)
                 let hex: str = toml_take_n(p, 8)
-                out.push(chr(toml_parse_hex(hex)))
+                toml_push_utf8(out, toml_parse_hex(hex))
             } else {
                 # Unknown escape — emit as-is.
                 out.push(chr(esc))
@@ -344,6 +344,33 @@ fn toml_parse_hex(s: str) -> int {
         i = i + 1
     }
     return v
+}
+
+# toml_push_utf8(out, cp) -> void — append the UTF-8 encoding of a
+# codepoint from a \uXXXX / \UXXXXXXXX escape. chr() is byte-only
+# (0..255), so both escape branches used to push chr(cp) — a Latin-1
+# byte, not UTF-8: \u00e9 produced one byte instead of "é", and
+# \U0001F600 panicked "chr out of range 0..255". Mirrors
+# jsonp_push_utf8 in std/json.hls.
+fn toml_push_utf8(out: list[str], cp: int) -> void {
+    if cp < 128 {
+        out.push(chr(cp))
+    } else if cp < 2048 {
+        out.push(chr(192 + cp / 64))
+        out.push(chr(128 + cp % 64))
+    } else if cp < 65536 {
+        out.push(chr(224 + cp / 4096))
+        out.push(chr(128 + (cp / 64) % 64))
+        out.push(chr(128 + cp % 64))
+    } else {
+        # 4-byte UTF-8 for codepoints in [U+10000, U+10FFFF].
+        # byte 0: bits 18-20, byte 1: bits 12-17, byte 2: bits 6-11,
+        # byte 3: bits 0-5.
+        out.push(chr(240 + cp / 262144))
+        out.push(chr(128 + (cp / 4096) % 64))
+        out.push(chr(128 + (cp / 64) % 64))
+        out.push(chr(128 + cp % 64))
+    }
 }
 
 fn toml_hex_digit(b: int) -> int {
@@ -437,6 +464,26 @@ fn toml_parse_multiline_basic_string(p: TomlParser) -> str {
                     }
                     toml_advance(p)
                 }
+            } else if esc == 102 {
+                # \f — form feed (same as the basic string).
+                out.push(chr(12))
+                toml_advance(p)
+            } else if esc == 48 {
+                # \0 — NUL (same as the basic string).
+                out.push(chr(0))
+                toml_advance(p)
+            } else if esc == 117 {
+                # \uXXXX — same as the basic string. This used to fall
+                # through to the literal branch, so a """...""" string
+                # silently decoded \u0041 as "u0041".
+                toml_advance(p)
+                let hex: str = toml_take_n(p, 4)
+                toml_push_utf8(out, toml_parse_hex(hex))
+            } else if esc == 85 {
+                # \UXXXXXXXX — same as the basic string.
+                toml_advance(p)
+                let hex: str = toml_take_n(p, 8)
+                toml_push_utf8(out, toml_parse_hex(hex))
             } else {
                 out.push(chr(esc))
                 toml_advance(p)

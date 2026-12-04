@@ -258,6 +258,9 @@ fn tar_parse(s: str, max_ratio: int) -> list[TarEntry] {
     let n: int = s.len()
     let mut offset: int = 0
     let mut total_size: int = 0
+    # GNU long-name mode: a pending '././@LongLink' name for the next
+    # entry (empty when not reading a GNU long-name archive).
+    let mut long_name: str = ""
     while offset + 512 <= n {
         # Check for end-of-archive: two consecutive all-NUL blocks.
         if _tar_block_is_zero(s, offset) {
@@ -268,7 +271,7 @@ fn tar_parse(s: str, max_ratio: int) -> list[TarEntry] {
             break
         }
         # Parse the USTAR header at `offset`.
-        let entry: TarEntry = _tar_parse_header(s, offset)
+        let mut entry: TarEntry = _tar_parse_header(s, offset)
         # Deep-scan-20 fix: PAX extended headers (typeflag 'x'=120 /
         # 'g'=103) carry metadata records (long names, atime/ctime...) —
         # the module docstring promised they are skipped, but the loop
@@ -281,6 +284,36 @@ fn tar_parse(s: str, max_ratio: int) -> list[TarEntry] {
             let pax_padded: int = _tar_pad512(entry.size)
             offset = offset + 512 + pax_padded
             continue
+        }
+        # GNU long-name pseudo-entry ('L' = 76): the data block is the
+        # REAL (>100-byte) name of the NEXT entry. Without this the
+        # pseudo entry surfaced as a regular file literally named
+        # '././@LongLink' and the real entry kept its truncated
+        # 100-byte name (GNU tars do not use the USTAR prefix field).
+        # Recover the name and skip the pseudo block.
+        if entry.typeflag == 76 {
+            let ln_start: int = offset + 512
+            if ln_start + entry.size > n {
+                panic("archive: tar long-name entry '" + entry.name + "' size " + entry.size.to_str() + " exceeds archive bounds")
+            }
+            long_name = _tar_cstr_to_str(ar_slice(s, ln_start, entry.size))
+            offset = offset + 512 + _tar_pad512(entry.size)
+            continue
+        }
+        # A pending GNU long name replaces the next entry's truncated
+        # name (HLS structs are immutable; rebuild the entry).
+        if long_name != "" {
+            entry = TarEntry {
+                name: long_name,
+                mode: entry.mode,
+                size: entry.size,
+                typeflag: entry.typeflag,
+                uid: entry.uid,
+                gid: entry.gid,
+                mtime: entry.mtime,
+                data: entry.data,
+            }
+            long_name = ""
         }
         # Skip directory entries (no data, no zip-bomb concern).
         if entry.typeflag != 53 {  # '5' directory
