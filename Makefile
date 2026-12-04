@@ -930,7 +930,7 @@ lint: $(BIN)/hllint
 	fi
 
 # Stage 14: one-shot LSP diagnostics (for non-LSP editors)
-lsp-check:
+lsp-check: $(BIN)/hls-lsp
 	@$(BIN)/hls-lsp --check $(F)
 
 # Stage 113 acceptance gate: the eight-section battery for go-to-

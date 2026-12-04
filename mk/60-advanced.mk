@@ -630,18 +630,29 @@ riscv-list-targets: $(BIN)/hlriscv
 
 clean:
 	rm -rf $(BIN)
+	rm -f default.hlcprof
 
-# Install the native compiler and stdlib to PREFIX (default /usr/local)
-install: bootstrap
-	@mkdir -p $(PREFIX)/bin $(PREFIX)/share/hls/std $(PREFIX)/share/hls/examples
+# Install the native compiler and stdlib to PREFIX (default /usr/local).
+# The std subpackages (config/graphql/http2/regex) and core/ ship too —
+# a program importing std.config or core.mmio linked against a partial
+# install before. hlfmt rides along (the formatter is part of the
+# documented toolchain).
+install: bootstrap $(BIN)/hlfmt
+	@mkdir -p $(PREFIX)/bin $(PREFIX)/share/hls/std $(PREFIX)/share/hls/std/config $(PREFIX)/share/hls/std/graphql $(PREFIX)/share/hls/std/http2 $(PREFIX)/share/hls/std/regex $(PREFIX)/share/hls/core $(PREFIX)/share/hls/examples
 	@install -m 755 $(BIN)/hlc $(PREFIX)/bin/hlc
+	@install -m 755 $(BIN)/hlfmt $(PREFIX)/bin/hlfmt
 	@cp -r std/*.hls $(PREFIX)/share/hls/std/
+	@cp -r std/config/*.hls $(PREFIX)/share/hls/std/config/
+	@cp -r std/graphql/*.hls $(PREFIX)/share/hls/std/graphql/
+	@cp -r std/http2/*.hls $(PREFIX)/share/hls/std/http2/
+	@cp -r std/regex/*.hls $(PREFIX)/share/hls/std/regex/
+	@cp -r core/*.hls $(PREFIX)/share/hls/core/
 	@cp -r examples/*.hls $(PREFIX)/share/hls/examples/ 2>/dev/null || true
-	@echo "Installed: $(PREFIX)/bin/hlc"
-	@echo "Stdlib:   $(PREFIX)/share/hls/std/"
+	@echo "Installed: $(PREFIX)/bin/hlc $(PREFIX)/bin/hlfmt"
+	@echo "Stdlib:   $(PREFIX)/share/hls/std/ (+ std/*, core/)"
 
 # Remove the installed files
 uninstall:
-	@rm -f $(PREFIX)/bin/hlc
+	@rm -f $(PREFIX)/bin/hlc $(PREFIX)/bin/hlfmt
 	@rm -rf $(PREFIX)/share/hls
 

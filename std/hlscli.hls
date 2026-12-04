@@ -518,13 +518,16 @@ fn hlscli_is_safe_project_name(name: str) -> bool {
 }
 
 # ----------------------------------------------------------------------------
-# hlscli_mkdir(path) -> void — create a directory. Uses proc_exec to
-# call `mkdir -p` (POSIX). Carries Proc.
+# hlscli_mkdir(path) -> void — create a directory. Spawns `mkdir -p`
+# directly (no shell). Carries Proc.
 # ----------------------------------------------------------------------------
 
 fn hlscli_mkdir(path: str) -> void uses Proc {
-    let cmd_str: str = "mkdir -p " + path
-    let _ : int = proc_exec(cmd_str)
+    # proc_spawn, not proc_exec: no shell in the middle (deep-scan
+    # fix) — a path carrying shell metacharacters reached system() as
+    # command syntax.
+    let pid: int = proc_spawn("mkdir", ["-p", path], 0, 0, 0)
+    let _ : int = proc_wait(pid)
 }
 
 # ----------------------------------------------------------------------------
@@ -677,7 +680,10 @@ fn hlscli_cmd_run(result: CliResult) -> int uses IO, Fs, Proc {
     if verbose {
         println("  " + hlc_cmd)
     }
-    let hlc_status: int = proc_exec(hlc_cmd)
+    # Spawn argv directly — no shell (deep-scan fix: a project path
+    # carrying shell metacharacters reached system() as syntax).
+    let hlc_pid: int = proc_spawn(compiler, [root + "/src/main.hls", c_path], 0, 0, 0)
+    let hlc_status: int = proc_wait(hlc_pid)
     if hlc_status != 0 {
         println("hls run: hlc failed (exit " + hlc_status.to_str() + ")")
         return hlc_status
@@ -692,23 +698,27 @@ fn hlscli_cmd_run(result: CliResult) -> int uses IO, Fs, Proc {
     if verbose {
         println("  " + gcc_cmd)
     }
-    let gcc_status: int = proc_exec(gcc_cmd)
+    let gcc_pid: int = proc_spawn("gcc", [opt_flag, "-o", bin_path, c_path, "-lm", "-pthread"], 0, 0, 0)
+    let gcc_status: int = proc_wait(gcc_pid)
     if gcc_status != 0 {
         println("hls run: gcc failed (exit " + gcc_status.to_str() + ")")
         return gcc_status
     }
-    # 3. Run the binary with any args after `--`.
+    # 3. Run the binary with any args after `--`. argv passes through
+    # verbatim — no shell, so no quoting (deep-scan fix: the quoting
+    # only existed for system()).
     let rem: list[str] = cli_remaining_args(result)
-    let mut run_cmd: str = bin_path
-    let mut i: int = 0
-    while i < rem.len() {
-        run_cmd = run_cmd + " " + hlscli_quote_arg(rem.get(i))
-        i = i + 1
-    }
     if verbose {
+        let mut run_cmd: str = bin_path
+        let mut i: int = 0
+        while i < rem.len() {
+            run_cmd = run_cmd + " " + hlscli_quote_arg(rem.get(i))
+            i = i + 1
+        }
         println("  " + run_cmd)
     }
-    let run_status: int = proc_exec(run_cmd)
+    let run_pid: int = proc_spawn(bin_path, rem, 0, 0, 0)
+    let run_status: int = proc_wait(run_pid)
     return run_status
 }
 
@@ -788,7 +798,9 @@ fn hlscli_cmd_build(result: CliResult) -> int uses IO, Fs, Proc {
     if verbose {
         println("  " + hlc_cmd)
     }
-    let hlc_status: int = proc_exec(hlc_cmd)
+    # Spawn argv directly — no shell (deep-scan fix).
+    let hlc_pid: int = proc_spawn(compiler, [src_path, c_path], 0, 0, 0)
+    let hlc_status: int = proc_wait(hlc_pid)
     if hlc_status != 0 {
         println("hls build: hlc failed (exit " + hlc_status.to_str() + ")")
         return hlc_status
@@ -803,7 +815,8 @@ fn hlscli_cmd_build(result: CliResult) -> int uses IO, Fs, Proc {
     if verbose {
         println("  " + gcc_cmd)
     }
-    let gcc_status: int = proc_exec(gcc_cmd)
+    let gcc_pid: int = proc_spawn("gcc", [opt_flag, "-o", bin_path, c_path, "-lm", "-pthread"], 0, 0, 0)
+    let gcc_status: int = proc_wait(gcc_pid)
     if gcc_status != 0 {
         println("hls build: gcc failed (exit " + gcc_status.to_str() + ")")
         return gcc_status
@@ -830,7 +843,8 @@ fn hlscli_cmd_test(result: CliResult) -> int uses IO, Fs, Proc {
         if verbose {
             println("  " + cmd)
         }
-        let status: int = proc_exec(cmd)
+        let pid: int = proc_spawn("python3", ["tools/hltest.py", root + "/tests"], 0, 0, 0)
+        let status: int = proc_wait(pid)
         return status
     }
     # Otherwise, run hltest on src/main.hls (it may have test_ functions).
@@ -839,7 +853,8 @@ fn hlscli_cmd_test(result: CliResult) -> int uses IO, Fs, Proc {
         if verbose {
             println("  " + cmd)
         }
-        let status: int = proc_exec(cmd)
+        let pid: int = proc_spawn("python3", ["tools/hltest.py", root + "/src/main.hls"], 0, 0, 0)
+        let status: int = proc_wait(pid)
         return status
     }
     println("hls test: no tests/ directory and no src/main.hls")
@@ -866,7 +881,8 @@ fn hlscli_cmd_bench(result: CliResult) -> int uses IO, Fs, Proc {
     if verbose {
         println("  " + cmd)
     }
-    let status: int = proc_exec(cmd)
+    let pid: int = proc_spawn("bash", [root + "/benches/run_bench.sh"], 0, 0, 0)
+    let status: int = proc_wait(pid)
     return status
 }
 
@@ -954,7 +970,8 @@ fn hlscli_cmd_clean(result: CliResult) -> int uses IO, Fs, Proc {
     if verbose {
         println("  " + cmd)
     }
-    let _ : int = proc_exec(cmd)
+    let rm_pid: int = proc_spawn("rm", ["-rf", target_dir], 0, 0, 0)
+    let _ : int = proc_wait(rm_pid)
     println("Removed " + target_dir)
     return 0
 }
