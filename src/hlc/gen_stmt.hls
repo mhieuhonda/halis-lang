@@ -275,7 +275,11 @@ fn gen_method(ctx: Ctx, e: int) -> str {
     if op == "list.pop" {
         # Primitive element lists use the typed pops (the box is freed
         # inside); pointer elements transfer ownership of the element.
-        let et: str = list_elem_t(inst_t(ctx, ctx.exprs[ctx.exprs[e].left].t))
+        # strip_taint: a tainted primitive element is an INLINE list
+        # (the store side strips) — the raw compare missed the typed
+        # pops and returned the raw element as a void* through the
+        # boxed pop.
+        let et: str = strip_taint(list_elem_t(inst_t(ctx, ctx.exprs[ctx.exprs[e].left].t)))
         if et == "int" {
             return "hl_list_pop_i64(" + t0 + ")"
         }
@@ -314,7 +318,12 @@ fn gen_method(ctx: Ctx, e: int) -> str {
         # valued maps use hl_map_get_own: the default arrives owned and
         # the result is returned owned.
         let mt: str = inst_t(ctx, ctx.exprs[ctx.exprs[e].left].t)
-        let vt: str = map_val_t(mt)
+        # strip_taint (the map.set / gen_store_val law): a tainted
+        # primitive value is stored boxed through the stripped path —
+        # the typed getters must see through the wrapper too, or the
+        # boxed hl_map_get_own path runs on a typed map (and frees the
+        # integer default as a pointer).
+        let vt: str = strip_taint(map_val_t(mt))
         let ak: str = gen_expr(ctx, ctx.exprs[e].args.get(0))
         let ad_idx: int = ctx.exprs[e].args.get(1)
         let ad: str = gen_expr(ctx, ad_idx)
@@ -361,7 +370,9 @@ fn gen_method(ctx: Ctx, e: int) -> str {
         # v0.29.0-alpha: try_send mirrors send exactly; the runtime
         # releases the private copy when a full bounded channel refuses.
         let mt: str = inst_t(ctx, ctx.exprs[ctx.exprs[e].left].t)
-        let celem: str = chan_inner_t(mt)
+        # strip_taint: Chan[tainted[float]] must dispatch to the typed
+        # _f64 send — (void*)1.5 does not even compile.
+        let celem: str = strip_taint(chan_inner_t(mt))
         let vidx: int = ctx.exprs[e].args.get(0)
         let cex: str = gen_expr(ctx, vidx)
         let argkind: str = ctx.exprs[vidx].kind
@@ -393,7 +404,9 @@ fn gen_method(ctx: Ctx, e: int) -> str {
     if op == "chan.recv" {
         # Message ownership transfers to the receiver (fresh result).
         let mt: str = inst_t(ctx, ctx.exprs[ctx.exprs[e].left].t)
-        let celem: str = chan_inner_t(mt)
+        # strip_taint: the raw compare missed Chan[tainted[T]] and fell
+        # to the pointer recv.
+        let celem: str = strip_taint(chan_inner_t(mt))
         if celem == "int" {
             return "hl_chan_recv_i64(" + t0 + ")"
         }
@@ -413,7 +426,8 @@ fn gen_method(ctx: Ctx, e: int) -> str {
         # message being available makes the runtime release that retain
         # via the channel's elem_release — which owns exactly this type).
         let mt: str = inst_t(ctx, ctx.exprs[ctx.exprs[e].left].t)
-        let celem: str = chan_inner_t(mt)
+        # strip_taint: same as chan.recv / chan.send.
+        let celem: str = strip_taint(chan_inner_t(mt))
         let didx: int = ctx.exprs[e].args.get(0)
         let dexpr: str = gen_expr(ctx, didx)
         let dfresh: bool = expr_fresh(ctx, didx)
@@ -437,7 +451,8 @@ fn gen_method(ctx: Ctx, e: int) -> str {
         # mutex-ordered done-signal guarantees the task's own releases
         # happen-before the joiner touches the result.
         let mt: str = inst_t(ctx, ctx.exprs[ctx.exprs[e].left].t)
-        let rt: str = task_inner_t(mt)
+        # strip_taint: same as the chan family.
+        let rt: str = strip_taint(task_inner_t(mt))
         if rt == "int" {
             return "hl_task_join_i64(" + t0 + ")"
         }
@@ -1202,7 +1217,12 @@ fn gen_stmt(ctx: Ctx, sidx: int, ind: str) -> void {
         # than the snapshotted length (matching the interpreter's behavior).
         ctx.out.push(ind + "        if (" + iv + " >= hl_list_len(" + itn + ")) break;")
         let cn: str = fresh_local(ctx, s.name)
-        let mut elem: str = s.vtype
+        # Deep-scan-24 twin: inside a generic fn the raw annotation is
+        # the TYPE PARAM — instantiate before the store-kind dispatch,
+        # or a list[int] instantiation reads an inline list through
+        # the boxed getter (the element value reinterpreted as a
+        # pointer).
+        let mut elem: str = inst_t(ctx, s.vtype)
         # Stage 8-beta: a pointer-typed loop variable borrows the element
         # from the list — the binding retains it and a cleanup releases it
         # at the end of each iteration (C re-declares the variable in a

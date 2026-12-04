@@ -343,12 +343,13 @@ nz: map[str, bool]) -> void {
             let owner2: str = len_owner(ctx, r)
             let mut k2: int = ln.ival
             if op == "<" {
-                # Corner guard: INT64_MIN - 1 would overflow the
-                # compiler itself; the conjunct is unsatisfiable.
-                if k2 <= INF_LO() {
+                # K < s.len() is len >= K + 1 (the mirror of the
+                # len-on-left `>` branch, which does k = k + 1). The
+                # old k2 - 1 seeded K - 1 and under-proved by two.
+                if k2 >= INF_HI() {
                     return
                 }
-                k2 = k2 - 1
+                k2 = k2 + 1
             }
             set_minlen(facts_lenhi, owner2, k2)
             return
@@ -1309,7 +1310,11 @@ fn seed_refine_nz(ctx: Ctx, e: int, name: str, nz: map[str, bool]) -> void {
         return
     }
     let n: ExprN = ctx.exprs[e]
-    if n.kind == "bin" && (n.op == "&&" || n.op == "||") {
+    # Only a CONJUNCTION strengthens: `self != 0 && p` really does imply
+    # the value is non-zero; a DISJUNCTION does not (the other arm may
+    # be satisfied by 0). Seeding nz from a disjunctive arm elided real
+    # zero-checks under -O fast.
+    if n.kind == "bin" && n.op == "&&" {
         seed_refine_nz(ctx, n.left, name, nz)
         seed_refine_nz(ctx, n.right, name, nz)
         return
@@ -1871,11 +1876,17 @@ fn iv_max_lo(a: int, b: int) -> int {
 }
 
 fn iv_min_lo(a: int, b: int) -> int {
+    # UNION lower bound: -inf on either side ABSORBS (min(-inf, x) =
+    # -inf). Returning the other operand treated the sentinel as
+    # neutral — the correct rule for the intersection pair
+    # (iv_max_lo / iv_min_hi), but wrong here: `self < 0 || self > 2`
+    # computed the inverted interval [3, -1] and proved unsound
+    # elisions of bounds checks under -O fast.
     if a == INF_LO() {
-        return b
+        return INF_LO()
     }
     if b == INF_LO() {
-        return a
+        return INF_LO()
     }
     if a < b {
         return a
@@ -1884,11 +1895,12 @@ fn iv_min_lo(a: int, b: int) -> int {
 }
 
 fn iv_max_hi(a: int, b: int) -> int {
+    # UNION upper bound: +inf on either side absorbs (see iv_min_lo).
     if a == INF_HI() {
-        return b
+        return INF_HI()
     }
     if b == INF_HI() {
-        return a
+        return INF_HI()
     }
     if a > b {
         return a

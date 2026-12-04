@@ -1001,7 +1001,10 @@ fn check_builtin_call(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, 
         if nargs != 1 {
             cerr(line, name + "() expects 1 float argument")
         }
-        let at: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(0), "float")
+        # argt is the generic loop's cached check (no hint) —
+        # re-running check_expr re-ran the arg's moves
+        # (take(xs) → a spurious "use of moved value").
+        let at: str = argt.get(0)
         if at != "float" {
             cerr(line, name + "() expects float, got " + at)
         }
@@ -1015,11 +1018,13 @@ fn check_builtin_call(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, 
         if nargs != 2 {
             cerr(line, name + "() expects 2 float arguments")
         }
-        let a0: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(0), "float")
+        # argt: the generic loop's cached types (see the math_lgamma
+        # family) — never re-run check_expr on an argument.
+        let a0: str = argt.get(0)
         if a0 != "float" {
             cerr(line, name + "() argument 1 expects float, got " + a0)
         }
-        let a1: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(1), "float")
+        let a1: str = argt.get(1)
         if a1 != "float" {
             cerr(line, name + "() argument 2 expects float, got " + a1)
         }
@@ -1032,7 +1037,8 @@ fn check_builtin_call(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, 
         if nargs != 1 {
             cerr(line, name + "() expects 1 float argument")
         }
-        let at: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(0), "float")
+        # argt: the generic loop's cached check (no hint).
+        let at: str = argt.get(0)
         if at != "float" {
             cerr(line, name + "() expects float, got " + at)
         }
@@ -2039,10 +2045,16 @@ fn check_enum_variant(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, 
         ti = ti + 1
     }
     # First pass: infer from args.
+    # first_at cache (the check_call / check_method law): the second
+    # pass used to re-run check_expr on every payload — re-running the
+    # arg re-ran its moves, so `Option.Some(take(xs))` died with a
+    # spurious "use of moved value".
+    let first_at: list[str] = []
     if typeparams.len() > 0 && with_args {
         let mut ai: int = 0
         while ai < nargs {
             let at: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(ai), "")
+            first_at.push(at)
             if at != "never" {
                 unify_into(ctx, payloads.get(ai), at, typeparams, targs)
             }
@@ -2086,7 +2098,16 @@ fn check_enum_variant(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, 
     if with_args {
         let mut ai2: int = 0
         while ai2 < nargs {
-            let at: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(ai2), inst_payloads.get(ai2))
+            # first_at: reuse the first pass's recorded type when it
+            # already IS the instantiated payload (the arg was checked
+            # with no hint and typed exactly what T instantiates to) —
+            # re-checking re-ran the arg's moves.
+            let mut at: str = ""
+            if ai2 < first_at.len() && first_at.get(ai2) == inst_payloads.get(ai2) {
+                at = first_at.get(ai2)
+            } else {
+                at = check_expr(ctx, env, cur, ctx.exprs[e].args.get(ai2), inst_payloads.get(ai2))
+            }
             if at == "never" {
                 ai2 = ai2 + 1
                 continue

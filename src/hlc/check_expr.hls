@@ -696,7 +696,14 @@ fn check_asm(ctx: Ctx, env: list[map[str, Binding]], cur: str, s: StmtN) -> void
         if op.is_constraint_str {
             let fl_reg: str = asm_fixed_letter_reg(op_body)
             if fl_reg != "" {
-                # A fixed single-register letter ("a" -> rax, ...).
+                # A fixed single-register letter ("a" -> rax, ...). The
+                # six fixed letters are ALL general-purpose registers,
+                # so a float operand is rejected here — the float/GP
+                # matrix below is unreachable for them and a double
+                # bound to rax only surfaced as an opaque C error.
+                if ot == "float" {
+                    cerr(op.line, "asm! constraint '" + c + "' binds the general-purpose register " + fl_reg + "; a float operand needs an SSE class — use reg or an xmm0..xmm15 name")
+                }
                 fixed = fl_reg
             } else if asm_reg_width(op_body) > 0 {
                 # A specific x86-64 register name.
@@ -1613,6 +1620,12 @@ fn check_expr(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, expected
         # `expected` first.
         if expected != "" && type_base(expected) == en.name {
             ctx.exprs[e].t = expected
+        } else if ctx.exprs[e].t != en.name && type_base(ctx.exprs[e].t) == en.name {
+            # Re-visit with no hint: keep the recorded instantiation —
+            # clobbering it to the bare enum name made check_match /
+            # check_qmark see a 0-arity instantiation of a generic
+            # enum (spurious "invalid enum instantiation", or a raw
+            # bounds panic inside check_qmark's type_args).
         } else {
             ctx.exprs[e].t = ctx.exprs[e].enum_name
         }
@@ -1693,6 +1706,7 @@ fn check_listlit(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, expec
     if is_list_t(expected) {
         elem = list_elem_t(expected)
     }
+    let mut prechecked: bool = false
     if elem == "" {
         if ctx.exprs[e].args.len() == 0 {
             cerr(ctx.exprs[e].line, "empty list literal requires a type in the surrounding context")
@@ -1701,10 +1715,20 @@ fn check_listlit(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, expec
         if elem == "void" || elem == "never" {
             cerr(ctx.exprs[e].line, "list element cannot have type " + elem)
         }
+        prechecked = true
     }
     let mut i: int = 0
     while i < ctx.exprs[e].args.len() {
-        let vt: str = check_expr(ctx, env, cur, ctx.exprs[e].args.get(i), elem)
+        # first_at law (check_call / check_method): element 0 was
+        # already checked by the elem == "" branch — re-running
+        # check_expr on it re-ran its moves (take(xs) → a spurious
+        # "use of moved value").
+        let mut vt: str = ""
+        if i == 0 && prechecked {
+            vt = elem
+        } else {
+            vt = check_expr(ctx, env, cur, ctx.exprs[e].args.get(i), elem)
+        }
         if vt != elem {
             cerr(ctx.exprs[e].line, "list element mismatch: expected " + elem + ", got " + vt)
         }
