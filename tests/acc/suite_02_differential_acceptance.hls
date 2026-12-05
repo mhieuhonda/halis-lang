@@ -30,11 +30,6 @@ import "std.env"
 # Shared data + helpers.
 # ----------------------------------------------------------------------------
 
-struct LinkFlags {
-    cflags: str,
-    libs: str
-}
-
 struct ParityRun {
     ok: bool, # compile + link went through
     out: str, # the binary's stdout ("" when it never ran)
@@ -47,17 +42,6 @@ fn strip_trailing_nl(s: str) -> str {
         end = end - 1
     }
     return s.slice(0, end)
-}
-
-fn first_lines(text: str, n: int) -> str {
-    let lines: list[str] = text.split("\n")
-    let mut out: str = ""
-    let mut i: int = 0
-    while i < n && i < lines.len() {
-        out = out + lines.get(i) + "\n"
-        i = i + 1
-    }
-    return out
 }
 
 fn dir_hls(dir: str) -> list[str] uses Fs {
@@ -97,62 +81,9 @@ fn filtered_corpus(dir: str, prefix: str) -> list[str] uses Fs {
     return out
 }
 
-fn is_freestanding(src: str) -> bool uses Fs {
-    return first_lines(read_file(src), 5).contains("#![freestanding]")
-}
-
-fn curl_link_flags() -> LinkFlags uses Proc {
-    let mut f: LinkFlags = LinkFlags {
-        cflags: "", libs: ""
-    }
-    let cc: RunResult = run_capture("curl-config", ["--cflags"])
-    let cl: RunResult = run_capture("curl-config", ["--libs"])
-    if cl.code == 0 && cl.out.trim() != "" {
-        f.cflags = cc.out.trim()
-        f.libs = cl.out.trim()
-    } else {
-        let pc: RunResult = run_capture("pkg-config", ["--cflags", "libcurl"])
-        let pl: RunResult = run_capture("pkg-config", ["--libs", "libcurl"])
-        if pl.code == 0 && pl.out.trim() != "" {
-            f.cflags = pc.out.trim()
-            f.libs = pl.out.trim()
-        }
-    }
-    return f
-}
-
-fn split_flags(argv: list[str], flags: str) -> void {
-    if flags == "" {
-        return
-    }
-    let parts: list[str] = flags.split(" ")
-    let mut i: int = 0
-    while i < parts.len() {
-        if parts.get(i) != "" {
-            argv.push(parts.get(i))
-        }
-        i = i + 1
-    }
-}
-
-fn gcc_link(c_src: str, bin_out: str, freestanding: bool,
-cflags: str, libs: str) -> bool uses Proc {
-    if freestanding {
-        let argv: list[str] = ["-O2", "-ffreestanding", "-nostdlib",
-        "-ffunction-sections", "-fno-stack-protector",
-        "-Wl,--gc-sections", "-o", bin_out, c_src]
-        return run_capture("gcc", argv).code == 0
-    }
-    let argv: list[str] = ["-O2"]
-    split_flags(argv, cflags)
-    argv.push("-o")
-    argv.push(bin_out)
-    argv.push(c_src)
-    argv.push("-lm")
-    argv.push("-pthread")
-    split_flags(argv, libs)
-    return run_capture("gcc", argv).code == 0
-}
+# The freestanding probe, the libcurl probe, the flag splitter, the two
+# link recipes and the hlc compile leg live in the shared harness now
+# (tests/acc/harness.hls) — one definition, the same law every gate rides.
 
 # hlc1_path / build_hlc1 — the native compiler the section chains through
 # (the old $TMP/hlc1), built once and reused across every section.
@@ -189,21 +120,11 @@ fn build_hlc1(acc: Acc) -> str uses IO, Proc {
     return hlc1
 }
 
-# hlc_compile(hlc1, src, c_out, extra) — one native-hlc compile leg.
-fn hlc_compile(hlc1: str, src: str, c_out: str, extra: list[str]) -> bool uses Proc {
-    let argv: list[str] = []
-    let mut i: int = 0
-    while i < extra.len() {
-        argv.push(extra.get(i))
-        i = i + 1
-    }
-    argv.push(src)
-    argv.push(c_out)
-    return run_capture(hlc1, argv).code == 0
-}
-
 # parity_run(hlc1, src, extra, c_tag, bin_tag) — compile (+link) a probe
-# and run it from stdin-null; ok=false when the toolchain refused.
+# and run it from stdin-null; ok=false when the toolchain refused. The
+# build rides the harness's content-addressed cache — a corpus slice
+# suite_01 §3 or the driver's prewarm already built is the same bytes,
+# not a cheaper stand-in; the run below still runs fresh.
 fn parity_run(acc: Acc, hlc1: str, src: str, extra: list[str],
 c_tag: str, bin_tag: str) -> ParityRun uses Proc, Fs {
     let c_path: str = scratch(acc, c_tag)
@@ -211,10 +132,9 @@ c_tag: str, bin_tag: str) -> ParityRun uses Proc, Fs {
     let mut pr: ParityRun = ParityRun {
         ok: false, out: "", code: -1
     }
-    if !hlc_compile(hlc1, src, c_path, extra) {
-        return pr
-    }
-    if !gcc_link(c_path, bin_path, is_freestanding(src), "", "") {
+    let brc: int = native_build_cached(acc, hlc1, src, c_path, bin_path,
+    extra, "", "", is_freestanding(src))
+    if brc != 0 && brc != 3 {
         return pr
     }
     let r: RunResult = run_capture(bin_path, [])
@@ -402,9 +322,14 @@ fn s4a_native_all(acc: Acc) -> void uses IO, Fs, Proc {
         let name: str = stem(f)
         let c_path: str = scratch(acc, name + ".nat.c")
         let bin_path: str = scratch(acc, name + ".nat.bin")
-        if hlc_compile(hlc1, f, c_path, [])
-        && gcc_link(c_path, bin_path, is_freestanding(f),
-        flags.cflags, flags.libs) {
+        # The build rides the harness's content-addressed cache: suite_01
+        # §3 (or the driver's prewarm) already built this exact (source,
+        # flags) pair, and the fixed-point law makes the cached build the
+        # same bytes this leg would produce — the same compiles, paid
+        # once instead of twice.
+        let rc: int = native_build_cached(acc, hlc1, f, c_path, bin_path,
+        [], flags.cflags, flags.libs, is_freestanding(f))
+        if rc == 0 || rc == 3 {
             nat_ok = nat_ok + 1
         } else {
             check(acc, "native hlc compile: " + name, false, clip("", 0))

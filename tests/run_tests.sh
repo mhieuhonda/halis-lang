@@ -110,6 +110,25 @@ if [ -f "$SHARED_HLC_SRC" ]; then
     export HL_TEST_HLC_SRC="$SHARED_HLC_SRC"
 fi
 
+# ---- 1d. warm the build cache before the lanes fire -------------------------
+# The shared harness's content-addressed build cache (tests/acc/
+# harness.hls): a fixed-point hlc + a deterministic cc make (source,
+# flags) name the C and the binary byte for byte, so the corpus builds
+# suite_01 §3, suite_02 §4a and the parity legs all ask for are ONE
+# build each, not three. The warmer pays that build here — BEFORE the
+# lanes, while both cores are free — two shards wide; the gates then
+# copy instead of recompile. SKIP_WARM=1 leaves the cache cold (the
+# gates still hit whatever a previous run or lane left in it).
+WARM=bin/hls-warm
+make -s "$WARM" >/dev/null 2>&1 || true
+if [ -x "$WARM" ] && [ -z "${SKIP_WARM:-}" ]; then
+    "$WARM" --shard 0/2 >/dev/null 2>&1 &
+    W0=$!
+    "$WARM" --shard 1/2 >/dev/null 2>&1 &
+    W1=$!
+    wait "$W0" "$W1" 2>/dev/null
+fi
+
 # ---- 2. run phase: lanes over the gates, output replayed in gate order -----
 # The scratch tree lives under bin/ (gitignored, same lifetime as the
 # build artifacts) instead of mktemp -d under /tmp: /tmp can be swept

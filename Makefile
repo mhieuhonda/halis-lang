@@ -786,6 +786,22 @@ $(BIN)/hlc1_src.c: src/hlc.hls $(wildcard src/hlc/*.hls) tools/hlboot.hls tools/
 		&& mv -f $@.tmp $@ \
 		|| { rm -f $@.tmp; exit 1; }
 
+# The build-cache warmer: fills bin/.build-cache with the corpus builds
+# the gates ask for (the shared harness's content-addressed cache — see
+# tests/acc/harness.hls's build-cache section). The suite driver runs it
+# once per suite run, two shards wide, BEFORE the lanes fire: the corpus
+# compiles suite_01 §3 and suite_02 §4a both charge are then ONE gcc
+# minute each, paid ahead of the lanes where both cores are free. The
+# warmer imports the shared harness, so it builds exactly what the
+# gates build — same hlc, same recipes, same keys. `make clean` takes
+# the cache with bin/.
+$(BIN)/hls-warm: tools/hls-warm.hls tests/acc/harness.hls $(wildcard std/*.hls) | $(BIN)/hlc
+	@mkdir -p $(BIN)
+	@echo "[warm] hlc compiles the cache warmer (self-hosted, no python)..."
+	@$(BIN)/hlc tools/hls-warm.hls $@.c
+	@$(CC) $(CFLAGS) -o $@ $@.c -lm -pthread
+	@rm -f $@.c
+
 # File target for the native compiler: acceptance targets declared with
 # `bin/hlc` as a prerequisite stay buildable after `make clean` or on a
 # fresh checkout, where the phony `bootstrap` goal alone is not enough.

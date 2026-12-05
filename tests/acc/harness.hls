@@ -57,6 +57,7 @@
 # ============================================================================
 
 import "std.str"
+import "std.hash"
 
 # ----------------------------------------------------------------------------
 # RunResult — the subprocess.run outcome.
@@ -80,7 +81,11 @@ struct Acc {
     fail: int, # assertions that did not
     gate: str, # the gate's short name (link, nostd, size, ...)
     root: str, # the repo root (cwd at acc_new; gates run from it)
-    scratch_base: str # tests/.acc-scratch/<gate>, INSIDE the repo
+    scratch_base: str, # tests/.acc-scratch/<gate>, INSIDE the repo
+    build_stamp: str # the build cache's identity: the committed snapshot's
+    # own bytes + the cc that links it (see native_build_cached). Empty
+    # when the stamp could not be read — the cache then refuses to serve,
+    # the honest miss.
 }
 
 # acc_new(gate) — open a gate. Refuses (exit 2) when the cwd is not the
@@ -101,7 +106,8 @@ fn acc_new(gate: str) -> Acc uses IO, Fs, Proc, Exit {
         fail: 0,
         gate: gate,
         root: root,
-        scratch_base: base
+        scratch_base: base,
+        build_stamp: build_stamp(root)
     }
     return a
 }
@@ -492,6 +498,235 @@ fn boot_check(acc: Acc, path: str) -> RunResult uses Proc {
 # hlc_path(acc) — the native compiler, built by `make bootstrap`.
 fn hlc_path(acc: Acc) -> str {
     return path_join3(acc.root, "bin/hlc")
+}
+
+# ----------------------------------------------------------------------------
+# The build cache — content-addressed native builds.
+# ----------------------------------------------------------------------------
+# Two laws make a native build reproducible byte for byte: hlc is a
+# fixed-point compiler (the same source under the same flags emits the
+# same C — the bootstrap's own law, re-proven by suite_03 on every run),
+# and the system cc is deterministic (no timestamps ride the output).
+# So (source bytes, hlc flags, cc recipe) names THE C file and THE
+# binary, and any build of that tuple may be shared with any other leg
+# that asks for it — the same lineage HL_TEST_HLC1 and HL_TEST_HLC_SRC
+# already ride, taken to the corpus: suite_01 §3 builds every ok
+# program, suite_02 §4a builds the same 285 again, and the parity legs
+# rebuild slices of them a third time. The cache keeps the LAW (the
+# run side still runs fresh, the compare side still compares), it only
+# removes the identical gcc minute charged twice.
+#
+# Layout: bin/.build-cache/<stamp>/<key>/{c,bin}, where the stamp is
+# the committed snapshot's own bytes + the linking cc's version line —
+# a compiler change or a cc change empties the key space instead of
+# serving stale binaries, and the warmer prunes the other stamps. The
+# gates hit the same tree whether the driver drove them or not.
+# HL_TEST_NOCACHE=1 refuses every hit (the honest miss) for a run that
+# wants to watch the compiles happen.
+
+# build_stamp(root) — the cache's identity: the snapshot's own bytes
+# plus the linking cc's version line, both hashed into one clean dir
+# name. Read once per gate at acc_new; empty when either side could not
+# be read (cache off).
+fn build_stamp(root: str) -> str uses Fs, Proc {
+    let snap: str = path_join3(root, "snapshot/hlc.c")
+    if !file_exists(snap) {
+        return ""
+    }
+    let body: str = read_file(snap)
+    let v: RunResult = run_capture("cc", ["--version"])
+    if v.code != 0 || v.out == "" {
+        return ""
+    }
+    return xxhash_str(body).to_str() + "-" + body.len().to_str()
+    + "-" + xxhash_str(first_line(v.out)).to_str()
+}
+
+# build_key(acc, src, hlc_extra, cflags, libs, freestanding) — the
+# content address of one native build: the source's own bytes, the hlc
+# flags, the cc recipe and its link arms. The recipe literal rides the
+# key so a future recipe change cannot serve old binaries.
+fn build_key(acc: Acc, src: str, hlc_extra: list[str], cflags: str,
+libs: str, freestanding: bool) -> str uses Fs {
+    let text: str = read_file(src)
+    let mut f: str = "gcc-link-recipe-v1|fs="
+    if freestanding {
+        f = f + "1"
+    } else {
+        f = f + "0"
+    }
+    f = f + "|hlc="
+    let mut i: int = 0
+    while i < hlc_extra.len() {
+        f = f + hlc_extra.get(i) + " "
+        i = i + 1
+    }
+    f = f + "|cc=" + cflags + "|" + libs
+    return xxhash_str(text).to_str() + "-" + text.len().to_str()
+    + "-" + xxhash_str(f).to_str()
+}
+
+# cache_enabled(acc) — the stamp resolved and the opt-out unset.
+fn cache_enabled(acc: Acc) -> bool uses Fs, Proc {
+    if acc.build_stamp == "" {
+        return false
+    }
+    return env_get("HL_TEST_NOCACHE") != "1"
+}
+
+# native_build_cached(acc, hlc1, src, c_out, bin_out, hlc_extra,
+# cflags, libs, freestanding) — the corpus compile leg: hlc emits the
+# C, gcc links the binary, both under the content key. Returns 0 when a
+# fresh build stands, 3 when the cache served it, 1 when hlc refused,
+# 2 when gcc refused. A hit copies the stored C and binary into the
+# caller's paths — the caller still runs the binary and still owns its
+# verdict.
+fn native_build_cached(acc: Acc, hlc1: str, src: str, c_out: str,
+bin_out: str, hlc_extra: list[str], cflags: str, libs: str,
+freestanding: bool) -> int uses IO, Fs, Proc {
+    if cache_enabled(acc) {
+        let key: str = build_key(acc, src, hlc_extra, cflags, libs, freestanding)
+        let dir: str = path_join3(path_join3(
+        path_join3(acc.root, "bin/.build-cache"), acc.build_stamp), key)
+        let cc: str = path_join3(dir, "c")
+        let cb: str = path_join3(dir, "bin")
+        if file_exists(cc) && file_exists(cb) {
+            write_file(c_out, read_file(cc))
+            write_file(bin_out, read_file(cb))
+            fs_set_perms(bin_out, 493)
+            return 3
+        }
+        let rc: int = native_build_plain(hlc1, src, c_out, bin_out,
+        hlc_extra, cflags, libs, freestanding)
+        if rc != 0 {
+            return rc
+        }
+        mkdirs(dir)
+        # The .part names carry the caller's gate and basename: two lanes
+        # racing the same key (both missed, both compile) install through
+        # DIFFERENT temp files, and mv — rename(2) — lands whichever whole
+        # file first; the loser's identical bytes overwrite in place.
+        let ctmp: str = path_join3(dir, "c.part." + acc.gate
+        + "." + basename(c_out))
+        let btmp: str = path_join3(dir, "bin.part." + acc.gate
+        + "." + basename(bin_out))
+        write_file(ctmp, read_file(c_out))
+        write_file(btmp, read_file(bin_out))
+        proc_exec("mv -f '" + shell_quote(ctmp) + "' '" + shell_quote(cc) + "'")
+        proc_exec("mv -f '" + shell_quote(btmp) + "' '" + shell_quote(cb) + "'")
+        return 0
+    }
+    return native_build_plain(hlc1, src, c_out, bin_out, hlc_extra,
+    cflags, libs, freestanding)
+}
+
+# native_build_plain(hlc1, src, c_out, bin_out, hlc_extra, cflags,
+# libs, freestanding) — the uncached build both paths reduce to: hlc
+# then gcc_link. Same return code as native_build_cached.
+fn native_build_plain(hlc1: str, src: str, c_out: str, bin_out: str,
+hlc_extra: list[str], cflags: str, libs: str,
+freestanding: bool) -> int uses IO, Fs, Proc {
+    if !hlc_compile(hlc1, src, c_out, hlc_extra) {
+        return 1
+    }
+    if !gcc_link(c_out, bin_out, freestanding, cflags, libs) {
+        return 2
+    }
+    return 0
+}
+
+# hlc_compile(hlc1, src, c_out, extra) — one native-hlc compile leg.
+fn hlc_compile(hlc1: str, src: str, c_out: str, extra: list[str]) -> bool uses Proc {
+    let argv: list[str] = []
+    let mut i: int = 0
+    while i < extra.len() {
+        argv.push(extra.get(i))
+        i = i + 1
+    }
+    argv.push(src)
+    argv.push(c_out)
+    return run_capture(hlc1, argv).code == 0
+}
+
+# LinkFlags — the libcurl probe outcome (cflags, libs).
+struct LinkFlags {
+    cflags: str,
+    libs: str
+}
+
+# split_flags(argv, flags) — a shell-style flag string pushed onto argv.
+fn split_flags(argv: list[str], flags: str) -> void {
+    if flags == "" {
+        return
+    }
+    let parts: list[str] = flags.split(" ")
+    let mut i: int = 0
+    while i < parts.len() {
+        if parts.get(i) != "" {
+            argv.push(parts.get(i))
+        }
+        i = i + 1
+    }
+}
+
+# gcc_link(c_src, bin_out, freestanding, cflags, libs) — the two link
+# recipes the suite carries (freestanding crates enter via _start with
+# no libc; hosted crates link libc, libm, pthreads, libcurl).
+fn gcc_link(c_src: str, bin_out: str, freestanding: bool,
+cflags: str, libs: str) -> bool uses Proc {
+    if freestanding {
+        let argv: list[str] = ["-O2", "-ffreestanding", "-nostdlib",
+        "-ffunction-sections", "-fno-stack-protector",
+        "-Wl,--gc-sections", "-o", bin_out, c_src]
+        return run_capture("gcc", argv).code == 0
+    }
+    let argv: list[str] = ["-O2"]
+    split_flags(argv, cflags)
+    argv.push("-o")
+    argv.push(bin_out)
+    argv.push(c_src)
+    argv.push("-lm")
+    argv.push("-pthread")
+    split_flags(argv, libs)
+    return run_capture("gcc", argv).code == 0
+}
+
+# is_freestanding(src) — the `#![freestanding]` crate attribute inside
+# the first five lines (the window is cut inline: several gates define
+# their own first_lines helper, so the shared harness cannot).
+fn is_freestanding(src: str) -> bool uses Fs {
+    let text: str = read_file(src)
+    let mut i: int = 0
+    let mut nl: int = 0
+    while i < text.len() && nl < 5 {
+        if text.byte_at(i) == 10 {
+            nl = nl + 1
+        }
+        i = i + 1
+    }
+    return text.slice(0, i).contains("#![freestanding]")
+}
+
+# curl_link_flags() — the Stage-37 probe: curl-config, then pkg-config;
+# empty libs means no libcurl, the guarded stub stays.
+fn curl_link_flags() -> LinkFlags uses Proc {
+    let mut f: LinkFlags = LinkFlags {
+        cflags: "", libs: ""
+    }
+    let cc: RunResult = run_capture("curl-config", ["--cflags"])
+    let cl: RunResult = run_capture("curl-config", ["--libs"])
+    if cl.code == 0 && cl.out.trim() != "" {
+        f.cflags = cc.out.trim()
+        f.libs = cl.out.trim()
+    } else {
+        let pc: RunResult = run_capture("pkg-config", ["--cflags", "libcurl"])
+        let pl: RunResult = run_capture("pkg-config", ["--libs", "libcurl"])
+        if pl.code == 0 && pl.out.trim() != "" {
+            f.cflags = pc.out.trim()
+            f.libs = pl.out.trim()
+        }
+    }
+    return f
 }
 
 # ----------------------------------------------------------------------------
