@@ -384,6 +384,26 @@ fn gen_one_enum_full(ctx: Ctx, c_name: str, en: EnumInfo, targs: list[str]) -> l
         if params.len() > 0 {
             param_sig = join(params, ", ")
         }
+        # A payload-less variant has no mutable state — its box carries
+        # refcnt + tag and nothing else, so one immortal static per
+        # (enum, variant) serves every construction: the constructor
+        # returns its address and no constructor call mallocs again.
+        # The interpreter's per-value wrapper structs lean on empty
+        # variants hardest (one per value); every Option-style None
+        # rides the same lever. Immortality keeps release/retain free
+        # (the HL_RC_IMMORTAL law the string literals set), and clone
+        # of a payload-less box shares the singleton (a clone of a
+        # value with no payload IS the value).
+        if payloads.len() == 0 {
+            out.push("static " + c_name + " HL_ENUM_IMMORTAL_" + c_name + "_" + vname
+            + " = { HL_RC_IMMORTAL, " + en.name + "__TAG_" + vname + "_" + c_name + " };")
+            out.push("static " + c_name + "* usf_make_" + c_name + "_" + vname + "(" + param_sig + ") {")
+            out.push("    return &HL_ENUM_IMMORTAL_" + c_name + "_" + vname + ";")
+            out.push("}")
+            out.push("")
+            vi3 = vi3 + 1
+            continue
+        }
         out.push("static " + c_name + "* usf_make_" + c_name + "_" + vname + "(" + param_sig + ") {")
         out.push("    " + c_name + "* p = (" + c_name + "*)malloc(sizeof(" + c_name + "));")
         out.push("    if (!p) hl_die(\"out of memory\");")
@@ -401,10 +421,24 @@ fn gen_one_enum_full(ctx: Ctx, c_name: str, en: EnumInfo, targs: list[str]) -> l
         vi3 = vi3 + 1
     }
     # 4. release + cleanup (Stage 8-beta). Only the ACTIVE variant's
-    # payloads are valid to read — dispatch on the tag.
+    # payloads are valid to read — dispatch on the tag. The immortal
+    # skip comes first: a payload-less singleton never reaches 0. The
+    # skip is spelled as a POINTER compare per immortal singleton (and
+    # not just the refcnt test) so a cleanup site gcc can constant-fold
+    # to the singleton is provably on the no-free path — the refcnt
+    # belt-and-braces test stays under it for any other immortal box.
     out.push("static void hl_release_" + c_name + "(void* pv) {")
     out.push("    " + c_name + "* p = (" + c_name + "*)pv;")
     out.push("    if (!p) return;")
+    let mut vi4a: int = 0
+    while vi4a < en.variants.len() {
+        let vname4a: str = en.variants.get(vi4a)
+        if en.payloads.get(vi4a).len() == 0 {
+            out.push("    if (p == &HL_ENUM_IMMORTAL_" + c_name + "_" + vname4a + ") return;")
+        }
+        vi4a = vi4a + 1
+    }
+    out.push("    if (p->refcnt == HL_RC_IMMORTAL) return;")
     out.push("    if (--p->refcnt == 0) {")
     out.push("        switch (p->tag) {")
     let mut vi4: int = 0
@@ -1066,6 +1100,9 @@ fn gen_clone_enum_lines(ctx: Ctx, tt: str) -> list[str] {
     let m: str = c_type_name(tt)
     out.push("// clone(" + tt + ") — deep copy of the active variant's payloads.")
     out.push("static " + m + "* hl_clone_" + m + "(" + m + "* p) {")
+    # An immortal box is a payload-less singleton: sharing it IS the
+    # deep copy (and the memo/enter dance below would only allocate).
+    out.push("    if (p->refcnt == HL_RC_IMMORTAL) return (" + m + "*)hl_retain(p);")
     out.push("    void* memo = hl_clone_memo_get((void*)p);")
     out.push("    if (memo) return (" + m + "*)hl_retain(memo);")
     out.push("    hl_clone_enter();")

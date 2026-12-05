@@ -3331,16 +3331,20 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
     r.push("// free       -> primitive boxes;  hl_str_release -> str;")
     r.push("// hl_list_release / hl_map_release / hl_release_<T> -> containers/user types.")
     r.push("// NULL = arena mode (never release elements — LLVM backend).")
+    # The empty boxed list is LAZY (the inline lists' own law, v1.1.0):
+    # items NULL, cap 0 — the first push allocates through the ladder.
+    # An empty list literal (and every struct default field holding one,
+    # the interpreter's per-value V construction included) then costs
+    # one header malloc instead of header + 8-slot items array.
     r.push("static hl_list* hl_list_new(void (*elem_free)(void*)) {")
     r.push("    hl_list* l = (hl_list*)malloc(sizeof(hl_list));")
     r.push("    if (!l) hl_die(\"out of memory\");")
     r.push("    l->refcnt = 1;")
     r.push("    l->len = 0;")
-    r.push("    l->cap = 8;")
+    r.push("    l->cap = 0;")
     r.push("    l->kind = 0;")
     r.push("    l->elem_free = elem_free;")
-    r.push("    l->items = (void**)malloc((size_t)l->cap * sizeof(void*));")
-    r.push("    if (!l->items) hl_die(\"out of memory\");")
+    r.push("    l->items = NULL;")
     r.push("    return l;")
     r.push("}")
     r.push("")
@@ -3494,7 +3498,10 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
     r.push("")
     r.push("static void hl_list_push(hl_list* l, void* v) {")
     r.push("    if (l->len == l->cap) {")
-    r.push("        size_t new_cap = l->cap * 2;")
+    # The lazy-empty law: cap 0 with items NULL grows to 8 (the inline
+    # lists' own ladder — cap*2 anywhere above it). A bare cap*2 here
+    # would realloc(NULL, 0) and write through a zero-byte buffer.
+    r.push("        size_t new_cap = l->cap ? (size_t)l->cap * 2 : 8;")
     r.push("        // Deep-scan fix (CC7): realloc-on-failure leaks the original")
     r.push("        // buffer. Use a temp so the original is still freeable; the")
     r.push("        // old code reassigned l->items to NULL on failure, losing")

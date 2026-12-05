@@ -108,15 +108,42 @@ enum CV {
     CVSome(Chan[V])
 }
 
+# VP — the V payload box: the container half of a value. A scalar
+# (int/float/bool/unit/str/task/tainted wrapper/cap) carries none —
+# VPNone constructs without touching the allocator (the immortal
+# singleton law), so a scalar V is one malloc, not three. A container
+# (list/map/struct/enum payload) carries its keys/vals pair boxed once.
+enum VP {
+    VPNone,
+    VPPair(list[str], list[V])
+}
+
 struct V {
     k: int,
     i: int,
     f: float,
     s: str,
     var: str,
-    keys: list[str],
-    vals: list[V],
+    vp: VP = VP.VPNone(),
     ch: CV = CV.CVNone
+}
+
+# v_keys(v) / v_vals(v) — the payload accessors. The VPNone branch
+# hands back a fresh empty list (a cold path: nothing reads container
+# fields off a scalar); the VPPair branch shares the stored lists, so
+# every mutation site (the map/list method impls) mutates through them.
+fn v_keys(v: V) -> list[str] {
+    return match v.vp {
+        VP.VPNone => [],
+        VP.VPPair(k, vv) => k
+    }
+}
+
+fn v_vals(v: V) -> list[V] {
+    return match v.vp {
+        VP.VPNone => [],
+        VP.VPPair(k, vv) => vv
+    }
 }
 
 # vch(v) — the channel a VK_CHAN value carries (the unwrap is total
@@ -171,14 +198,14 @@ fn VK_CAP() -> int {
 # v_int(i) — a fresh int value.
 fn v_int(n: int) -> V {
     return V {
-        k: VK_INT(), i: n, f: 0.0, s: "", var: "", keys: [], vals: []
+        k: VK_INT(), i: n, f: 0.0, s: "", var: "", vp: VP.VPNone()
     }
 }
 
 # v_float(f) — a fresh float value.
 fn v_float(x: float) -> V {
     return V {
-        k: VK_FLOAT(), i: 0, f: x, s: "", var: "", keys: [], vals: []
+        k: VK_FLOAT(), i: 0, f: x, s: "", var: "", vp: VP.VPNone()
     }
 }
 
@@ -189,63 +216,65 @@ fn v_bool(b: bool) -> V {
         n = 1
     }
     return V {
-        k: VK_BOOL(), i: n, f: 0.0, s: "", var: "", keys: [], vals: []
+        k: VK_BOOL(), i: n, f: 0.0, s: "", var: "", vp: VP.VPNone()
     }
 }
 
 # v_str(s) — a fresh str (bytes) value.
 fn v_str(s: str) -> V {
     return V {
-        k: VK_STR(), i: 0, f: 0.0, s: s, var: "", keys: [], vals: []
+        k: VK_STR(), i: 0, f: 0.0, s: s, var: "", vp: VP.VPNone()
     }
 }
 
 # v_unit() — the void/None value.
 fn v_unit() -> V {
     return V {
-        k: VK_UNIT(), i: 0, f: 0.0, s: "", var: "", keys: [], vals: []
+        k: VK_UNIT(), i: 0, f: 0.0, s: "", var: "", vp: VP.VPNone()
     }
 }
 
 # v_list(vals) — a list value over a shared host list.
 fn v_list(vals: list[V]) -> V {
     return V {
-        k: VK_LIST(), i: 0, f: 0.0, s: "", var: "", keys: [], vals: vals
+        k: VK_LIST(), i: 0, f: 0.0, s: "", var: "", vp: VP.VPPair([], vals)
     }
 }
 
-# v_map_new() — an empty insertion-ordered map value.
+# v_map_new() — an empty insertion-ordered map value. The payload is
+# a REAL empty pair (not VPNone): map.set grows it in place through
+# the shared lists the accessors hand out.
 fn v_map_new() -> V {
     return V {
-        k: VK_MAP(), i: 0, f: 0.0, s: "", var: "", keys: [], vals: []
+        k: VK_MAP(), i: 0, f: 0.0, s: "", var: "", vp: VP.VPPair([], [])
     }
 }
 
 # v_struct(name, keys, vals) — a struct value.
 fn v_struct(name: str, keys: list[str], vals: list[V]) -> V {
     return V {
-        k: VK_STRUCT(), i: 0, f: 0.0, s: name, var: "", keys: keys, vals: vals
+        k: VK_STRUCT(), i: 0, f: 0.0, s: name, var: "", vp: VP.VPPair(keys, vals)
     }
 }
 
 # v_enum(name, variant, payloads) — an enum value.
 fn v_enum(name: str, variant: str, payloads: list[V]) -> V {
     return V {
-        k: VK_ENUM(), i: 0, f: 0.0, s: name, var: variant, keys: [], vals: payloads
+        k: VK_ENUM(), i: 0, f: 0.0, s: name, var: variant, vp: VP.VPPair([], payloads)
     }
 }
 
 # v_chan(ch) — a channel value (the host channel itself). clone(ch): the Chan retain must be atomic (see vch's note); same +1, race-free.
 fn v_chan(ch: Chan[V]) -> V {
     return V {
-        k: VK_CHAN(), i: 0, f: 0.0, s: "", var: "", keys: [], vals: [], ch: CV.CVSome(clone(ch))
+        k: VK_CHAN(), i: 0, f: 0.0, s: "", var: "", vp: VP.VPNone(), ch: CV.CVSome(clone(ch))
     }
 }
 
 # v_task(idx) — a task handle value (the spawner's table index).
 fn v_task(idx: int) -> V {
     return V {
-        k: VK_TASK(), i: idx, f: 0.0, s: "", var: "", keys: [], vals: []
+        k: VK_TASK(), i: idx, f: 0.0, s: "", var: "", vp: VP.VPNone()
     }
 }
 
@@ -253,14 +282,14 @@ fn v_task(idx: int) -> V {
 fn v_tainted(inner: V) -> V {
     let vals: list[V] = [inner]
     return V {
-        k: VK_TAINTED(), i: 0, f: 0.0, s: "", var: "", keys: [], vals: vals
+        k: VK_TAINTED(), i: 0, f: 0.0, s: "", var: "", vp: VP.VPPair([], vals)
     }
 }
 
 # v_cap(effect) — the capability token wrapper.
 fn v_cap(effect: str) -> V {
     return V {
-        k: VK_CAP(), i: 0, f: 0.0, s: effect, var: "", keys: [], vals: []
+        k: VK_CAP(), i: 0, f: 0.0, s: effect, var: "", vp: VP.VPNone()
     }
 }
 
@@ -586,10 +615,10 @@ fn v_truthy(v: V) -> bool {
         return v.s.len() != 0
     }
     if v.k == VK_LIST() {
-        return v.vals.len() != 0
+        return v_vals(v).len() != 0
     }
     if v.k == VK_MAP() {
-        return v.keys.len() != 0
+        return v_keys(v).len() != 0
     }
     return true
 }
@@ -639,11 +668,11 @@ fn v_to_str(v: V) -> str {
         let out: list[str] = []
         out.push("[")
         let mut i: int = 0
-        while i < v.vals.len() {
+        while i < v_vals(v).len() {
             if i > 0 {
                 out.push(", ")
             }
-            let it: V = v.vals.get(i)
+            let it: V = v_vals(v).get(i)
             if it.k == VK_STR() {
                 out.push("'")
                 out.push(it.s)
@@ -660,14 +689,14 @@ fn v_to_str(v: V) -> str {
         let out: list[str] = []
         out.push("{")
         let mut i: int = 0
-        while i < v.keys.len() {
+        while i < v_keys(v).len() {
             if i > 0 {
                 out.push(", ")
             }
             out.push("'")
-            out.push(v.keys.get(i))
+            out.push(v_keys(v).get(i))
             out.push("': ")
-            let it: V = v.vals.get(i)
+            let it: V = v_vals(v).get(i)
             if it.k == VK_STR() {
                 out.push("'")
                 out.push(it.s)
@@ -685,13 +714,13 @@ fn v_to_str(v: V) -> str {
         out.push(v.s)
         out.push(" {")
         let mut i: int = 0
-        while i < v.keys.len() {
+        while i < v_keys(v).len() {
             if i > 0 {
                 out.push(", ")
             }
-            out.push(v.keys.get(i))
+            out.push(v_keys(v).get(i))
             out.push(": ")
-            let it: V = v.vals.get(i)
+            let it: V = v_vals(v).get(i)
             if it.k == VK_STR() {
                 out.push("'")
                 out.push(it.s)
@@ -705,7 +734,7 @@ fn v_to_str(v: V) -> str {
         return str_join_flat(out)
     }
     if v.k == VK_ENUM() {
-        if v.vals.len() == 0 {
+        if v_vals(v).len() == 0 {
             return v.s + "." + v.var
         }
         let out: list[str] = []
@@ -714,11 +743,11 @@ fn v_to_str(v: V) -> str {
         out.push(v.var)
         out.push("(")
         let mut i: int = 0
-        while i < v.vals.len() {
+        while i < v_vals(v).len() {
             if i > 0 {
                 out.push(", ")
             }
-            let it: V = v.vals.get(i)
+            let it: V = v_vals(v).get(i)
             if it.k == VK_STR() {
                 out.push("'")
                 out.push(it.s)
@@ -931,8 +960,8 @@ fn deep_clone_d(v: V, depth: int) -> V {
     if v.k == VK_LIST() {
         let out: list[V] = []
         let mut i: int = 0
-        while i < v.vals.len() {
-            out.push(deep_clone_d(v.vals.get(i), depth + 1))
+        while i < v_vals(v).len() {
+            out.push(deep_clone_d(v_vals(v).get(i), depth + 1))
             i = i + 1
         }
         return v_list(out)
@@ -941,41 +970,41 @@ fn deep_clone_d(v: V, depth: int) -> V {
         let keys: list[str] = []
         let vals: list[V] = []
         let mut i: int = 0
-        while i < v.keys.len() {
-            keys.push(v.keys.get(i))
-            vals.push(deep_clone_d(v.vals.get(i), depth + 1))
+        while i < v_keys(v).len() {
+            keys.push(v_keys(v).get(i))
+            vals.push(deep_clone_d(v_vals(v).get(i), depth + 1))
             i = i + 1
         }
         return V {
-            k: VK_MAP(), i: 0, f: 0.0, s: "", var: "", keys: keys, vals: vals
+            k: VK_MAP(), i: 0, f: 0.0, s: "", var: "", vp: VP.VPPair(keys, vals)
         }
     }
     if v.k == VK_STRUCT() {
         let keys: list[str] = []
         let vals: list[V] = []
         let mut i: int = 0
-        while i < v.keys.len() {
-            keys.push(v.keys.get(i))
-            vals.push(deep_clone_d(v.vals.get(i), depth + 1))
+        while i < v_keys(v).len() {
+            keys.push(v_keys(v).get(i))
+            vals.push(deep_clone_d(v_vals(v).get(i), depth + 1))
             i = i + 1
         }
         return V {
-            k: VK_STRUCT(), i: 0, f: 0.0, s: v.s, var: "", keys: keys, vals: vals
+            k: VK_STRUCT(), i: 0, f: 0.0, s: v.s, var: "", vp: VP.VPPair(keys, vals)
         }
     }
     if v.k == VK_ENUM() {
         let vals: list[V] = []
         let mut i: int = 0
-        while i < v.vals.len() {
-            vals.push(deep_clone_d(v.vals.get(i), depth + 1))
+        while i < v_vals(v).len() {
+            vals.push(deep_clone_d(v_vals(v).get(i), depth + 1))
             i = i + 1
         }
         return V {
-            k: VK_ENUM(), i: 0, f: 0.0, s: v.s, var: v.var, keys: [], vals: vals
+            k: VK_ENUM(), i: 0, f: 0.0, s: v.s, var: v.var, vp: VP.VPPair([], vals)
         }
     }
     if v.k == VK_TAINTED() {
-        return v_tainted(deep_clone_d(v.vals.get(0), depth + 1))
+        return v_tainted(deep_clone_d(v_vals(v).get(0), depth + 1))
     }
     return v
 }
@@ -1521,7 +1550,7 @@ fn exec_stmt(boot: Boot, env: list[Fr], si: int, cur: str) -> R uses IO, Fs, Pro
         if ri.v.k != VK_LIST() {
             return r_panic("for over non-list", s.line)
         }
-        let lst: list[V] = ri.v.vals
+        let lst: list[V] = v_vals(ri.v)
         let n: int = lst.len()
         let mut i: int = 0
         while i < n {
@@ -1634,11 +1663,11 @@ fn exec_assign(boot: Boot, env: list[Fr], si: int, cur: str) -> R uses IO, Fs, P
             return rb
         }
         if rb.v.k == VK_STRUCT() || rb.v.k == VK_MAP() {
-            let idx: int = map_key_index(rb.v.keys, t.name)
+            let idx: int = map_key_index(v_keys(rb.v), t.name)
             if idx < 0 {
                 return r_panic("struct has no field: " + t.name, s.line)
             }
-            rb.v.vals.set(idx, val)
+            v_vals(rb.v).set(idx, val)
             return r_unit()
         }
         return r_panic("assignment to field of non-struct", s.line)
@@ -1659,10 +1688,10 @@ fn exec_assign(boot: Boot, env: list[Fr], si: int, cur: str) -> R uses IO, Fs, P
             return r_panic("array index not int", s.line)
         }
         let ix: int = ri.v.i
-        if ix < 0 || ix >= rb2.v.vals.len() {
+        if ix < 0 || ix >= v_vals(rb2.v).len() {
             return r_panic("array access out of bounds", s.line)
         }
-        rb2.v.vals.set(ix, val)
+        v_vals(rb2.v).set(ix, val)
         return r_unit()
     }
     return r_panic("invalid lvalue", s.line)
@@ -1724,10 +1753,10 @@ fn eval_expr(boot: Boot, env: list[Fr], ei: int, cur: str) -> R uses IO, Fs, Pro
             return r_panic("array index not int", e.line)
         }
         let ix: int = ri.v.i
-        if ix < 0 || ix >= rt.v.vals.len() {
+        if ix < 0 || ix >= v_vals(rt.v).len() {
             return r_panic("array access out of bounds", e.line)
         }
-        return r_ok(rt.v.vals.get(ix))
+        return r_ok(v_vals(rt.v).get(ix))
     }
     if k == "field" {
         let rt: R = eval_expr(boot, env, e.left, cur)
@@ -1735,11 +1764,11 @@ fn eval_expr(boot: Boot, env: list[Fr], ei: int, cur: str) -> R uses IO, Fs, Pro
             return rt
         }
         if rt.v.k == VK_STRUCT() || rt.v.k == VK_MAP() {
-            let idx: int = map_key_index(rt.v.keys, e.name)
+            let idx: int = map_key_index(v_keys(rt.v), e.name)
             if idx < 0 {
                 return r_panic("struct has no field: " + e.name, e.line)
             }
-            return r_ok(rt.v.vals.get(idx))
+            return r_ok(v_vals(rt.v).get(idx))
         }
         return r_panic("field access on non-struct", e.line)
     }
@@ -1976,7 +2005,7 @@ fn eval_match(boot: Boot, env: list[Fr], ei: int, cur: str) -> R uses IO, Fs, Pr
     }
     let s_enum: str = rs.v.s
     let s_var: str = rs.v.var
-    let s_data: list[V] = rs.v.vals
+    let s_data: list[V] = v_vals(rs.v)
     let mut ai: int = 0
     while ai < e.args.len() {
         let arm: MatchArm = boot.ctx.match_arms.get(e.args.get(ai))
@@ -2018,10 +2047,10 @@ fn eval_qmark(boot: Boot, env: list[Fr], ei: int, cur: str) -> R uses IO, Fs, Pr
         return r_panic("? on non-enum value", e.line)
     }
     if rv.v.var == e.ok_variant {
-        if rv.v.vals.len() != 1 {
+        if v_vals(rv.v).len() != 1 {
             return r_panic("? operator: success variant must have exactly one payload", e.line)
         }
-        return r_ok(rv.v.vals.get(0))
+        return r_ok(v_vals(rv.v).get(0))
     }
     if rv.v.var == e.err_variant {
         return r_return(rv.v)
@@ -2129,13 +2158,13 @@ fn call_fn_inner(boot: Boot, key: str, args: list[V]) -> R uses IO, Fs, Proc, Co
         let rb: R = exec_stmts(boot, env, f.body, key)
         if rb.flow == FL_TAIL() {
             if rb.msg == key {
-                call_args = rb.v.vals
+                call_args = v_vals(rb.v)
                 go = true
                 continue
             }
             # Defensive: only self-calls produce FL_TAIL (the checker
             # verified); a foreign key degrades to a normal call.
-            return call_fn(boot, rb.msg, rb.v.vals)
+            return call_fn(boot, rb.msg, v_vals(rb.v))
         }
         if rb.flow == FL_RETURN() {
             if f.ret_pred != "" {
@@ -2683,10 +2712,10 @@ fn builtin(boot: Boot, name: str, args: list[V], arg_nodes: list[int], line: int
             return r_ok(v_int(v.s.len()))
         }
         if v.k == VK_LIST() {
-            return r_ok(v_int(v.vals.len()))
+            return r_ok(v_int(v_vals(v).len()))
         }
         if v.k == VK_MAP() {
-            return r_ok(v_int(v.keys.len()))
+            return r_ok(v_int(v_keys(v).len()))
         }
         return r_panic("len() expects str, list or map", line)
     }
@@ -2727,8 +2756,8 @@ fn builtin(boot: Boot, name: str, args: list[V], arg_nodes: list[int], line: int
         }
         let parts: list[str] = []
         let mut i: int = 0
-        while i < parts_v.vals.len() {
-            parts.push(parts_v.vals.get(i).s)
+        while i < v_vals(parts_v).len() {
+            parts.push(v_vals(parts_v).get(i).s)
             i = i + 1
         }
         return r_ok(v_str(join(parts, args.get(1).s)))
@@ -2872,8 +2901,8 @@ fn builtin(boot: Boot, name: str, args: list[V], arg_nodes: list[int], line: int
     if name == "tainted_args" {
         let out: list[V] = []
         let mut i: int = 0
-        while i < boot.argv.vals.len() {
-            out.push(v_tainted(boot.argv.vals.get(i)))
+        while i < v_vals(boot.argv).len() {
+            out.push(v_tainted(v_vals(boot.argv).get(i)))
             i = i + 1
         }
         return r_ok(v_list(out))
@@ -2896,7 +2925,7 @@ fn builtin(boot: Boot, name: str, args: list[V], arg_nodes: list[int], line: int
         if v.k != VK_TAINTED() {
             return r_panic("taint_unwrap: expected tainted[T] wrapper, got a non-tainted value (got " + v_type_name(v) + ")", line)
         }
-        return r_ok(v.vals.get(0))
+        return r_ok(v_vals(v).get(0))
     }
     if name == "rand_int" {
         if args.get(0).i <= 0 {
@@ -2952,8 +2981,8 @@ fn builtin(boot: Boot, name: str, args: list[V], arg_nodes: list[int], line: int
         let argv2: list[str] = []
         let lv: V = args.get(1)
         let mut i: int = 0
-        while i < lv.vals.len() {
-            argv2.push(lv.vals.get(i).s)
+        while i < v_vals(lv).len() {
+            argv2.push(v_vals(lv).get(i).s)
             i = i + 1
         }
         return r_ok(v_int(proc_spawn(args.get(0).s, argv2, args.get(2).i, args.get(3).i, args.get(4).i)))
@@ -3099,8 +3128,8 @@ fn builtin(boot: Boot, name: str, args: list[V], arg_nodes: list[int], line: int
         }
         let chans: list[Chan[V]] = []
         let mut i: int = 0
-        while i < lv.vals.len() {
-            let c: V = lv.vals.get(i)
+        while i < v_vals(lv).len() {
+            let c: V = v_vals(lv).get(i)
             if c.k != VK_CHAN() {
                 return r_panic("select() expects a list of channels", line)
             }
@@ -3267,16 +3296,16 @@ fn builtin_method(boot: Boot, op: str, t: V, args: list[V], arg_nodes: list[int]
         return r_ok(v_int(t.s.byte_at(args.get(0).i)))
     }
     if op == "list.get" {
-        if args.get(0).i < 0 || args.get(0).i >= t.vals.len() {
+        if args.get(0).i < 0 || args.get(0).i >= v_vals(t).len() {
             return r_panic("array access out of bounds", line)
         }
-        return r_ok(t.vals.get(args.get(0).i))
+        return r_ok(v_vals(t).get(args.get(0).i))
     }
     if op == "list.len" {
-        return r_ok(v_int(t.vals.len()))
+        return r_ok(v_int(v_vals(t).len()))
     }
     if op == "list.push" {
-        t.vals.push(args.get(0))
+        v_vals(t).push(args.get(0))
         return r_unit()
     }
     if op == "str.slice" {
@@ -3291,28 +3320,28 @@ fn builtin_method(boot: Boot, op: str, t: V, args: list[V], arg_nodes: list[int]
         return r_ok(v_int(t.s.len()))
     }
     if op == "map.get_or" {
-        let idx: int = map_key_index(t.keys, args.get(0).s)
+        let idx: int = map_key_index(v_keys(t), args.get(0).s)
         if idx < 0 {
             return r_ok(args.get(1))
         }
-        return r_ok(t.vals.get(idx))
+        return r_ok(v_vals(t).get(idx))
     }
     if op == "str.starts_with" {
         return r_ok(v_bool(t.s.starts_with(args.get(0).s)))
     }
     if op == "map.has" {
-        return r_ok(v_bool(map_key_index(t.keys, args.get(0).s) >= 0))
+        return r_ok(v_bool(map_key_index(v_keys(t), args.get(0).s) >= 0))
     }
     if op == "int.to_str" {
         return r_ok(v_str(t.i.to_str()))
     }
     if op == "map.set" {
-        let idx: int = map_key_index(t.keys, args.get(0).s)
+        let idx: int = map_key_index(v_keys(t), args.get(0).s)
         if idx < 0 {
-            t.keys.push(args.get(0).s)
-            t.vals.push(args.get(1))
+            v_keys(t).push(args.get(0).s)
+            v_vals(t).push(args.get(1))
         } else {
-            t.vals.set(idx, args.get(1))
+            v_vals(t).set(idx, args.get(1))
         }
         return r_unit()
     }
@@ -3335,17 +3364,17 @@ fn builtin_method(boot: Boot, op: str, t: V, args: list[V], arg_nodes: list[int]
     if op == "map.keys" {
         let out: list[V] = []
         let mut i: int = 0
-        while i < t.keys.len() {
-            out.push(v_str(t.keys.get(i)))
+        while i < v_keys(t).len() {
+            out.push(v_str(v_keys(t).get(i)))
             i = i + 1
         }
         return r_ok(v_list(out))
     }
     if op == "list.pop" {
-        if t.vals.len() == 0 {
+        if v_vals(t).len() == 0 {
             return r_panic("pop from empty list", line)
         }
-        return r_ok(t.vals.pop())
+        return r_ok(v_vals(t).pop())
     }
     if op == "str.find" {
         return r_ok(v_int(t.s.find(args.get(0).s)))
@@ -3372,14 +3401,14 @@ fn builtin_method(boot: Boot, op: str, t: V, args: list[V], arg_nodes: list[int]
         return r_ok(v_int(t.i))
     }
     if op == "list.set" {
-        if args.get(0).i < 0 || args.get(0).i >= t.vals.len() {
+        if args.get(0).i < 0 || args.get(0).i >= v_vals(t).len() {
             return r_panic("array access out of bounds", line)
         }
-        t.vals.set(args.get(0).i, args.get(1))
+        v_vals(t).set(args.get(0).i, args.get(1))
         return r_unit()
     }
     if op == "map.len" {
-        return r_ok(v_int(t.keys.len()))
+        return r_ok(v_int(v_keys(t).len()))
     }
     if op == "str.to_float" {
         return str_to_float(t.s, line)
@@ -4506,17 +4535,17 @@ fn hb_value_kind(v: V) -> str {
         return "a " + v.s + "." + v.var + " enum value"
     }
     if v.k == VK_STRUCT() || v.k == VK_MAP() {
-        if v.k == VK_STRUCT() && v.keys.len() == 2
-        && v.keys.get(0) == "name" && v.keys.get(1) == "row" {
+        if v.k == VK_STRUCT() && v_keys(v).len() == 2
+        && v_keys(v).get(0) == "name" && v_keys(v).get(1) == "row" {
             return "a TestCase value"
         }
         let mut ks: str = ""
         let mut i: int = 0
-        while i < v.keys.len() && i < 4 {
+        while i < v_keys(v).len() && i < 4 {
             if i > 0 {
                 ks = ks + ", "
             }
-            ks = ks + v.keys.get(i)
+            ks = ks + v_keys(v).get(i)
             i = i + 1
         }
         return "a struct value {" + ks + "}"
@@ -4554,9 +4583,9 @@ fn hb_case_name_ok(s: str) -> bool {
 # key is absent; callers validate the shape first).
 fn hb_struct_field(v: V, key: str) -> V {
     let mut i: int = 0
-    while i < v.keys.len() {
-        if v.keys.get(i) == key {
-            return v.vals.get(i)
+    while i < v_keys(v).len() {
+        if v_keys(v).get(i) == key {
+            return v_vals(v).get(i)
         }
         i = i + 1
     }
@@ -4569,17 +4598,17 @@ fn hb_is_testcase(v: V) -> bool {
     if v.k != VK_STRUCT() {
         return false
     }
-    if v.keys.len() != 2 {
+    if v_keys(v).len() != 2 {
         return false
     }
     let mut has_name: bool = false
     let mut has_row: bool = false
     let mut i: int = 0
-    while i < v.keys.len() {
-        if v.keys.get(i) == "name" {
+    while i < v_keys(v).len() {
+        if v_keys(v).get(i) == "name" {
             has_name = true
         }
-        if v.keys.get(i) == "row" {
+        if v_keys(v).get(i) == "row" {
             has_row = true
         }
         i = i + 1
@@ -4608,7 +4637,7 @@ fn hb_run_table_probe(path: str, cases_fn: str) -> int uses IO, Fs, Proc, Conc, 
         eprint("__HLTEST_TABLE__:case table '" + cases_fn + "' returned " + hb_value_kind(t.v) + ", expected a list[std.test.TestCase[...]]\n")
         return 1
     }
-    let rows: list[V] = t.v.vals
+    let rows: list[V] = v_vals(t.v)
     let mut seen: list[str] = []
     let mut idx: int = 0
     let mut tsv: str = ""
@@ -4664,15 +4693,15 @@ fn hb_run_test_fn(path: str, tname: str, table_fn: str, row_index: int) -> int u
         let mut bad: str = ""
         if t.flow == FL_PANIC() {
             bad = "case table '" + table_fn + "' panicked: " + t.msg
-        } else if t.v.k != VK_LIST() || row_index >= t.v.vals.len()
-        || !hb_is_testcase(t.v.vals.get(row_index)) {
+        } else if t.v.k != VK_LIST() || row_index >= v_vals(t.v).len()
+        || !hb_is_testcase(v_vals(t.v).get(row_index)) {
             bad = "case table '" + table_fn + "' did not yield row " + row_index.to_str() + " on re-run - a case table must be deterministic"
         }
         if bad != "" {
             eprint("__HLTEST_PANIC__:" + bad + "\n")
             return 1
         }
-        targs.push(hb_struct_field(t.v.vals.get(row_index), "row"))
+        targs.push(hb_struct_field(v_vals(t.v).get(row_index), "row"))
     }
     let r: R = call_fn(boot2, tname, targs)
     if r.flow == FL_PANIC() {
