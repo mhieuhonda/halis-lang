@@ -84,9 +84,38 @@ fn echo_client_raw(port: int) -> str uses Net {
     return echo
 }
 
+# lane_port(base) — base offset by the suite driver's gate index when
+# it exports one (HL_TEST_GATE_IDX). The driver runs whole gates in
+# parallel lanes now, and this corpus runs in several gates at once —
+# each gate's window is its own, so two lanes never fight over one
+# listener. Standalone runs (no var) get the historical fixed port, and
+# the interpreter and the native run of the SAME gate read the same
+# var, so their outputs stay byte-identical, the way the differential
+# law demands.
+fn lane_port(base: int) -> int uses Proc {
+    if !env_has("HL_TEST_GATE_IDX") {
+        return base
+    }
+    let idx: str = env_get("HL_TEST_GATE_IDX")
+    let mut v: int = 0
+    let mut i: int = 0
+    while i < idx.len() {
+        let c: int = idx.byte_at(i)
+        if c < 48 || c > 57 {
+            break
+        }
+        v = v * 10 + (c - 48)
+        i = i + 1
+    }
+    if v > 64 {
+        v = 64
+    }
+    return base + v * 111
+}
+
 # test_tcp_raw() — orchestrate: spawn the server, run the client, verify.
-fn test_tcp_raw() -> int uses IO, Net, Conc, Clock {
-    let port: int = 18037
+fn test_tcp_raw() -> int uses IO, Net, Conc, Clock, Proc {
+    let port: int = lane_port(18037)
     let server_task: Task[int] = spawn(echo_server_raw, port)
     # Tiny sleep would be ideal here, but Stage 37 has no sleep builtin.
     # Instead we just attempt the connect — the server's accept will
@@ -145,8 +174,8 @@ fn echo_client_std(port: int) -> str uses Net {
 }
 
 # test_tcp_std() — orchestrate the stdlib echo.
-fn test_tcp_std() -> int uses IO, Net, Conc, Clock {
-    let port: int = 18038
+fn test_tcp_std() -> int uses IO, Net, Conc, Clock, Proc {
+    let port: int = lane_port(18038)
     let server_task: Task[int] = spawn(echo_server_std, port)
     # Deep-scan-20: same retry/backoff fix as test_tcp_raw — the old
     # busy-loop starved the just-spawned server thread under CPU
@@ -264,7 +293,7 @@ fn _unused_tls_get() -> str uses Net {
 # non-zero on failure. The first non-zero return short-circuits.
 # ============================================================================
 
-fn main() -> int uses IO, Net, Conc {
+fn main() -> int uses IO, Net, Conc, Proc {
     if test_dns_localhost() != 0 { return 1 }
     if test_tcp_raw() != 0 { return 2 }
     if test_tcp_std() != 0 { return 3 }

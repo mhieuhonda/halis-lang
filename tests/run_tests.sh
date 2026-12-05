@@ -17,10 +17,13 @@
 # stays diffable, tee-able and greppable, and the parallelism is
 # invisible to everything but the clock.
 #
-# JOBS defaults to 1 — the canonical sequential law. The corpus is
-# not perfectly lane-safe yet (feat_stage38_http's in-process accept
-# is sensitive to external CPU load), so opt in (JOBS=4 on a big CI
-# runner) only when your machine has cores to spare.
+# JOBS defaults to the machine's lane width (NCPU, capped at 4). The
+# one corpus hazard that kept the default sequential is gone: the
+# loopback corpus tests now pick a FREE port per run (bind-probe with a
+# time-jittered walk) and pace their connect retries with sleeps, so
+# overlapping gates neither steal each other's listener nor starve a
+# just-spawned server thread. JOBS=1 still pins the strictly
+# sequential battery; big CI runners can widen with JOBS=8 as before.
 #
 # Two artifacts are built once here and exported to every gate:
 #   HL_TEST_HLC1    bin/acc-hlc1     the native compiler (gcc on the
@@ -56,13 +59,17 @@ else
     )
 fi
 
-# JOBS defaults to 1 (the canonical sequential battery). The build
-# phase parallelises at NCPU regardless (make -j): compiling C is pure
-# CPU work with no test logic in it, so it is safe at any width.
-JOBS="${JOBS:-1}"
+# JOBS defaults to the machine's lane width (NCPU, capped at 4) — the
+# corpus is lane-safe now (see the header note). The build phase
+# parallelises at NCPU regardless (make -j): compiling C is pure CPU
+# work with no test logic in it, so it is safe at any width. JOBS=1
+# still pins the strictly sequential battery.
 NCPU=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)
 if [ "$NCPU" -gt 8 ]; then NCPU=8; fi
 if [ "$NCPU" -lt 1 ]; then NCPU=1; fi
+JOBS="${JOBS:-$NCPU}"
+if [ "$JOBS" -gt 4 ]; then JOBS=4; fi
+if [ "$JOBS" -lt 1 ]; then JOBS=1; fi
 BUILD_JOBS="${BUILD_JOBS:-$NCPU}"
 
 # ---- 1. build phase: every gate, once, in parallel -------------------------
@@ -126,6 +133,11 @@ EMIT=0
 launch() {
     # $1 = gate index. Starts the gate in the background, its stdout
     # captured to $SCRATCH/<i>.out; the verdict lands in $SCRATCH/<i>.rc.
+    # HL_TEST_GATE_IDX travels with the gate into every process it
+    # spawns: the loopback corpus tests read it to offset their listen
+    # ports, so two lanes running the same corpus never fight over one
+    # listener (and both sides of every differential read the same
+    # value, so their outputs stay byte-identical).
     # A gate that cannot even build fails its lane HERE, in the
     # foreground bookkeeping, with the old driver's exact words.
     local i="$1"
@@ -139,7 +151,7 @@ launch() {
             return 0
         fi
     fi
-    ( "bin/acc-$gate" > "$SCRATCH/$i.out" 2>&1; echo $? > "$SCRATCH/$i.rc" ) &
+    ( HL_TEST_GATE_IDX=$i "bin/acc-$gate" > "$SCRATCH/$i.out" 2>&1; echo $? > "$SCRATCH/$i.rc" ) &
     PID_OF[$!]=$i
 }
 

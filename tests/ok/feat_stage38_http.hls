@@ -277,6 +277,35 @@ fn http_server_task(port: int) -> int uses IO, Net {
     return http_serve("127.0.0.1", port, 1)
 }
 
+# lane_port(base) — base offset by the suite driver's gate index when
+# it exports one (HL_TEST_GATE_IDX). The driver runs whole gates in
+# parallel lanes now, and this corpus runs in several gates at once —
+# each gate's window is its own, so two lanes never fight over one
+# listener. Standalone runs (no var) get the historical fixed port, and
+# the interpreter and the native run of the SAME gate read the same
+# var, so their printed ports — and their whole outputs — stay
+# byte-identical, the way the differential law demands.
+fn lane_port(base: int) -> int uses Proc {
+    if !env_has("HL_TEST_GATE_IDX") {
+        return base
+    }
+    let idx: str = env_get("HL_TEST_GATE_IDX")
+    let mut v: int = 0
+    let mut i: int = 0
+    while i < idx.len() {
+        let c: int = idx.byte_at(i)
+        if c < 48 || c > 57 {
+            break
+        }
+        v = v * 10 + (c - 48)
+        i = i + 1
+    }
+    if v > 64 {
+        v = 64
+    }
+    return base + v * 111
+}
+
 # test_http_get_serve() — spawn the server, call http_get, verify the
 # response. The server's default handler returns:
 #   200 OK
@@ -284,12 +313,16 @@ fn http_server_task(port: int) -> int uses IO, Net {
 #   method=GET
 #   path=/
 #   ...
-fn test_http_get_serve() -> int uses IO, Net, Conc {
-    let port: int = 19080
+fn test_http_get_serve() -> int uses IO, Net, Conc, Clock, Proc {
+    let port: int = lane_port(19080)
     let server_task: Task[int] = spawn(http_server_task, port)
 
-    # Retry the http_get a few times — the server may not have called
-    # listen() yet when we first try.
+    # Retry the http_get with a 10ms pause per round — the server may
+    # not have called listen() yet when we first try, and a tight busy
+    # loop burns all 50 attempts in a few milliseconds, before the
+    # just-spawned server thread can reach listen() under CPU
+    # contention (the same starvation the stage-37 echo tests hit in
+    # deep-scan-20). 50 paced rounds span half a second.
     let mut resp_body: str = ""
     let mut attempts: int = 0
     while attempts < 50 {
@@ -301,6 +334,7 @@ fn test_http_get_serve() -> int uses IO, Net, Conc {
                 break
             }
         }
+        thread_sleep_ms(10)
         attempts = attempts + 1
     }
     let _rc: int = server_task.join()
@@ -356,7 +390,7 @@ fn test_parse_errors() -> int uses IO {
 # Main — run all sections in order.
 # ============================================================================
 
-fn main() -> int uses IO, Net, Conc {
+fn main() -> int uses IO, Net, Conc, Clock, Proc {
     if test_status_text() != 0 { return 1 }
     if test_parse_request() != 0 { return 2 }
     if test_parse_request_with_body() != 0 { return 3 }

@@ -242,9 +242,24 @@ fn lex(ctx: Ctx) -> void {
                     if ch < 32 {
                         lex_err("string contains invalid control character", ln, col)
                     }
-                    parts.push(src.slice(i, i + 1))
-                    col = col + 1
+                    # Run-scan: take the whole plain run in ONE slice. The
+                    # old loop pushed one 1-byte string per byte — a
+                    # 60-byte runtime template line paid 60 header+data
+                    # allocs and 60 list pushes before the join; this
+                    # takes the run wholesale (escapes still cut it up,
+                    # and the control-char and closing-quote bytes stop
+                    # it, so every token value is byte-identical).
+                    let rs: int = i
                     i = i + 1
+                    while i < n {
+                        let rc: int = src.byte_at(i)
+                        if rc == 34 || rc == 92 || rc < 32 {
+                            break
+                        }
+                        i = i + 1
+                    }
+                    parts.push(src.slice(rs, i))
+                    col = col + (i - rs)
                 }
             }
             if !closed {
@@ -252,13 +267,20 @@ fn lex(ctx: Ctx) -> void {
             }
             ctx.toks.push(mk_tok("str", join(parts, ""), ln, cl))
         } else {
-            # operator / symbol — try two-char first
-            let mut two: str = ""
+            # operator / symbol — try two-char first. Byte compares, not
+            # a two-byte slice + eight string equalities: a slice cost a
+            # fresh header+data alloc, and EVERY single-char symbol token
+            # (paren, brace, comma, dot) paid it on its way to failing all
+            # eight two-char matches. i+2 <= n is byte_at(i+1)'s bound;
+            # c2 = -1 is the no-second-byte sentinel.
+            let mut c2: int = -1
             if i + 2 <= n {
-                two = src.slice(i, i + 2)
+                c2 = src.byte_at(i + 1)
             }
-            if two == "->" || two == "==" || two == "!=" || two == "<=" || two == ">=" || two == "&&" || two == "||" || two == "=>" {
-                ctx.toks.push(mk_tok("sym", two, line, col))
+            if (c == 45 && c2 == 62) || (c == 61 && c2 == 61) || (c == 33 && c2 == 61)
+            || (c == 60 && c2 == 61) || (c == 62 && c2 == 61) || (c == 38 && c2 == 38)
+            || (c == 124 && c2 == 124) || (c == 61 && c2 == 62) {
+                ctx.toks.push(mk_tok("sym", src.slice(i, i + 2), line, col))
                 i = i + 2
                 col = col + 2
             } else if c == 40 || c == 41 || c == 123 || c == 125 || c == 91 || c == 93 || c == 44 || c == 58 || c == 46 || c == 60 || c == 62 || c == 43 || c == 45 || c == 42 || c == 47 || c == 37 || c == 33 || c == 61 || c == 63 {

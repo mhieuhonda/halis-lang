@@ -893,30 +893,42 @@ fn new_ctx(src: str) -> Ctx {
 # the O(n) hl_str_join runtime helper (single allocation, one copy per
 # element). All former call sites resolve to the builtin unchanged.
 
+# is_keyword: gated by length first. The old flat chain str-eq'd against
+# up to 25 words for every identifier — the length gate cuts it to one
+# int compare and at most six string equalities, and keeps the word set
+# byte-identical (each bucket lists exactly the same words as before).
 fn is_keyword(w: str) -> bool {
-    return w == "fn" || w == "let" || w == "mut" || w == "return" || w == "if"
-    || w == "else" || w == "while" || w == "for" || w == "in"
-    || w == "break" || w == "continue" || w == "struct" || w == "impl"
-    || w == "import" || w == "uses" || w == "true" || w == "false"
-    || w == "enum" || w == "match" || w == "pure"
+    let n: int = w.len()
+    if n == 2 {
+        return w == "fn" || w == "if" || w == "in"
+    }
+    if n == 3 {
+        return w == "let" || w == "mut" || w == "for" || w == "asm"
+    }
+    if n == 4 {
+        return w == "else" || w == "uses" || w == "true" || w == "enum"
+        || w == "pure" || w == "impl"
+    }
+    if n == 5 {
+        return w == "while" || w == "break" || w == "false" || w == "match"
+        # Stage 98 (v0.117.0-alpha): `where` — refinement-type predicate
+        # clause (`x: int where self > 0`). Reserved for parity with the
+        # boot lexer.
+        || w == "where"
+    }
+    if n == 6 {
         # Stage 15-beta: `extern` keyword for `extern "C" { ... }` blocks.
-        # Previously hlc.hls did not recognise `extern` as a keyword, so
-        # programs using FFI would fail to parse. This closed the last
-        # remaining-work gap of the FFI stage.
-    || w == "extern"
         # Stage 17 (v0.28.0-alpha): contract clauses — `requires` /
-        # `ensures` on functions. The words only appeared in comments
-        # before, so reserving them breaks nothing.
-    || w == "requires" || w == "ensures"
-        # Stage 27 (v0.50.0-alpha): `asm` keyword — the inline-assembly
-        # statement `asm!("...", in(reg) x, out(reg) y, ...)`. Reserved
-        # for parity with the boot lexer; grep showed no production use.
-    || w == "asm"
-        # Stage 98 (v0.117.0-alpha): `where` — refinement-type
-        # predicate clause (`x: int where self > 0`). Reserved for
-        # parity with the boot lexer; grep showed the word only in
-        # comments.
-    || w == "where"
+        # `ensures` on functions (both reserved words, no production use).
+        return w == "return" || w == "struct" || w == "import" || w == "extern"
+    }
+    if n == 7 {
+        return w == "ensures"
+    }
+    if n == 8 {
+        return w == "requires" || w == "continue"
+    }
+    return false
 }
 
 fn is_ident_start(c: int) -> bool {
@@ -945,6 +957,21 @@ fn list_slice_from(xs: list[str], start: int) -> list[str] {
 
 # Strip underscores from numbers: "1_000" -> "1000"
 fn filter_us(s: str) -> str {
+    # Fast path: almost every numeric literal has no underscore. Scan
+    # for one first and hand the literal text through untouched — the
+    # old path built a per-byte list and joined it even when the copy
+    # was the identity.
+    let mut i: int = 0
+    while i < s.len() {
+        if s.byte_at(i) == 95 {
+            return filter_us_slow(s)
+        }
+        i = i + 1
+    }
+    return s
+}
+
+fn filter_us_slow(s: str) -> str {
     let parts: list[str] = []
     let mut i: int = 0
     while i < s.len() {

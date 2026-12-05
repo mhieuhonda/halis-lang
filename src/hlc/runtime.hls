@@ -1531,14 +1531,19 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
     # NULL means "arena mode": the container never releases its items (used
     # by the LLVM backend, which is still arena-based).
     r.push("typedef struct { int64_t refcnt; int64_t len; char* data; int64_t cap; } hl_str;")
-    # cap: the allocation slack behind data, in bytes. 0 means
-    # "exact" — the object came from a path that sized the buffer to len
-    # (slices, from_c, the immortal literals, whose positional initialisers
-    # zero the tail). concat is the only writer: when the left operand is
-    # uniquely owned it appends into the slack, growing geometrically, so
-    # the `s = s + x` builder shape stops paying a fresh alloc + full-prefix
-    # copy per round. len stays the truth; cap is a hint only consumers of
-    # that one growth path read.
+    # cap: the allocation slack behind data, in bytes. -1 means the
+    # bytes are INLINE — one malloc carries the header and the buffer
+    # (data points just past the header), and release frees the object
+    # alone. 0 means "exact" — the object came from a path that sized
+    # the buffer to len (the immortal literals, whose positional
+    # initialisers zero the tail). >= 1 is the grown case: concat moved
+    # the bytes to their own block and cap is that block's slack.
+    # concat is the only writer: when the left operand is uniquely
+    # owned it appends into the slack (leaving the inline block for a
+    # sized one on the first grow), growing geometrically, so the
+    # `s = s + x` builder shape stops paying a fresh alloc + full-prefix
+    # copy per round. len stays the truth; cap is a hint only consumers
+    # of that one growth path read.
     # The kind tag (v1.1.0): 0 = boxed/pointer elements (the original
     # model — every element is a heap box or an object the refcount
     # walks), 1/2/3 = int64/float/bool values stored INLINE in one
@@ -2986,13 +2991,20 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
     r.push("    // causing malloc to fail (DoS) or — on systems with a")
     r.push("    // permissive overcommit — succeed with a huge buffer.")
     r.push("    if (len < 0) hl_die(\"hl_str_alloc: negative length\");")
-    r.push("    hl_str* s = (hl_str*)malloc(sizeof(hl_str));")
+    # One malloc carries the header AND the bytes (cap -1: data is
+    # inline, pointing just past the header). The two-malloc object
+    # doubled the allocator traffic of every slice, every to_str and
+    # every join in every program — the measured self-compile alone
+    # dropped ~2.2x on this one change, with byte-identical emission.
+    # concat moves an inline buffer to its own block on the first
+    # grow (see the growth variants below); release consults cap to
+    # know which shape it is freeing.
+    r.push("    hl_str* s = (hl_str*)malloc(sizeof(hl_str) + (size_t)len + 1);")
     r.push("    if (!s) hl_die(\"out of memory\");")
     r.push("    s->refcnt = 1;")
     r.push("    s->len = len;")
-    r.push("    s->cap = 0;")
-    r.push("    s->data = (char*)malloc((size_t)len + 1);")
-    r.push("    if (!s->data) hl_die(\"out of memory\");")
+    r.push("    s->cap = -1;")
+    r.push("    s->data = (char*)(s + 1);")
     r.push("    s->data[len] = 0;")
     r.push("    return s;")
     r.push("}")
@@ -3004,7 +3016,7 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
     # what keeps free() away from .rodata-backed data and keeps the
     # header unwritten when a shared literal is released.
     r.push("    if (s->refcnt == HL_RC_IMMORTAL) return;")
-    r.push("    if (--s->refcnt == 0) { free(s->data); free(s); }")
+    r.push("    if (--s->refcnt == 0) { if (s->cap >= 0) free(s->data); free(s); }")
     r.push("}")
     r.push("static void hl_cleanup_str(hl_str** p) { hl_str_release(*p); }")
     r.push("")
@@ -3041,10 +3053,16 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
     r.push("    if (a != b && a->refcnt == 1) {")
     r.push("        int64_t nlen = a->len + b->len;")
     r.push("        if (nlen >= 0) {")
-    r.push("            if (nlen > a->cap) {")
+    r.push("            if (nlen > a->cap && nlen > a->len) {")
     r.push("                int64_t ncap = nlen;")
     r.push("                if (nlen < (INT64_MAX >> 2)) ncap = nlen + (nlen >> 1) + 16;")
-    r.push("                char* nd = (char*)realloc(a->data, (size_t)ncap + 1);")
+    r.push("                char* nd;")
+    r.push("                if (a->cap < 0) {")
+    r.push("                    nd = (char*)malloc((size_t)ncap + 1);")
+    r.push("                    if (nd) memcpy(nd, a->data, (size_t)a->len);")
+    r.push("                } else {")
+    r.push("                    nd = (char*)realloc(a->data, (size_t)ncap + 1);")
+    r.push("                }")
     r.push("                if (!nd) hl_die(\"out of memory\");")
     r.push("                a->data = nd;")
     r.push("                a->cap = ncap;")
@@ -3066,10 +3084,16 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
     r.push("    if (a != b && a->refcnt == 1) {")
     r.push("        int64_t nlen = a->len + b->len;")
     r.push("        if (nlen >= 0) {")
-    r.push("            if (nlen > a->cap) {")
+    r.push("            if (nlen > a->cap && nlen > a->len) {")
     r.push("                int64_t ncap = nlen;")
     r.push("                if (nlen < (INT64_MAX >> 2)) ncap = nlen + (nlen >> 1) + 16;")
-    r.push("                char* nd = (char*)realloc(a->data, (size_t)ncap + 1);")
+    r.push("                char* nd;")
+    r.push("                if (a->cap < 0) {")
+    r.push("                    nd = (char*)malloc((size_t)ncap + 1);")
+    r.push("                    if (nd) memcpy(nd, a->data, (size_t)a->len);")
+    r.push("                } else {")
+    r.push("                    nd = (char*)realloc(a->data, (size_t)ncap + 1);")
+    r.push("                }")
     r.push("                if (!nd) hl_die(\"out of memory\");")
     r.push("                a->data = nd;")
     r.push("                a->cap = ncap;")
@@ -3613,16 +3637,22 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
     r.push("// hl_map_new: val_free describes how to release one value. The map")
     r.push("// owns one retain per key and one retain (or box) per value.")
     r.push("static hl_map* hl_map_new(void (*val_free)(void*)) {")
+    # The empty map is LAZY: slots/vals/order stay NULL and cap 0 —
+    # the first set grows to 16. The old eager 4-malloc map made an
+    # empty map the most expensive object in the language: the
+    # compiler's own tables (scopes, facts, memos) create maps by the
+    # tens of thousands, most of them empty or one-entry, and paid
+    # calloc(16 slots) + two mallocs each. borrow short-circuits an
+    # empty table; release's loop and frees are all no-ops at cap 0.
     r.push("    hl_map* m = (hl_map*)malloc(sizeof(hl_map));")
     r.push("    if (!m) hl_die(\"out of memory\");")
     r.push("    m->refcnt = 1;")
     r.push("    m->len = 0;")
-    r.push("    m->cap = 16;")
-    r.push("    m->slots = (hl_str**)calloc((size_t)m->cap, sizeof(hl_str*));")
-    r.push("    m->vals = (void**)malloc((size_t)m->cap * sizeof(void*));")
-    r.push("    m->order = (hl_str**)malloc((size_t)m->cap * sizeof(hl_str*));")
+    r.push("    m->cap = 0;")
+    r.push("    m->slots = NULL;")
+    r.push("    m->vals = NULL;")
+    r.push("    m->order = NULL;")
     r.push("    m->val_free = val_free;")
-    r.push("    if (!m->slots || !m->vals || !m->order) hl_die(\"out of memory\");")
     r.push("    return m;")
     r.push("}")
     r.push("")
@@ -3657,7 +3687,7 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
     r.push("            nvals[idx] = m->vals[i];")
     r.push("        }")
     r.push("    }")
-    r.push("    for (int64_t j = 0; j < m->len; j++) norder[j] = m->order[j];")
+    r.push("    if (m->len > 0) memcpy(norder, m->order, (size_t)m->len * sizeof(hl_str*));")
     r.push("    free(m->slots);")
     r.push("    free(m->vals);")
     r.push("    free(m->order);")
@@ -3671,7 +3701,9 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
     r.push("// of each). On overwrite the incoming key is released and the old")
     r.push("// value is released. Store-then-release keeps self-assignment safe.")
     r.push("static void hl_map_set(hl_map* m, hl_str* k, void* v) {")
-    r.push("    if ((m->len + 1) * 10 >= m->cap * 7) {")
+    r.push("    if (m->cap == 0) {")
+    r.push("        hl_map_grow(m, 16);")
+    r.push("    } else if ((m->len + 1) * 10 >= m->cap * 7) {")
     r.push("        hl_map_grow(m, m->cap * 2);")
     r.push("    }")
     r.push("    uint64_t idx = hl_str_hash(k) & (uint64_t)(m->cap - 1);")
@@ -3695,6 +3727,9 @@ fn runtime_lines(fs: bool, nl: bool) -> list[str] {
     r.push("// primitive-valued maps, the value itself for pointer-valued maps) or")
     r.push("// NULL when the key is missing. The map keeps ownership.")
     r.push("static void* hl_map_borrow(hl_map* m, hl_str* k) {")
+    # cap 0 (lazy empty): nothing to probe — the mask below would read
+    # through a NULL slots array.
+    r.push("    if (m->cap == 0) return NULL;")
     r.push("    uint64_t idx = hl_str_hash(k) & (uint64_t)(m->cap - 1);")
     r.push("    while (m->slots[idx] != NULL) {")
     r.push("        if (hl_str_eq(m->slots[idx], k)) return m->vals[idx];")

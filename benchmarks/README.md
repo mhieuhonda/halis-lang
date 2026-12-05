@@ -344,3 +344,50 @@ pinned to one clean commit, and the gates refuse dirty trees.
 * `e2e_watch.hls` is new with this campaign — six algorithm benches
   under the criterion runner, the workload-level companion to
   `regression_watch.hls`.
+
+## Follow-up: the one-malloc string and the lazy map (2026-12-05)
+
+The campaign above measured the runtime as it shipped in v1.0.2. A
+follow-up pass over the runtime's allocation shapes — same law, every
+axis re-measured the same way — landed in this commit:
+
+* **`hl_str_alloc` carries the header and the bytes in ONE malloc**
+  (`cap == -1`: the data pointer aims just past the header; the first
+  grow moves the bytes to a block of their own, and release consults
+  `cap` to know which shape it frees). Every slice, every `to_str`,
+  every join and every copied literal used to pay two allocations where
+  one carries the same bytes.
+* **The empty map allocates nothing** — `slots/vals/order` stay NULL
+  until the first `set` grows the table to 16 (`borrow` short-circuits
+  `cap == 0`; release and grow are no-ops on the empty shape). An
+  empty map was the language's most expensive object per creation: a
+  `calloc(16)` plus two `malloc`s, paid on every scope, memo and
+  facts table that never held an entry.
+* The lexer stopped paying per-byte for plain work: string-literal
+  runs are taken in one slice (not one 1-byte string per byte),
+  numeric literals pass through `filter_us` untouched when they carry
+  no underscore, two-character operators match on byte compares
+  instead of a fresh 2-byte slice, and `is_keyword` length-gates its
+  word table.
+
+**What it bought, on this machine, same recipe as the campaign**
+(gcc 14.2.0, `gcc -O2 <file>.c -lm -pthread`, best-of-N on a quiet
+two-core box):
+
+| Axis | Before | After | Re-measure with |
+| --- | --- | --- | --- |
+| hlc self-compile of `src/hlc.hls` (ms, best of 7) | 337 | 249 | build both snapshots' compilers with `gcc -O2`, time `hlc src/hlc.hls out.c` |
+| map/string churn program (40k inserts + 40k lookups, 4k-concat builder, 20k slices + join; ms, best of 3) | 21 | 17 | the same recipe on any string/map-heavy program |
+| full suite battery, sequential `JOBS=1` (Σ of the driver's per-gate walls, seconds) | 713 | 693 | `JOBS=1 make test` |
+| full suite battery, default lanes (whole-run wall, seconds) | — | 470 | `make test` |
+
+Emission stayed law-abiding: `make bootstrap` re-proves the fixed
+point, `make snapshot-chain` gets one digest from two independent
+ignitions, and the differential legs (interpreter == native) are
+byte-green — the runtime change moves allocation counts, not bytes on
+the wire. The suite wall number also carries the driver change of the
+same commit (default lane width = the machine's cores): the corpus's
+loopback tests now read `HL_TEST_GATE_IDX` (exported per gate) to
+offset their listen ports, and pace their connect retries with
+sleeps, so overlapping gates neither steal each other's listener nor
+starve a just-spawned server thread.
