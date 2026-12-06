@@ -1,0 +1,44 @@
+# feat_chan_boundary_clone.hls -- a BORROWED channel crossing the
+# chan.send / future_ready / spawn boundaries must gain its +1
+# (hl_chan_clone): the old code passed it raw, so sender and receiver
+# both released one reference (premature free / double free).
+# Repro shapes use list .get(i) borrows: the list still owns the elem.
+
+fn worker(c: Chan[int], done: Chan[int]) uses Conc {
+    c.send(1)
+    done.send(1)
+}
+
+fn main() -> int uses IO, Conc {
+    # 1. chan.send of a borrowed chan (the receiver's release must not
+    #    free underneath the list).
+    let held: list[Chan[int]] = []
+    let c: Chan[int] = chan_new()
+    held.push(c)
+    let ch2: Chan[Chan[int]] = chan_new()
+    ch2.send(held.get(0))
+    let got: Chan[int] = ch2.recv()
+    got.send(7)
+    if got.recv() != 7 { return 1 }
+    held.get(0).send(8)
+    if held.get(0).recv() != 8 { return 2 }
+
+    # 2. future_ready of a borrowed chan.
+    let f: Future[Chan[int]] = future_ready(held.get(0))
+    let got2: Chan[int] = await(f)
+    got2.send(11)
+    if got2.recv() != 11 { return 3 }
+    held.get(0).send(12)
+    if held.get(0).recv() != 12 { return 4 }
+
+    # 3. spawn with a borrowed chan argument.
+    let done: Chan[int] = chan_new()
+    spawn(worker, held.get(0), clone(done))
+    if done.recv() != 1 { return 5 }
+    # held.get(0) IS the worker's `c`: FIFO drains the worker's own
+    # message first, then the roundtrip below.
+    if held.get(0).recv() != 1 { return 6 }
+    held.get(0).send(21)
+    if held.get(0).recv() != 21 { return 7 }
+    return 0
+}

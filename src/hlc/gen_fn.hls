@@ -1565,24 +1565,115 @@ fn gen_program(ctx: Ctx) -> list[str] {
     # bare gcc redefinition error the user had to decode (the runtime's
     # law is "never a link error the user has to decode"). Refuse up
     # front, naming both sides of the conflict.
-    let mut ci: int = 0
+    # Deep-scan-2: the guard must also see the names the generics and
+    # the TYPES emit, not just plain fn keys: a generic identity[T] at
+    # T=int emits usf_identity__int — byte-identical to a perfectly
+    # legal non-generic fn named identity__int — and the struct typedef
+    # Pair__int__str (from Pair[int, str]) collides the same way with a
+    # user struct of that name. One table takes them all now.
     let seen_cnames: map[str, str] = map_new()
-    while ci < ctx.fn_order.len() {
-        let ck: str = ctx.fn_order.get(ci)
+
+    let mut gci: int = 0
+    while gci < ctx.fn_order.len() {
+        let ck: str = ctx.fn_order.get(gci)
         let cf: FnInfo = ctx.fns.get_or(ck, dummy_fn())
-        if cf.typeparams.len() > 0 {
-            # Generic fns emit per-instantiation names (c_mangled_fn_name);
-            # their plain key never reaches C on its own.
-            ci = ci + 1
-            continue
+        if cf.typeparams.len() == 0 {
+            # Plain key — its own C name.
+            let cn: str = c_fn_name(ck)
+            if seen_cnames.has(cn) {
+                cerr(cf.line, "function '" + ck + "' and '" + seen_cnames.get_or(cn, "")
+                    + "' mangle to the same C name '" + cn + "' — rename one of them")
+            }
+            seen_cnames.set(cn, ck)
+        } else {
+            # Generic fn: its plain key never reaches C, but every
+            # recorded concrete instantiation's MANGLED name does.
+            let mut gii: int = 0
+            while gii < ctx.fn_insts.len() {
+                let inst: str = ctx.fn_insts.get(gii)
+                let parsed: list[str] = parse_inst_str(inst)
+                if parsed.get(0) == ck {
+                    let targs: list[str] = list_slice_from(parsed, 1)
+                    let mut ok: bool = true
+                    let mut gti: int = 0
+                    while gti < targs.len() {
+                        if !type_is_concrete(ctx, targs.get(gti)) {
+                            ok = false
+                        }
+                        gti = gti + 1
+                    }
+                    if ok {
+                        let mn: str = c_mangled_fn_name(ck, cf.typeparams, targs)
+                        if seen_cnames.has(mn) {
+                            cerr(cf.line, "function '" + ck + "' instantiation '" + inst
+                                + "' and '" + seen_cnames.get_or(mn, "")
+                                + "' mangle to the same C name '" + mn + "' — rename one of them")
+                        }
+                        seen_cnames.set(mn, "generic fn '" + ck + "' at [" + join(targs, ", ") + "]")
+                    }
+                }
+                gii = gii + 1
+            }
         }
-        let cn: str = c_fn_name(ck)
-        if seen_cnames.has(cn) {
-            cerr(cf.line, "function '" + ck + "' and '" + seen_cnames.get_or(cn, "")
-                + "' mangle to the same C name '" + cn + "' — rename one of them")
+        gci = gci + 1
+    }
+
+    # Non-generic struct/enum type names are typedef'd verbatim (escaped
+    # for C keywords) — they share the C namespace with every fn above.
+    let mut gsi: int = 0
+    let skeys: list[str] = ctx.structs.keys()
+    while gsi < skeys.len() {
+        let sk: str = skeys.get(gsi)
+        let sf: StructInfo = ctx.structs.get_or(sk, dummy_struct())
+        if sf.typeparams.len() == 0 {
+            let esc: str = c_esc_type_name(sk)
+            if seen_cnames.has(esc) {
+                cerr(sf.line, "struct '" + sk + "' and '" + seen_cnames.get_or(esc, "")
+                    + "' mangle to the same C name '" + esc + "' — rename one of them")
+            }
+            seen_cnames.set(esc, sk)
         }
-        seen_cnames.set(cn, ck)
-        ci = ci + 1
+        gsi = gsi + 1
+    }
+    let mut gei: int = 0
+    let ekeys: list[str] = ctx.enums.keys()
+    while gei < ekeys.len() {
+        let ek: str = ekeys.get(gei)
+        let ef: EnumInfo = ctx.enums.get_or(ek, dummy_enum())
+        if ef.typeparams.len() == 0 {
+            let esc: str = c_esc_type_name(ek)
+            if seen_cnames.has(esc) {
+                cerr(ef.line, "enum '" + ek + "' and '" + seen_cnames.get_or(esc, "")
+                    + "' mangle to the same C name '" + esc + "' — rename one of them")
+            }
+            seen_cnames.set(esc, ek)
+        }
+        gei = gei + 1
+    }
+
+    # Generic struct/enum instantiations: Pair[int, str] typedefs as
+    # Pair__int__str — same namespace, same law.
+    let mut ggi: int = 0
+    while ggi < ctx.struct_insts.len() {
+        let gt: str = ctx.struct_insts.get(ggi)
+        let mn: str = c_type_name(gt)
+        if seen_cnames.has(mn) {
+            cerr(0, "type instantiation '" + gt + "' and '" + seen_cnames.get_or(mn, "")
+                + "' mangle to the same C name '" + mn + "' — rename one of them")
+        }
+        seen_cnames.set(mn, gt)
+        ggi = ggi + 1
+    }
+    let mut gegi: int = 0
+    while gegi < ctx.enum_insts.len() {
+        let gt: str = ctx.enum_insts.get(gegi)
+        let mn: str = c_type_name(gt)
+        if seen_cnames.has(mn) {
+            cerr(0, "type instantiation '" + gt + "' and '" + seen_cnames.get_or(mn, "")
+                + "' mangle to the same C name '" + mn + "' — rename one of them")
+        }
+        seen_cnames.set(mn, gt)
+        gegi = gegi + 1
     }
     # 1. emit function bodies first (they collect struct/enum/clone
     # instantiations as they are generated).
