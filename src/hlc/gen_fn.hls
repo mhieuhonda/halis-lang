@@ -1570,16 +1570,29 @@ fn gen_program(ctx: Ctx) -> list[str] {
     # T=int emits usf_identity__int — byte-identical to a perfectly
     # legal non-generic fn named identity__int — and the struct typedef
     # Pair__int__str (from Pair[int, str]) collides the same way with a
-    # user struct of that name. One table takes them all now.
+    # user struct of that name. Fns live in the usf_ namespace (extern
+    # fns emit their BARE name and join the type table); typedefs share
+    # one bare namespace. Two tables, two laws, no cross-namespace
+    # false positives (fn Pair + struct Pair is legal C).
     let seen_cnames: map[str, str] = map_new()
+    let seen_tnames: map[str, str] = map_new()
 
     let mut gci: int = 0
     while gci < ctx.fn_order.len() {
         let ck: str = ctx.fn_order.get(gci)
         let cf: FnInfo = ctx.fns.get_or(ck, dummy_fn())
         if cf.typeparams.len() == 0 {
-            # Plain key — its own C name.
+            # Plain key — its own C name (usf_ namespace).
             let cn: str = c_fn_name(ck)
+            if cf.is_extern {
+                # An extern emits its BARE name into the typedef
+                # namespace — the one place fns and types can meet.
+                if seen_tnames.has(cn) {
+                    cerr(cf.line, "extern '" + ck + "' and '" + seen_tnames.get_or(cn, "")
+                        + "' mangle to the same C name '" + cn + "' — rename one of them")
+                }
+                seen_tnames.set(cn, ck)
+            }
             if seen_cnames.has(cn) {
                 cerr(cf.line, "function '" + ck + "' and '" + seen_cnames.get_or(cn, "")
                     + "' mangle to the same C name '" + cn + "' — rename one of them")
@@ -1609,6 +1622,16 @@ fn gen_program(ctx: Ctx) -> list[str] {
                                 + "' and '" + seen_cnames.get_or(mn, "")
                                 + "' mangle to the same C name '" + mn + "' — rename one of them")
                         }
+                        # A generic instantiation colliding with a BARE
+                        # extern/type name is still a link error — the
+                        # extern side sits in the typedef table, so
+                        # cross-check there too (usf_identity__int vs
+                        # an extern named identity__int).
+                        if seen_tnames.has(mn) {
+                            cerr(cf.line, "function '" + ck + "' instantiation '" + inst
+                                + "' and '" + seen_tnames.get_or(mn, "")
+                                + "' mangle to the same C name '" + mn + "' — rename one of them")
+                        }
                         seen_cnames.set(mn, "generic fn '" + ck + "' at [" + join(targs, ", ") + "]")
                     }
                 }
@@ -1627,11 +1650,11 @@ fn gen_program(ctx: Ctx) -> list[str] {
         let sf: StructInfo = ctx.structs.get_or(sk, dummy_struct())
         if sf.typeparams.len() == 0 {
             let esc: str = c_esc_type_name(sk)
-            if seen_cnames.has(esc) {
-                cerr(sf.line, "struct '" + sk + "' and '" + seen_cnames.get_or(esc, "")
+            if seen_tnames.has(esc) {
+                cerr(sf.line, "struct '" + sk + "' and '" + seen_tnames.get_or(esc, "")
                     + "' mangle to the same C name '" + esc + "' — rename one of them")
             }
-            seen_cnames.set(esc, sk)
+            seen_tnames.set(esc, sk)
         }
         gsi = gsi + 1
     }
@@ -1642,11 +1665,11 @@ fn gen_program(ctx: Ctx) -> list[str] {
         let ef: EnumInfo = ctx.enums.get_or(ek, dummy_enum())
         if ef.typeparams.len() == 0 {
             let esc: str = c_esc_type_name(ek)
-            if seen_cnames.has(esc) {
-                cerr(ef.line, "enum '" + ek + "' and '" + seen_cnames.get_or(esc, "")
+            if seen_tnames.has(esc) {
+                cerr(ef.line, "enum '" + ek + "' and '" + seen_tnames.get_or(esc, "")
                     + "' mangle to the same C name '" + esc + "' — rename one of them")
             }
-            seen_cnames.set(esc, ek)
+            seen_tnames.set(esc, ek)
         }
         gei = gei + 1
     }
@@ -1657,22 +1680,22 @@ fn gen_program(ctx: Ctx) -> list[str] {
     while ggi < ctx.struct_insts.len() {
         let gt: str = ctx.struct_insts.get(ggi)
         let mn: str = c_type_name(gt)
-        if seen_cnames.has(mn) {
-            cerr(0, "type instantiation '" + gt + "' and '" + seen_cnames.get_or(mn, "")
+        if seen_tnames.has(mn) {
+            cerr(0, "type instantiation '" + gt + "' and '" + seen_tnames.get_or(mn, "")
                 + "' mangle to the same C name '" + mn + "' — rename one of them")
         }
-        seen_cnames.set(mn, gt)
+        seen_tnames.set(mn, gt)
         ggi = ggi + 1
     }
     let mut gegi: int = 0
     while gegi < ctx.enum_insts.len() {
         let gt: str = ctx.enum_insts.get(gegi)
         let mn: str = c_type_name(gt)
-        if seen_cnames.has(mn) {
-            cerr(0, "type instantiation '" + gt + "' and '" + seen_cnames.get_or(mn, "")
+        if seen_tnames.has(mn) {
+            cerr(0, "type instantiation '" + gt + "' and '" + seen_tnames.get_or(mn, "")
                 + "' mangle to the same C name '" + mn + "' — rename one of them")
         }
-        seen_cnames.set(mn, gt)
+        seen_tnames.set(mn, gt)
         gegi = gegi + 1
     }
     # 1. emit function bodies first (they collect struct/enum/clone

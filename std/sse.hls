@@ -546,7 +546,8 @@ fn sse_validate_event_type(t: str) -> Result[bool, str] {
 fn sse_parse(s: str) -> Result[SseEvent, str] {
     # The input must end with "\n\n" (or CRLF+CRLF) to be a complete event.
     # We accept either; the parser strips trailing CRs.
-    if !s.ends_with("\n\n") && !s.ends_with(sse_cr() + "\n" + sse_cr() + "\n") {
+    if !s.ends_with("\n\n") && !s.ends_with(sse_cr() + "\n" + sse_cr() + "\n")
+    && !s.ends_with(sse_cr() + sse_cr()) {
         return Result.Err("sse_parse: incomplete event (missing trailing blank line)")
     }
     let e: SseEvent = sse_event_new()
@@ -635,9 +636,11 @@ fn sse_parse_stream(s: str) -> list[SseEvent] {
             # No more complete events.
             return events
         }
-        # The chunk is s[i..end+2] (including the trailing "\n\n").
-        # sse_parse expects the trailing blank line, so we include it.
-        let chunk: str = s.slice(i, end + 2)
+        # The chunk is s[i..end+len] — the blank line terminator
+        # INCLUDED, with its real byte length (2 or 4): sse_parse
+        # expects the trailing blank line, so we include it whole.
+        let blen: int = _sse_blank_line_len(s, end, n)
+        let chunk: str = s.slice(i, end + blen)
         let parsed: Result[SseEvent, str] = sse_parse(chunk)
         if result_is_ok(parsed) {
             let e: SseEvent = result_unwrap(parsed)
@@ -649,7 +652,7 @@ fn sse_parse_stream(s: str) -> list[SseEvent] {
                 events.push(e)
             }
         }
-        i = end + 2
+        i = end + blen
     }
     return events
 }
@@ -697,6 +700,21 @@ fn _sse_find_blank_line(s: str, start: int, end: int) -> int {
         i = i + 1
     }
     return -1
+}
+
+# _sse_blank_line_len: the byte length of the blank line STARTING at
+# `i` (the same index _sse_find_blank_line returned): 2 for "\n\n" or
+# "\r\r", 4 for "\r\n\r\n". sse_parse_stream slices the chunk by
+# start + len; slicing a CRLF blank line as +2 cut it mid-terminator
+# and sse_parse's completeness guard rejected every CRLF event.
+fn _sse_blank_line_len(s: str, i: int, n: int) -> int {
+    if i + 1 >= n {
+        return 2
+    }
+    if s.byte_at(i) == 13 && s.byte_at(i + 1) == 10 {
+        return 4
+    }
+    return 2
 }
 
 # ============================================================================
