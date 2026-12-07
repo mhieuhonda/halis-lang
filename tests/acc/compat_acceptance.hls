@@ -31,7 +31,7 @@
 #                       the keying laws unit-checked (version sort,
 #                       content addressing, import-closure context,
 #                       toolchain fingerprint, the clean env)
-#  3. the ledger      — the real registry: nine entries — five breaks,
+#  3. the ledger      — the real registry: ten entries — six breaks,
 #     discipline         three drifts and one resurrection — each sha
 #                       spot-checked against the git object it names;
 #                       --update-ledger drafts a failing set honestly
@@ -58,14 +58,14 @@
 #                        resurrection really was red; the drift's two
 #                        stdout digests really are what the entry pins),
 #                        zero divergences, zero unnamed resurrections
-#  7. the native      — 149 historical programs compiled with the
+#  7. the native      — 148 historical programs compiled with the
 #     differential       house recipe and run: native (exit, stdout)
 #                        byte-identical to the interpreter leg; the
 #                        stage's two new files differential-checked
 #                        directly
 #  8. the corpus      — the showcase and the demo are hlfmt-canonical,
 #     hygiene            hllint-clean, checker-green; the ledger parses
-#                        with exactly its nine entries; no gate litter
+#                        with exactly its ten entries; no gate litter
 #                        survives anywhere the gate ran
 # ============================================================================
 
@@ -102,11 +102,47 @@ fn family_corpus() -> list[int] {
 }
 
 fn family_agree() -> list[int] {
-    return[39, 102, 145, 192]
+    return[38, 101, 144, 191]
 }
 
+# The feat_moved_scope.hls blob (waived: the loop back-edge move check)
+# is in every family corpus, so each count carries one more break.
 fn family_break() -> list[int] {
-    return[1, 1, 3, 1]
+    return[2, 2, 4, 2]
+}
+
+# ledger_breaks_in(tag) — how many of the ledger's break waivers name a
+# program that is in `tag`'s tests/ok corpus with exactly that content:
+# the bookends' break count, derived from the registry instead of
+# assumed to be zero.
+fn ledger_breaks_in(tag: str) -> int uses Fs, Proc {
+    let rr: Result[JsonValue, str] = json_parse_result(read_or(ledger_path(), ""))
+    if result_is_err(rr) {
+        return -1
+    }
+    let waivers: JsonValue = json_object_get(result_unwrap(rr), "waivers")
+    if !json_is_array(waivers) {
+        return -1
+    }
+    let mut n: int = 0
+    let mut i: int = 0
+    while i < waivers.arr.len() {
+        let w: JsonValue = waivers.arr.get(i)
+        let mut kind: str = "break"
+        if json_object_has(w, "kind") && json_is_str(json_object_get(w, "kind")) {
+            kind = json_str_value(json_object_get(w, "kind"))
+        }
+        if kind == "break" {
+            let file: str = json_str_value(json_object_get(w, "file"))
+            let want: str = json_str_value(json_object_get(w, "sha256_16"))
+            let r: RunResult = run_capture("git", ["show", tag + ":tests/ok/" + file])
+            if r.code == 0 && sha256_hex(r.out).slice(0, 16) == want {
+                n = n + 1
+            }
+        }
+        i = i + 1
+    }
+    return n
 }
 
 fn family_resurrect() -> list[int] {
@@ -799,8 +835,8 @@ fn sec3(acc: Acc) -> void uses IO, Fs, Proc {
                 i = i + 1
             }
         }
-        chk(acc, n == 9 && cbreak == 5 && cdrift == 3 && cres == 1,
-        "the registry carries five breaks, three drifts and one resurrection")
+        chk(acc, n == 10 && cbreak == 6 && cdrift == 3 && cres == 1,
+        "the registry carries six breaks, three drifts and one resurrection")
         # Each sha names a real historical object: spot-check three of them
         # straight out of git.
         let tags: list[str] = ["v0.34.0-alpha", "v0.70.0-alpha", "v0.103.0-alpha"]
@@ -827,7 +863,7 @@ fn sec3(acc: Acc) -> void uses IO, Fs, Proc {
         "the draft cannot see resurrections (the program is green today)")
         chk(acc, before == after, "--update-ledger never writes the ledger file")
     } else {
-        fail_msg(acc, "the registry carries five breaks, three drifts and one resurrection")
+        fail_msg(acc, "the registry carries six breaks, three drifts and one resurrection")
     }
 }
 
@@ -858,7 +894,7 @@ fn sec4(acc: Acc) -> void uses IO, Fs, Proc {
         let reg_n: int = jarr_len_or0(contents, "REGRESSION")
         let rec_n: int = jarr_len_or0(contents, "RECONCILED")
         chk(acc, verdict == "COMPATIBLE" && rtags >= 170 && uprog >= 300
-        && waived_n == 4 && reg_n == 0 && rec_n == 0,
+        && waived_n == 5 && reg_n == 0 && rec_n == 0,
         "the json report carries the census and every verdict (the"
         + " fifth break, xxHash, panics — 101-is-green hides it from"
         + " the census; the time-travel leg verifies it)")
@@ -1009,7 +1045,8 @@ fn sec6(acc: Acc) -> void uses IO, Fs, Proc {
             want_drift = family_drift().get(fam)
         } else {
             # A bookend: born green (the oldest) or certified green (the
-            # latest — the census's own claim about the newest corpus).
+            # latest — the census's own claim about the newest corpus),
+            # except for the programs the ledger waives as breaks.
             let listing: RunResult = run_capture("git",
             ["ls-tree", "--name-only", "-r", tag, "tests/ok/"])
             let files: list[str] = listing.out.split("\n")
@@ -1023,8 +1060,8 @@ fn sec6(acc: Acc) -> void uses IO, Fs, Proc {
                 li = li + 1
             }
             corpus = cnt
-            want_agree = cnt
-            want_break = 0
+            want_break = ledger_breaks_in(tag)
+            want_agree = cnt - want_break
             want_res = 0
             want_drift = 0
         }
@@ -1060,15 +1097,17 @@ fn sec7(acc: Acc) -> void uses IO, Fs, Proc {
     "the native leg certifies two releases' corpora")
     let rr: Result[JsonValue, str] = json_parse_result(read_or(jp, ""))
     if result_is_err(rr) {
-        fail_msg(acc, "149 historical programs: native (exit, stdout) identical to the "
+        fail_msg(acc, "148 historical programs: native (exit, stdout) identical to the "
         + "interpreter, zero divergences")
     } else {
         let rep: JsonValue = result_unwrap(rr)
         let nat: JsonValue = json_object_get(rep, "native")
         let ran: int = jint_or(json_object_get(nat, "ran"), -1)
         let divs: JsonValue = json_object_get(nat, "divergences")
-        chk(acc, ran == 149 && json_is_array(divs) && divs.arr.len() == 0,
-        "149 historical programs: native (exit, stdout) identical to the "
+        # 148: the waived feat_moved_scope.hls break (the loop back-edge
+        # move check) is rejected today, so it has no native run.
+        chk(acc, ran == 148 && json_is_array(divs) && divs.arr.len() == 0,
+        "148 historical programs: native (exit, stdout) identical to the "
         + "interpreter, zero divergences")
     }
     # The stage's own two files, differential-checked directly.
@@ -1107,13 +1146,13 @@ fn sec8(acc: Acc) -> void uses IO, Fs, Proc {
         f + " boots through the real checker")
         i = i + 1
     }
-    # The ledger is valid, nine entries, and the tool loads it.
+    # The ledger is valid, ten entries, and the tool loads it.
     let loaded: JsonValue = shim_json(acc, ["ledger", ledger_path()])
     let mut n: int = -1
     if json_is_array(loaded) && loaded.arr.len() == 1 {
         n = json_int_value(loaded.arr.get(0))
     }
-    chk(acc, n == 9, "the registry loads through the tool's own loader")
+    chk(acc, n == 10, "the registry loads through the tool's own loader")
     # No gate litter survives.
     let dirs: list[str] = [acc.scratch_base, "tests", "."]
     let mut litter: bool = false

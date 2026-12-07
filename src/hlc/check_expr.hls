@@ -158,6 +158,85 @@ fn match_all_return(ctx: Ctx, e: int) -> bool {
 #     `if cond { ch.send(take(x)); return } use(x);`
 # pattern (examples/conc_pipeline.hls hit the divergence: hlc rejected
 # it with a spurious "use of moved value" the boot checker accepted).
+# loop_body_pass(...) — one check of a loop body in a fresh scope; a
+# for-in loop's variable (var_name != "") is bound in that scope.
+fn loop_body_pass(ctx: Ctx, env: list[map[str, Binding]], cur: str, f: FnInfo, body: list[int], var_name: str, var_t: str) -> void {
+    env.push(map_new())
+    if var_name != "" {
+        env.get(env.len() - 1).set(var_name, Binding {
+            t: var_t, is_mut: false, moved: false, rpred: ""
+        })
+    }
+    check_stmts(ctx, env, cur, f, body, true)
+    env.pop()
+}
+
+# check_loop_body(...) — the moved-state of a while/for body. A loop body
+# runs zero, one or many times, so the state at the loop top is the
+# entry state joined with every back edge: each `continue` (its snapshot
+# sits in the loop_cont_frames frame) and the body's own fall-through
+# end, unless the body always leaves (return/break/continue/never). The
+# body is re-checked against that merged state until it stops growing,
+# so a value moved in one iteration and read in the next is rejected
+# (Rust E0382, "value moved in previous iteration of loop") instead of
+# reading the nulled binding at run time.
+#   - The entry state stays in the join: a binding moved BEFORE the loop
+#     and revived only inside it is still moved after a loop that ran
+#     zero times.
+#   - A path that left the body (return/break/never) never reaches the
+#     loop top, so its state is dropped, not joined.
+# The join only grows, so the loop converges; a body that moves nothing
+# from outside converges after its single first pass. Pushes the
+# break/continue frames; loop_exit_edges pops them. On return `env`
+# holds the loop-top state.
+fn check_loop_body(ctx: Ctx, env: list[map[str, Binding]], cur: str, f: FnInfo, body: list[int], var_name: str, var_t: str) -> void {
+    frame_push(ctx.loop_brk_frames)
+    frame_push(ctx.loop_cont_frames)
+    let mut top: list[str] = snapshot_moved(env)
+    let mut passes: int = 0
+    while passes < 64 {
+        passes = passes + 1
+        if passes == 2 {
+            ctx.loop_repass = ctx.loop_repass + 1
+        }
+        loop_body_pass(ctx, env, cur, f, body, var_name, var_t)
+        if path_terminates(ctx, body, true) {
+            restore_moved(env, top)
+        } else {
+            union_moved(env, top)
+        }
+        union_moved(env, frame_entries(ctx.loop_cont_frames))
+        let next: list[str] = snapshot_moved(env)
+        if snapshot_equal(top, next) {
+            break
+        }
+        top = next
+    }
+    if passes >= 2 {
+        ctx.loop_repass = ctx.loop_repass - 1
+    }
+}
+
+# loop_exit_edges(ctx, env) — after check_loop_body (and a while loop's
+# condition re-check): join every break edge into the post-loop state
+# and pop the loop's break/continue frames.
+fn loop_exit_edges(ctx: Ctx, env: list[map[str, Binding]]) -> void {
+    union_moved(env, frame_entries(ctx.loop_brk_frames))
+    frame_pop(ctx.loop_brk_frames)
+    frame_pop(ctx.loop_cont_frames)
+}
+
+# moved_value_msg(ctx, name) — the use-after-move diagnostic. Inside a
+# loop re-analysis the move happened in an earlier iteration (the first
+# pass already accepted the body against the entry state), so the
+# message names the loop as the cause.
+fn moved_value_msg(ctx: Ctx, name: str) -> str {
+    if ctx.loop_repass > 0 {
+        return "use of moved value: " + name + " (moved in a previous iteration of the loop)"
+    }
+    return "use of moved value: " + name
+}
+
 fn path_terminates(ctx: Ctx, stmts: list[int], in_loop: bool) -> bool {
     if stmts.len() == 0 {
         return false
@@ -307,50 +386,9 @@ fn check_stmt(ctx: Ctx, env: list[map[str, Binding]], cur: str, f: FnInfo, sidx:
         if ct != "bool" && ct != "never" {
             cerr(s.line, "while condition must be bool, got " + ct)
         }
-        # Deep-scan-16 HIGH-severity soundness fix: the loop body may
-        # execute >= 1 time. A binding moved inside the body (drop/take)
-        # is nulled at runtime after the first iteration. Post-loop uses
-        # of the binding read NULL and segfault. The previous snapshot+
-        # restore cleared moves done in the body, so
-        #   `while true { take(xs); break } let y = xs[0]`
-        # compiled cleanly but crashed at runtime.
-        # Sound fix: do NOT restore moves done in the body. The
-        # idiomatic "drop then revive via mut reassignment" pattern
-        # still works because check_assign's revive step clears the
-        # moved flag.
-        #
-        # Deep-scan-28: break/continue edges + loop-top condition —
-        # exact port of boot/checking/stmt.py: break-edge snapshots
-        # union into the post-loop state; continue edges force a body
-        # re-analysis (monotone fixpoint); the condition is re-checked
-        # against the merged loop-top state. The body stays single-pass
-        # for loops without continue (feat_moved_scope's pinned model).
-        frame_push(ctx.loop_brk_frames)
-        frame_push(ctx.loop_cont_frames)
-        env.push(map_new())
-        check_stmts(ctx, env, cur, f, s.body, true)
-        env.pop()
-        # union_moved processes each entry independently, so the frame's
-        # concatenated snapshots can be unioned as one list.
-        let cont_snap: list[str] = frame_entries(ctx.loop_cont_frames)
-        union_moved(env, cont_snap)
-        if cont_snap.len() > 0 {
-            # A continue edge guarantees the body re-enters — re-analyse
-            # against the merged loop-top state until no new moves appear.
-            let mut passes: int = 1
-            while passes < 64 {
-                passes = passes + 1
-                let before: list[str] = snapshot_moved(env)
-                env.push(map_new())
-                check_stmts(ctx, env, cur, f, s.body, true)
-                env.pop()
-                let cf2: list[str] = frame_entries(ctx.loop_cont_frames)
-                union_moved(env, cf2)
-                if snapshot_equal(before, snapshot_moved(env)) {
-                    break
-                }
-            }
-        }
+        # Moves through the loop: check_loop_body (above) runs the body to
+        # a fixpoint and leaves `env` holding the loop-top state.
+        check_loop_body(ctx, env, cur, f, s.body, "", "")
         # The condition runs on every iteration >= 2 against the merged
         # loop-top state (NOT the break edges).
         ctx.loop_header = ctx.loop_header + 1
@@ -360,12 +398,9 @@ fn check_stmt(ctx: Ctx, env: list[map[str, Binding]], cur: str, f: FnInfo, sidx:
         if ct2 != "bool" && ct2 != "never" {
             cerr(s.line, "while condition must be bool, got " + ct2)
         }
-        let brk_snap: list[str] = frame_entries(ctx.loop_brk_frames)
-        union_moved(env, brk_snap)
-        frame_pop(ctx.loop_brk_frames)
-        frame_pop(ctx.loop_cont_frames)
-        # No restore_moved — moves done in the body propagate to
-        # post-loop state (soundness: assume the body executed).
+        # Post-loop = the loop-top state (the condition turned false there)
+        # joined with every break edge.
+        loop_exit_edges(ctx, env)
     } else if s.kind == "for" {
         ctx.loop_header = ctx.loop_header + 1
         let it: str = check_expr(ctx, env, cur, s.iter, "")
@@ -377,52 +412,16 @@ fn check_stmt(ctx: Ctx, env: list[map[str, Binding]], cur: str, f: FnInfo, sidx:
         if s.vtype != elem {
             cerr(s.line, "variable type " + s.vtype + " does not match element " + elem)
         }
-        # Deep-scan-16: same soundness fix as `while` — a binding moved
-        # inside the for-body may be nulled at runtime after the first
-        # iteration. Post-loop uses must be rejected.
-        #
-        # Deep-scan-28: break/continue edge handling, mirroring the
-        # `while` branch (no condition to re-check — the iterable runs
-        # once) and boot/checking/stmt.py exactly.
-        frame_push(ctx.loop_brk_frames)
-        frame_push(ctx.loop_cont_frames)
-        env.push(map_new())
         # BUG (deep-scan-5): the `let` branch rejects shadowing but the
         # `for` branch never checked — a loop variable could silently
         # shadow an outer binding (SPEC §4: no shadowing).
         if lookup_exists(env, s.name) {
             cerr(s.line, "cannot shadow outer variable with the loop variable: " + s.name)
         }
-        env.get(env.len() - 1).set(s.name, Binding {
-            t: elem, is_mut: false, moved: false, rpred: ""
-        })
-        check_stmts(ctx, env, cur, f, s.body, true)
-        env.pop()
-        let cont_snap: list[str] = frame_entries(ctx.loop_cont_frames)
-        union_moved(env, cont_snap)
-        if cont_snap.len() > 0 {
-            let mut passes: int = 1
-            while passes < 64 {
-                passes = passes + 1
-                let before: list[str] = snapshot_moved(env)
-                env.push(map_new())
-                env.get(env.len() - 1).set(s.name, Binding {
-                    t: elem, is_mut: false, moved: false, rpred: ""
-                })
-                check_stmts(ctx, env, cur, f, s.body, true)
-                env.pop()
-                let cf2: list[str] = frame_entries(ctx.loop_cont_frames)
-                union_moved(env, cf2)
-                if snapshot_equal(before, snapshot_moved(env)) {
-                    break
-                }
-            }
-        }
-        let brk_snap: list[str] = frame_entries(ctx.loop_brk_frames)
-        union_moved(env, brk_snap)
-        frame_pop(ctx.loop_brk_frames)
-        frame_pop(ctx.loop_cont_frames)
-        # No restore_moved — moves done in the body propagate.
+        # Same move handling as `while` (no condition to re-check — the
+        # iterable runs once).
+        check_loop_body(ctx, env, cur, f, s.body, s.name, elem)
+        loop_exit_edges(ctx, env)
     } else if s.kind == "return" {
         if f.ret == "void" {
             if s.value != -1 {
@@ -1385,7 +1384,7 @@ fn check_assign(ctx: Ctx, env: list[map[str, Binding]], cur: str, sidx: int) -> 
             }
             # otherwise OK — will be revived below
         } else {
-            cerr(s.line, "use of moved value: " + ctx.exprs[root].name)
+            cerr(s.line, moved_value_msg(ctx, ctx.exprs[root].name))
         }
     } else {
         if ctx.exprs[tgt].kind == "ident" && !b.is_mut {
@@ -1513,7 +1512,7 @@ fn check_expr(ctx: Ctx, env: list[map[str, Binding]], cur: str, e: int, expected
         if b.t != "" {
             # Stage 8-alpha: use-after-move check
             if b.moved {
-                cerr(ctx.exprs[e].line, "use of moved value: " + ctx.exprs[e].name)
+                cerr(ctx.exprs[e].line, moved_value_msg(ctx, ctx.exprs[e].name))
             }
             ctx.exprs[e].t = b.t
         } else if ctx.enums.has(ctx.exprs[e].name) {

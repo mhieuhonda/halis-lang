@@ -489,7 +489,8 @@ not declared (declared: (none - pure); missing: Fs)
   no use-after-free, no double-free **structurally** (there is no `free`!).
 - Ownership / borrow checker and exact memory reclamation: **Stage 8** of the
   roadmap.
-- Deep recursion: v0.3 has no stack overflow check yet (Stage 11).
+- Deep recursion: see §11 — a native stack overflow is a `panic: stack
+  overflow` (exit 101) on hosted x86-64 Linux.
 
 ## 11. Errors & panics
 
@@ -497,6 +498,17 @@ not declared (declared: (none - pure); missing: Fs)
   numbers.
 - `panic(msg)`: prints `panic: <msg>` (with location when running on Stage-0)
   to stderr, exits with code **101**.
+- **Stack overflow** (hosted builds on x86-64 Linux): unbounded
+  recursion that runs off the end of a stack prints `panic: stack
+  overflow` to stderr and exits with code **101** — on the main thread
+  and in spawned tasks, whatever `ulimit -s` is (including
+  `unlimited`), under `hls-sandbox` too. The report comes from a signal
+  handler on a per-thread alternate stack, so stdout is not flushed and
+  a `#[panic_handler]` is not called for this panic. Faults that are
+  not a stack overflow, and SIGSEGV/SIGBUS sent with `kill`/`raise`,
+  keep their previous disposition. Freestanding, `--no-libc`, other
+  architectures and other operating systems keep the platform's
+  default fault behaviour.
 - v0.3 introduces **controlled error handling** via `Result[T, E]` and the
   `?` operator (section 12). `panic` is now **reserved for programming bugs**
   — invariant violations, impossible states. Expected failures (file not
@@ -784,26 +796,64 @@ fn main() -> int uses IO {
 }
 ```
 
-### 16.6. Scope-local moves
+### 16.6. Moves across branches and loops
 
-A move done inside an `if`/`while`/`for` body does **not** leak out of the
-body. The compiler takes a snapshot of the moved-status on entry to a child
-scope and restores it on exit. This means:
+The moved-state is tracked per control-flow path and joined
+conservatively: after a construct, a binding counts as moved if it was
+moved before the construct, or if ANY path that reaches the join point
+moved it. A revive (`s = ...`) inside a branch therefore clears a move
+made inside that same branch, but not one made before the `if` — the
+join keeps the state from before the construct. Reassign after the
+construct instead.
 
 ```hls
 fn main() -> int uses IO {
     let s: str = "hello"
     if true {
-        drop(s)              # s is moved inside this block
+        drop(s)              # s is moved inside this arm
     }
-    println(s)               # OK — s is usable again outside the if
+    println(s)               # compile error: use of moved value: s
     return 0
 }
 ```
 
-The rationale: the `if` body may not execute at all, so post-`if` code must
-remain valid for every path. The conservative model "moves don't escape
-child scopes" matches this requirement.
+- **`if` / `match`**: an arm that always leaves (`return`, `break`,
+  `continue`, a `never` expression) contributes nothing to the state
+  after the construct; every other arm's moves are unioned in.
+- **Loops** (`while`, `for`): the body may run zero, one or many
+  times. The state at the loop top joins the state on entry with every
+  **back edge** — each `continue`, and the body's own fall-through end
+  (a path that leaves through `return`, `break` or a `never` call does
+  not reach the loop top). The body is re-checked against that merged
+  state until nothing new is moved; the code after the loop sees the
+  loop-top state joined with every `break`. So a value moved in one
+  iteration and read in the next is rejected with
+  `use of moved value: s (moved in a previous iteration of the loop)`:
+
+  ```hls
+  fn consume(s: str) -> int {
+      return s.len()
+  }
+
+  fn main() -> int uses IO {
+      let s: str = "hello"
+      let mut i: int = 0
+      while i < 3 {
+          println(consume(take(s)).to_str())   # compile error: moved in a
+          i = i + 1                            # previous iteration
+      }
+      return 0
+  }
+  ```
+
+  A loop that moves an outer binding is sound when every back edge
+  revives it (`drop(s)` then `s = "..."`), or when the move is
+  followed by `break` / `return` on that path. Because the entry state
+  stays in the join, a binding moved before the loop is still moved
+  after it even if the body revives it — the body may run zero times.
+- The loop condition re-runs on every iteration, so it is checked
+  against the merged loop-top state as well; `take()` / `drop()` in a
+  condition or iterable is rejected outright (§16.1).
 
 ### 16.7. The memory model
 
@@ -4077,7 +4127,17 @@ N ≤ 1 MiB cannot reach the guard through HLS code (its worst chain
 is proven smaller than the budget, which is smaller than the
 stack); the guard therefore guards against the things the static
 analysis does not model — a C-library call's internal recursion,
-an FFI callee's frames, a broken `asm!` block. The freestanding
+an FFI callee's frames, a broken `asm!` block. On hosted x86-64
+Linux the runtime also installs a fault handler: a kernel-raised fault
+within 64 KiB of the faulting thread's stack pointer — the stack's end,
+whether the guard page or the main thread's stack limit — becomes the
+§11 `panic: stack overflow`, exit 101, and any other fault is handed
+back to the previous disposition. The handler runs on an alternate
+signal stack: a static block for the main thread, and for each task a
+32 KiB block taken from a process-wide free list at task entry and
+returned at task exit, so the task stack keeps its full
+`HL_TASK_STACK_BYTES`.
+The freestanding
 backend keeps the Stage 77 `__builtin_trap` panic semantics: the
 bootloader owns the boot stack, and placing a task's guard pages is
 exactly the kernel work `core.stack` lets its author plan.

@@ -317,12 +317,12 @@ fn sec2(acc: Acc) -> void uses IO, Proc {
     chk(acc, "assembly is deterministic across instances",
     selftest_has(st, "assembly is deterministic (same rules, same bytes)"),
     "")
-    chk(acc, "IO+Fs(ro) hosted assembles to 93 instructions, rw to 109",
-    selftest_has(st, "the IO+Fs(ro) hosted program is 93 instructions (pinned)")
+    chk(acc, "IO+Fs(ro) hosted assembles to 95 instructions, rw to 111",
+    selftest_has(st, "the IO+Fs(ro) hosted program is 95 instructions (pinned)")
     && selftest_has(st,
-    "the IO+Fs(rw) hosted program is 109 instructions (pinned)"), "")
-    chk(acc, "ro allows 41 syscalls, rw 52 — the write side is the difference",
-    selftest_has(st, "ro allows 41 syscalls, rw 52 (pinned)"), "")
+    "the IO+Fs(rw) hosted program is 111 instructions (pinned)"), "")
+    chk(acc, "ro allows 42 syscalls, rw 53 — the write side is the difference",
+    selftest_has(st, "ro allows 42 syscalls, rw 53 (pinned)"), "")
 
     # the merge semantics, through the profile the CLI renders
     let ro: RunResult = sbx(["profile", "--effects", "IO,Fs", "--fs", "ro",
@@ -339,7 +339,7 @@ fn sec2(acc: Acc) -> void uses IO, Proc {
     "--arch", "x86_64"])
     chk(acc, "Fs(rw) upgrades plain open too (the glibc fopen detail)",
     rw.code == 0 && !rw.out.contains("constrained:")
-    && rw.out.contains("52 syscalls, 109 BPF instructions"),
+    && rw.out.contains("53 syscalls, 111 BPF instructions"),
     clip(rw.out, 120))
 
     # the disassembler, via `profile --bpf` (the listing the battery
@@ -600,6 +600,42 @@ fn sec5(acc: Acc, host: Host) -> void uses IO, Fs, Proc {
     + "(159 = 128+31)",
     r4.code == 159 && r4.err.contains("SIGSYS"),
     "rc=" + r4.code.to_str() + " " + clip(r4.combined, 100))
+    # The hosted prologue — the stack-overflow guard's sigaction +
+    # sigaltstack — is part of the hosted baseline: an artifact that only
+    # does what its profile allows runs to completion under kill mode (a
+    # prologue syscall missing from the baseline would make r4 above pass
+    # for the wrong reason: SIGSYS at startup, not at the write).
+    let r5: RunResult = sbx_run_acc("Args,Fs,IO", "ro", cmd0, [], "kill")
+    chk(acc, "kill mode: an artifact inside its profile runs to completion "
+    + "(the hosted prologue is in the baseline)",
+    r5.code == 0 && r5.out.contains(digest_needle()),
+    "rc=" + r5.code.to_str() + " " + clip(r5.combined, 100))
+    if host.arch == "x86_64" {
+        let so_h: str = write_src(acc, "overflow_probe.hls",
+        "fn depth(n: int) -> int {\n"
+        + "    if n == 0 {\n"
+        + "        return 0\n"
+        + "    }\n"
+        + "    return 1 + depth(n - 1)\n"
+        + "}\n"
+        + "\n"
+        + "fn main() -> int uses IO {\n"
+        + "    println(depth(100000000).to_str())\n"
+        + "    return 0\n"
+        + "}\n")
+        let so_c: str = scratch(acc, "overflow_probe.c")
+        let so: str = path_join3(bin_dir, "overflow_probe")
+        run_quiet("./bin/hlc", [so_h, so_c])
+        run_quiet("gcc", ["-O2", "-o", so, so_c, "-lm", "-pthread"])
+        let r6: RunResult = sbx_run_acc("IO", "", [so], [], "kill")
+        chk(acc, "kill mode: a runaway recursion is the language's "
+        + "stack-overflow panic (101), not a SIGSYS",
+        r6.code == 101 && r6.err.contains("panic: stack overflow"),
+        "rc=" + r6.code.to_str() + " " + clip(r6.combined, 100))
+    } else {
+        skip_msg(acc, "the stack-overflow guard is x86-64 only (arch="
+        + host.arch + ")")
+    }
 
     # The loader line: a dynamic artifact under the minimal baseline.
     let rl2: RunResult = sbx(["run", "--effects", "IO", "--baseline",
