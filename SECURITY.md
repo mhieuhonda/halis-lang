@@ -102,10 +102,12 @@ What Halis does **not** yet protect:
 - **Taint is single-label.** `tainted[str, Html]` vs
   `tainted[str, Sql]` is future work; today one sanitisation clears
   the value for every sink.
-- **Deep recursion can overflow the native stack.** The interpreter
-  raises a clean panic; the native binary uses the OS stack. The
-  `#[tail_call]` attribute turns verified tail calls into jumps at
-  any depth.
+- **Deep recursion on hosts without the stack guard.** On hosted
+  x86-64 Linux a native stack overflow is a clean `panic: stack
+  overflow` (exit 101). Freestanding, `--no-libc`, other architectures
+  and other operating systems still fault with the platform's default
+  signal. The `#[tail_call]` attribute turns verified tail calls into
+  jumps at any depth.
 - **The proof engine is a fragment.** It reasons about interval
   arithmetic and syntactic patterns; anything outside that fragment
   keeps its runtime check even under `-O fast`.
