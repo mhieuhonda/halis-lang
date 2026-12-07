@@ -1,5 +1,7 @@
 # Halis — Extension VS Code
 
+> **Bản gốc tiếng Anh:** [`../../../../editors/vscode/halis/README.md`](../../../../editors/vscode/halis/README.md).
+
 Extension chính thức cho chuỗi công cụ Halis trong VS Code. Nó tích hợp
 trình ngôn ngữ `hls-lsp`, định dạng `hlfmt`, bộ kiểm tra `hllint`
 và trình gỡ lỗi `hls-dap` vào trình soạn thảo.

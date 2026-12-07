@@ -17,6 +17,8 @@ Safety is the default. Effects are declared. Nothing hides.
 
 </div>
 
+> **Tiếng Việt:** bản dịch tiếng Việt của tài liệu này nằm tại [`docs-vi/README.md`](docs-vi/README.md).
+
 ---
 
 ## Why Halis

@@ -1,5 +1,7 @@
 # Code of Conduct — Halis (HLS)
 
+> **Tiếng Việt:** bản dịch tiếng Việt của tài liệu này nằm tại [`docs-vi/CODE_OF_CONDUCT.md`](docs-vi/CODE_OF_CONDUCT.md).
+
 ## Our Pledge
 
 We as members, contributors, and leaders pledge to make participation in our

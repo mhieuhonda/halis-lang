@@ -1,5 +1,7 @@
 # Quy tắc ứng xử — Halis (HLS)
 
+> **Bản gốc tiếng Anh:** [`../CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md).
+
 ## Lời cam kết của chúng tôi
 
 Chúng tôi với tư cách là thành viên, người đóng góp và người lãnh đạo cam kết tạo ra một trải nghiệm không có quấy rối cho mọi người tham gia vào cộng đồng của chúng tôi, không phân biệt tuổi tác, kích thước cơ thể, khuyết tật hữu hình hay vô hình, dân tộc, đặc điểm giới tính, bản dạng và biểu hiện giới, trình độ kinh nghiệm, trình độ học vấn, địa vị kinh tế - xã hội, quốc tịch, ngoại hình, chủng tộc, đẳng cấp, màu da, tôn giáo, hoặc bản dạng và xu hướng tính dục.

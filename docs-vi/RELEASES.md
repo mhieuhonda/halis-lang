@@ -1,5 +1,7 @@
 # Các bản phát hành Halis
 
+> **Bản gốc tiếng Anh:** [`../RELEASES.md`](../RELEASES.md).
+
 Bản ghi các bản phát hành cho chuỗi công cụ Halis. Mỗi tag được tạo trên kho lưu trữ này đều có một mục trên trang này; quy tắc này được thực thi ở phía CI (một lần push tag mà không có phần `## [vX.Y.Z]` tương ứng dưới đây sẽ bị pipeline từ chối).
 
 Quy phiên bản theo [Semantic Versioning]. Hỗ trợ theo chính sách [LTS](LTS.md) đã xuất bản: mỗi dòng LTS nhận được **3 năm hỗ trợ sửa lỗi** và **5 năm hỗ trợ bảo mật**, được tính từ ngày bản phát hành cơ bản được cắt.

@@ -1,5 +1,7 @@
 # Đặc tả ngôn ngữ Halis (HLS)
 
+> **Bản gốc tiếng Anh:** [`../SPEC.md`](../SPEC.md).
+
 > **Halis** là một ngôn ngữ lập trình an toàn, ưu tiên native-first, được thiết kế
 > xoay quanh ba nguyên tắc: **an toàn theo mặc định, tường minh để dễ kiểm toán,
 > hiệu năng nhờ biên dịch AOT**. Trình biên dịch là self-hosted; bootstrap

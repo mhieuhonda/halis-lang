@@ -1,5 +1,7 @@
 # Release candidate — Halis (HLS)
 
+> **Tiếng Việt:** bản dịch tiếng Việt của tài liệu này nằm tại [`docs-vi/RC.md`](docs-vi/RC.md).
+
 Generated from the live state of the tree by `tools/hls-rc.hls` — this document is rendered, not maintained. Do not hand-edit; regenerate it with `bin/hls-rc report --out RC.md`. `make rc-report-check` re-derives the committed copy against the same render and refuses drift.
 
 ## The candidate

@@ -1,5 +1,7 @@
 # Chính sách hỗ trợ dài hạn — Halis (HLS)
 
+> **Bản gốc tiếng Anh:** [`../LTS.md`](../LTS.md).
+
 Được tạo ra từ các hằng số trực tiếp của `tools/hls-lts.hls` —
 tài liệu này được render, không được bảo trì. Không chỉnh sửa thủ công;
 tạo lại nó với `bin/hls-lts policy --out

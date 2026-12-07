@@ -1,5 +1,7 @@
 # benchmarks/
 
+> **Tiếng Việt:** bản dịch tiếng Việt của tài liệu này nằm tại [`../docs-vi/benchmarks/README.md`](../docs-vi/benchmarks/README.md).
+
 Everything that measures Halis, in one place: the criterion-style
 microbenchmark suites, the workload programs, the compile-time /
 binary-size / RSS watch suites, and the record of one full measurement

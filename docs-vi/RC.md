@@ -1,5 +1,7 @@
 # Bản thử nghiệm — Halis (HLS)
 
+> **Bản gốc tiếng Anh:** [`../RC.md`](../RC.md).
+
 Được tạo từ trạng thái thực tế của cây bởi `tools/hls-rc.hls` — tài liệu này được render, không được bảo trì. Không chỉnh sửa thủ công; tạo lại nó bằng `bin/hls-rc report --out RC.md`. `make rc-report-check` tạo lại bản sao đã commit với cùng render và từ chối sự chệch hướng.
 
 ## Ứng cử viên

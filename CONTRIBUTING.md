@@ -1,5 +1,7 @@
 # Contributing to Halis
 
+> **Tiếng Việt:** bản dịch tiếng Việt của tài liệu này nằm tại [`docs-vi/CONTRIBUTING.md`](docs-vi/CONTRIBUTING.md).
+
 Thank you for your interest in contributing. This document covers the
 build, the conventions, the laws your change must keep, and how to
 land it.

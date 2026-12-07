@@ -1,5 +1,7 @@
 # Installing Halis
 
+> **Tiếng Việt:** bản dịch tiếng Việt của tài liệu này nằm tại [`docs-vi/installation.md`](docs-vi/installation.md).
+
 This document covers every supported way to put the Halis toolchain —
 the `hlc` compiler, the `hlfmt` formatter and the standard library —
 on a machine: Linux, macOS, Windows (MSYS2, Git Bash or WSL2) and

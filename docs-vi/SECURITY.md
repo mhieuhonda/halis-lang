@@ -1,5 +1,7 @@
 # Chính sách bảo mật — Halis (HLS)
 
+> **Bản gốc tiếng Anh:** [`../SECURITY.md`](../SECURITY.md).
+
 ## Cửa sổ hỗ trợ
 
 Mỗi dòng LTS được **3 năm hỗ trợ sửa lỗi** và **5 năm hỗ trợ bảo mật**, được tính từ ngày bản phát hành cơ bản được cắt ra. Hai năm cuối chỉ dành cho bảo mật: sau kỷ niệm thứ ba, một sửa lỗi thông thường sẽ bị từ chối trên dòng đó, và sau năm thứ năm, dòng đó sẽ bị loại bỏ và không nhận bất cứ thứ gì. Chính sách đầy đủ — các giai đoạn, lịch trình, những gì khiến một sửa lỗi trở thành sửa lỗi bảo mật, những gì công cụ từ chối — được công bố trong [LTS.md](LTS.md) và được tạo ra từ các hằng số mà các cổng `hls-lts` thực thi, được tính toán lại trong mỗi lần chạy (`make lts-policy-verify`). Một sửa lỗi bảo mật dành để backport mang theo một trailer `Security: <reason>` trong thông điệp commit; việc kiểm toán đánh giá lịch sử của mỗi dòng theo ngày mỗi commit được cập nhật.

@@ -1,5 +1,7 @@
 # benchmarks/
 
+> **Bản gốc tiếng Anh:** [`../../benchmarks/README.md`](../../benchmarks/README.md).
+
 Tất cả mọi thứ đo lường Halis, ở một nơi: các bộ benchmark vi mô theo phong cách criterion, các chương trình workload, các bộ theo dõi thời gian biên dịch / kích thước nhị phân / RSS, và bản ghi của một chiến dịch đo lường hoàn chỉnh — ngày, phiên bản, lệnh và mọi con số — để một lần chạy trong tương lai có thể được so sánh với nó, và một hồi quy có thể được đặt tên.
 
 ---

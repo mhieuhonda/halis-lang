@@ -1,5 +1,7 @@
 # Đóng góp cho Halis
 
+> **Bản gốc tiếng Anh:** [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
+
 Cảm ơn bạn đã quan tâm đến việc đóng góp. Tài liệu này bao gồm quy trình build, các quy ước, các quy định mà thay đổi của bạn phải tuân theo, và cách đưa nó vào.
 
 ## Bắt đầu nhanh

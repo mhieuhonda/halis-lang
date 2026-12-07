@@ -17,6 +17,8 @@ An toàn là mặc định. Effects được khai báo. Không có gì ẩn gi�
 
 </div>
 
+> **Bản gốc tiếng Anh:** [`../README.md`](../README.md).
+
 ---
 
 ## Tại sao Halis

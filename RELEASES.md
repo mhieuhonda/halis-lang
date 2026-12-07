@@ -1,5 +1,7 @@
 # Halis releases
 
+> **Tiếng Việt:** bản dịch tiếng Việt của tài liệu này nằm tại [`docs-vi/RELEASES.md`](docs-vi/RELEASES.md).
+
 The release record for the Halis toolchain. Every tag cut on this
 repository has a home on this page; the discipline is enforced on the
 CI side (a tag push without a matching `## [vX.Y.Z]` section below is

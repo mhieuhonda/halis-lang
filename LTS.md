@@ -1,5 +1,7 @@
 # Long-term support policy — Halis (HLS)
 
+> **Tiếng Việt:** bản dịch tiếng Việt của tài liệu này nằm tại [`docs-vi/LTS.md`](docs-vi/LTS.md).
+
 Generated from the live constants of `tools/hls-lts.hls` —
 this document is rendered, not maintained. Do not hand-edit;
 regenerate it with `bin/hls-lts policy --out

@@ -1,5 +1,7 @@
 # Halis language specification (HLS)
 
+> **Tiếng Việt:** bản dịch tiếng Việt của tài liệu này nằm tại [`docs-vi/SPEC.md`](docs-vi/SPEC.md).
+
 > **Halis** is a secure, native-first programming language designed
 > around three principles: **safety by default, explicitness for
 > auditability, performance via AOT compilation**. The compiler is

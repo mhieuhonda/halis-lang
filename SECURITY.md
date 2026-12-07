@@ -1,5 +1,7 @@
 # Security policy — Halis (HLS)
 
+> **Tiếng Việt:** bản dịch tiếng Việt của tài liệu này nằm tại [`docs-vi/SECURITY.md`](docs-vi/SECURITY.md).
+
 ## Support windows
 
 Every LTS line gets **3 years of bug-fix support** and **5 years of

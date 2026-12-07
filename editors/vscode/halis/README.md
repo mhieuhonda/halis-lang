@@ -1,5 +1,7 @@
 # Halis — VS Code extension
 
+> **Tiếng Việt:** bản dịch tiếng Việt của tài liệu này nằm tại [`../../../docs-vi/editors/vscode/halis/README.md`](../../../docs-vi/editors/vscode/halis/README.md).
+
 The official VS Code extension for the Halis toolchain. It wires the
 `hls-lsp` language server, the `hlfmt` formatter, the `hllint`
 linter and the `hls-dap` debugger into the editor.

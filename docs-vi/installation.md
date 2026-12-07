@@ -1,5 +1,7 @@
 # Cài đặt Halis
 
+> **Bản gốc tiếng Anh:** [`../installation.md`](../installation.md).
+
 Tài liệu này bao gồm mọi cách được hỗ trợ để đặt bộ công cụ Halis —
 trình biên dịch `hlc`, trình định dạng `hlfmt` và thư viện chuẩn —
 vào máy: Linux, macOS, Windows (MSYS2, Git Bash hoặc WSL2) và
