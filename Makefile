@@ -955,7 +955,7 @@ lsp-check: $(BIN)/hls-lsp
 # completion + LRU, the smoke + corpus). Protocol-level - the gate
 # drives the real server over stdio JSON-RPC; the native half of
 # the corpus parity runs when gcc exists.
-lsp-def-acceptance: $(BIN)/acc-lsp_def
+lsp-def-acceptance: $(BIN)/acc-lsp_def $(BIN)/hls-lsp
 	@echo "[Stage 113 acceptance] running tests/acc/lsp_def_acceptance.hls..."
 	@$(BIN)/acc-lsp_def
 
@@ -964,7 +964,7 @@ lsp-def-acceptance: $(BIN)/acc-lsp_def
 # bindings, the redundancies, the protocol, the utf-16 line, the
 # smoke + corpus). Protocol-level - the gate drives the real server
 # over stdio JSON-RPC.
-lsp-hints-acceptance: $(BIN)/acc-lsp_hints
+lsp-hints-acceptance: $(BIN)/acc-lsp_hints $(BIN)/hls-lsp
 	@echo "[Stage 114 acceptance] running tests/acc/lsp_hints_acceptance.hls..."
 	@$(BIN)/acc-lsp_hints
 
@@ -973,7 +973,7 @@ lsp-hints-acceptance: $(BIN)/acc-lsp_hints
 # protocol, the utf-16 line, the edits land, the smoke + corpus).
 # Protocol-level - the gate drives the real server over stdio JSON-RPC
 # and applies every offered edit before re-checking and re-running it.
-lsp-refactor-acceptance: $(BIN)/acc-lsp_refactor $(BIN)/hlfmt
+lsp-refactor-acceptance: $(BIN)/acc-lsp_refactor $(BIN)/hlfmt $(BIN)/hls-lsp
 	@echo "[Stage 115 acceptance] running tests/acc/lsp_refactor_acceptance.hls..."
 	@$(BIN)/acc-lsp_refactor
 
@@ -982,7 +982,7 @@ lsp-refactor-acceptance: $(BIN)/acc-lsp_refactor $(BIN)/hlfmt
 # stepping, the variables, the evaluate, the panics, the editor
 # integration). Protocol-level — the gate drives the real adapter
 # (bin/hls-dap) over stdio DAP with the runtime's own child pipes.
-dap-acceptance: $(BIN)/acc-dap
+dap-acceptance: $(BIN)/acc-dap $(BIN)/hls-dap $(BIN)/hlboot $(BIN)/hlfmt $(BIN)/hllint
 	@echo "[Stage 121 acceptance] running tests/acc/dap_acceptance.hls..."
 	@$(BIN)/acc-dap
 
@@ -1467,7 +1467,7 @@ ctime-gate:
 ctime-dashboard:
 	@$(BIN)/hls-ctime dashboard --out COMPILETIME.md
 
-ctime-acceptance: $(BIN)/acc-ctime bin/hlc
+ctime-acceptance: $(BIN)/acc-ctime bin/hlc $(BIN)/hls-ctime $(BIN)/hlboot $(BIN)/hlfmt
 	@echo "[Stage 138 acceptance] running tests/acc/ctime_acceptance.hls..."
 	@$(BIN)/acc-ctime
 	@echo "ACCEPTANCE OK: Stage 138 -- compile-time regression dashboard (per-commit)"
@@ -1667,7 +1667,7 @@ finalaudit-acceptance: $(BIN)/acc-finalaudit $(BIN)/hls-finalaudit $(BIN)/hls-gu
 # hygiene (fmt/canonical, checker green, the demo's two warnings, no
 # litter). The gate needs bin/hlc + gcc for the native legs, so the
 # native build is a prerequisite.
-deprecated-acceptance: $(BIN)/acc-deprecated bin/hlc
+deprecated-acceptance: $(BIN)/acc-deprecated bin/hlc $(BIN)/hllint
 	@echo "[Stage 130 acceptance] running tests/acc/deprecated_acceptance.hls..."
 	@$(BIN)/acc-deprecated
 	@echo "ACCEPTANCE OK: Stage 130 -- deprecation mechanism (@deprecated attribute + lint)"
