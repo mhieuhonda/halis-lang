@@ -127,9 +127,11 @@ the road. What came with the sweep:
   std set (config, graphql, http2, regex) and hlfmt (importing
   std.config no longer links against a partial install); bare
   `make lint` covers the tree's own sources; the sandbox re-join
-  stops flagging ./f.txt at the root; the http body race,
-  cookie padding and the io/csv round-trips are gone; and the
-  xdiff legs ride the native twins.
+  stops flagging ./f.txt at the root and the sandbox's readlink
+  probe stays out of Windows hosted builds (MinGW has no readlink
+  — the bootstrap was dying on the implicit declaration); the
+  http body race, cookie padding and the io/csv round-trips are
+  gone; and the xdiff legs ride the native twins.
 
 ---
 
