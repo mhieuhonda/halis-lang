@@ -88,7 +88,7 @@ nó dừng lại và nói rõ — chạy nó dưới `sudo`, hoặc chỉ địn
 | Tùy chọn | Ý nghĩa |
 |--------|---------|
 | `--prefix DIR` | Cài đặt dưới DIR (mặc định: `/usr/local` khi có thể ghi, nếu không thì `~/.local`) |
-| `--ref TAG` | Cài đặt tag bản phát hành này (`v1.0.2`), không phải bản mới nhất. Chỉ tag — branches và commits là bản xây dựng từ nguồn |
+| `--ref TAG` | Cài đặt tag bản phát hành này (`v1.0.3`), không phải bản mới nhất. Chỉ tag — branches và commits là bản xây dựng từ nguồn |
 | `--no-wrapper` | Cài đặt trình biên dịch trần không có trình khởi động — xem [dưới đây](#how-stdcore-imports-resolve) về cái giá phải trả |
 | `--uninstall` | Loại bỏ chính xác những gì một lần cài đặt đã ghi — không có gì khác |
 | `-h`, `--help` | Văn bản sử dụng |
@@ -163,7 +163,7 @@ curl -fsSL https://raw.githubusercontent.com/mhieuhonda/halis-lang/main/install.
 (hoặc `-aarch64.zip`) từ trang phát hành, xác minh nó với `SHA256SUMS`,
 và trích nó bất cứ đâu. Thêm thư mục `bin` vào `PATH` để có `hlc.exe` và `hlfmt.exe`.
 Điểm đặc biệt là việc giải quyết import: `hlc` tìm `std/` thông qua các thư mục của tệp nhập
-và thư mục gọi, do đó hoặc chạy nó từ thư mục đã trích (`cd halis-v1.0.2; .\bin\hlc.exe C:\proj\hello.hls C:\proj\hello.c`),
+và thư mục gọi, do đó hoặc chạy nó từ thư mục đã trích (`cd halis-v1.0.3; .\bin\hlc.exe C:\proj\hello.hls C:\proj\hello.c`),
 hoặc đóng gói `std/` và `core/` vào dự án của bạn — cả hai đều được tài liệu hóa trong
 [cách import được giải quyết](#how-stdcore-imports-resolve). Để có trải nghiệm đầy đủ,
 sử dụng Git Bash hoặc MSYS2 và trình cài đặt, thiết lập tất cả những điều này.
@@ -200,7 +200,7 @@ Ghim phiên bản để có hình ảnh có thể tái tạo — trình cài đ�
 ```dockerfile
 RUN curl -fsSL \
       https://raw.githubusercontent.com/mhieuhonda/halis-lang/main/install.sh \
-      | sh -s -- --ref v1.0.2
+      | sh -s -- --ref v1.0.3
 ```
 
 ## Xác minh cài đặt
@@ -338,7 +338,7 @@ mà một SDK đã cài đặt không có.
 | `error: module not found: std.…` | Trình biên dịch chạy không có launcher và không có thư viện trong tầm tay. Hoạt động một cài đặt `--no-wrapper` (vendor `std/` và `core/`, hoặc cài đặt lại không có cờ), hoặc một `std/` vendor một phần che lấp SDK — module bị thiếu được đặt tên trong lỗi. |
 | `no prebuilt toolchain for …` | Nền tảng của bạn nằm ngoài tập bản phát hành (linux/macos/windows trên x86_64/aarch64). [Build từ một bản clone](#building-from-a-clone). |
 | `checksum mismatch` | Tải xuống bị hỏng hoặc gương bị lỗi. Chạy lại; nếu nó tiếp diễn, [báo cáo nó](SECURITY.md). |
-| `the vX.Y.Z archive lacks std/` | Bản phát hành này có trước các bản lưu trữ SDK đầy đủ — v1.0.0 chỉ vận chuyển trình biên dịch. Cài đặt một bản phát hành sau: `--ref v1.0.2` hoặc mới hơn, hoặc bản mới nhất. |
+| `the vX.Y.Z archive lacks std/` | Bản phát hành này có trước các bản lưu trữ SDK đầy đủ — v1.0.0 chỉ vận chuyển trình biên dịch. Cài đặt một bản phát hành sau: `--ref v1.0.3` hoặc mới hơn, hoặc bản mới nhất. |
 | `SHA256SUMS does not name …` | Bản phát hành không mang bản lưu trữ cho nền tảng của bạn, hoặc `HALIS_DIST_SERVER` trỏ đến một gương với bố cục khác. Chọn một `--ref` khác, hoặc bỏ gương đi. |
 | `the installed compiler did not compile the smoke program` | Nhị phân từ chối chạy trên máy này — kiến trúc sai là nghi phạm thông thường. Kiểm tra `uname -m` với bản lưu trữ bạn đã cài đặt; báo cáo mọi thứ khác. |
 | `$PREFIX is not writable` | Chạy dưới `sudo`, hoặc chuyển `--prefix DIR` mà bạn sở hữu (dòng mặc định đã fallback đến `~/.local` cho người dùng không root). |

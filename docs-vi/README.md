@@ -265,7 +265,7 @@ Halis không xây dựng một hệ điều hành; nó xây dựng ngôn ngữ m
 
 ## Bản phát hành và hỗ trợ
 
-**v1.0.2 là bản phát hành ổn định hiện tại** — xem [RELEASES.md](../RELEASES.md)
+**v1.0.3 là bản phát hành ổn định hiện tại** — xem [RELEASES.md](../RELEASES.md)
 để ghi lại mọi tag và quy định cho các bản tiếp theo.
 
 Nhánh `release/1.0` là dòng LTS: chỉ backport các bản sửa lỗi,

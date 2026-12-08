@@ -12,9 +12,124 @@ published [LTS policy](LTS.md): every LTS line gets **3 years of
 bug-fix support** and **5 years of security support**, counted from
 the day its base release was cut.
 
-**Current stable: v1.0.2** — released 2026-11-16, LTS line
+**Current stable: v1.0.3** — released 2026-12-08, LTS line
 `release/1.0` (opened at v1.0.0; bug fixes through **2029-10-29**,
 security fixes through **2031-10-29**).
+
+---
+
+## [v1.0.3] — 2026-12-08 — the deep-scan patch
+
+The patch where the audit read the whole tree. Between v1.0.2 and
+this cut the deep-scan campaign walked the toolchain end to end —
+checker, proof pass, codegen, runtime, std, core, the OS-dev
+constants and every gate that pinned them — and what it found, it
+closed: fifty-seven commits, the battery green at every step of
+the road. What came with the sweep:
+
+- **Memory safety, closed at the edges.** A value moved with
+  take()/drop() inside a while/for body is rejected on the next
+  iteration — the loop driver joins every back edge into the
+  fixpoint and the diagnostic names the cause (PR #50).
+  Unbounded recursion on hosted x86-64 Linux is a clean
+  `panic: stack overflow` (exit 101) instead of a bare SIGSEGV: a
+  SIGSEGV/SIGBUS handler on a per-thread alternate stack, no
+  /proc/self/maps read. Borrowed channels crossing
+  future_ready/chan.send/spawn/async_spawn take their +1 instead
+  of passing raw, the stream/future combinators own their channel
+  references instead of leaking them into the binding, and
+  proc_spawn children no longer inherit sibling pipes. SPEC,
+  SECURITY and the guarantee report describe the new behaviour.
+- **Silent miscompiles, gone.** The numbered waves — nineteen
+  holes, eighteen more, then fifteen across LTO, PGO, SIMD and
+  the x86 IRQ stub — closed the ways native and interpreter
+  disagreed: a builtin's owned arguments generate exactly once
+  (the `||` branch emitted a temp with no declaration), a match
+  arm's binding stays out of the later arms, sibling-scope
+  literals with differing caps go to the heap layout, the escape
+  analysis sees every same-named let, generic instantiations emit
+  their requires check, LTO's DCE keeps #[irq_handler] and
+  #[section] bodies, PGO's parser does not hang on a leading
+  space, and the proof pass stops trusting stale length facts —
+  a whole-call-graph may-shrink fixpoint, so -O fast stops
+  dropping bounds checks the interpreter still paid.
+- **The bare-metal constants tell the silicon's truth.** The GDT
+  encoder had bytes 5 and 6 swapped and the flag nibble mirrored
+  (the SDM's Figure 3-8 puts ACCESS at 5) — a table that loads
+  and then decodes every descriptor wrong, invisible to every
+  gate because encode→decode round-trips are symmetric under both
+  layouts. PCI config addresses are 0xCF8/0xCFC as SPEC section 40
+  always said (they shipped as 0xF8/0xFC), the LAPIC NMI/SMI
+  delivery modes were swapped, idt_ist_install no longer ORs the
+  IST index into the type attribute (ist=1 made every gate a
+  trap gate), and the rest of the nine self-contradictory
+  constants — TSS/IDT IST packing, PIC remap bounds, the LAPIC
+  stride and TPR, the page-fault mask, the DMA cover test,
+  Multiboot field truncation — read what the silicon reads now.
+  The historical fixtures that pinned the pre-correction values
+  are waived on the record: the compat census certifies 308/316
+  green, 8 waived, 0 regressions.
+- **std tells the truth on the edges.** A Cookie header like
+  sid=hello.world killed the server — client input meets a shape
+  validator now, not a panicking decoder. The JSON stream reader
+  takes RFC 8259 separators seriously ([1 2], [1,], {"a":} are
+  errors), SSE blank lines honor CRLF and CR terminators, TOML
+  \u/\U escapes emit real UTF-8 (\u00e9 was one Latin-1 byte where
+  é is two; \U0001F600 panicked), the GNU LongLink pseudo-entry
+  recovers tar names past 100 bytes, INT64_MIN survives
+  duration_mul, BigDecimal and duration_to_str, and the no-libc
+  strtod applied its decimal exponent backwards ("2.5" parsed as
+  250.0). Exact float formatting lands with {:e}, NDJSON streams
+  join the family, and the name-collision guard splits into fn
+  and type namespaces — fn Pair beside struct Pair is a legal
+  program now.
+- **Faster at the runtime's core.** Strings are one malloc (the
+  header-plus-data pair is gone), empty maps and boxed lists stay
+  lazy, empty enum variants are immortal, the interpreter's value
+  struct rides a payload, and the lexer takes literal runs whole:
+  2x faster boot, 9x the sort bench, 1.35x self-compile — the
+  suite battery 713s → 693s serial, 470s in lanes. A six-bench
+  e2e_watch campaign under the criterion runner records the
+  numbers, and the benchmarks README carries every axis
+  measured.
+- **`hlc run` — the one-step command.** `hlc run [flags]
+  prog.hls [args...]` folds the three commands a run used to be
+  into one: every flag passes through, everything after the
+  input file is the program's own argv, spawned without a shell,
+  and hlc exits with the program's exit code. The artifacts live
+  in a private scratch and leave nothing behind; a failed build
+  keeps the generated C and names it; HLS_CC / HLS_CFLAGS pick
+  the compiler. A five-section gate drives the CLI, and the CI
+  smoke greets it.
+- **The suites got fast, and a fresh checkout works.** The
+  driver prewarms a content-addressed build cache — the corpus
+  gcc minute is paid once and every gate copies it — and the
+  scratch storms are gone (7300 mkdirs, 2600 cps): suite_01
+  253s → 28s, suite_02 245s → 12s. Five acceptance targets never
+  built the binaries their gates drive (every run died rc=127 on
+  a fresh checkout), the size gate builds the tool its legs
+  drive, the serve gate waits for the watcher's seeding cycle
+  before it writes (the CI flake, closed), the freeze gate
+  finished its own crossing with no python child anywhere, the
+  determinism trace names channels as the program's own, and the
+  LTS audit fails closed on a line it cannot see.
+- **The docs speak Vietnamese.** Every one of the eleven markdown
+  files has a twin under docs-vi/ — README, SPEC, SECURITY,
+  CONTRIBUTING, CODE_OF_CONDUCT, RELEASES, LTS, RC,
+  installation, benchmarks and the VS Code readme — plus an
+  index at docs-vi/index.md. Code blocks stay byte-identical,
+  identifiers, tool names and diagnostics untouched, and every
+  English page names its twin under the title.
+- **Fixed along the way.** hlfmt -d crashed on deletes-heavy
+  diffs and mis-numbered its hunks; hlscli spawns argv directly
+  at all ten call sites — shell metacharacters in paths and user
+  args are never command syntax — and install ships core/, the
+  std set (config, graphql, http2, regex) and hlfmt (importing
+  std.config no longer links against a partial install); bare
+  `make lint` covers the tree's own sources; the sandbox re-join
+  stops flagging ./f.txt at the root; the http body race,
+  cookie padding and the io/csv round-trips are gone; and the
+  xdiff legs ride the native twins.
 
 ---
 
