@@ -14,7 +14,7 @@ Thư mục này giữ bản dịch tiếng Việt của toàn bộ tài liệu M
 | [RC.md](RC.md) | [RC.md](../RC.md) | Trạng thái bản ứng viên phát hành v1.0.0 |
 | [installation.md](installation.md) | [installation.md](../installation.md) | Hướng dẫn cài đặt chi tiết cho từng nền tảng |
 | [benchmarks/README.md](benchmarks/README.md) | [benchmarks/README.md](../benchmarks/README.md) | Bộ benchmark và cách chạy, số liệu đối chiếu |
-| [editors/vscode/halis/README.md](editors/vscode/halis/README.md) | [editors/vscode/halis/README.md](../../editors/vscode/halis/README.md) | Extension VS Code: cài đặt và sử dụng |
+| [editors/vscode/halis/README.md](editors/vscode/halis/README.md) | [editors/vscode/halis/README.md](../editors/vscode/halis/README.md) | Extension VS Code: cài đặt và sử dụng |
 
 ## Quy ước dịch
 

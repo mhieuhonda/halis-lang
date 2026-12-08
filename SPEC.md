@@ -91,7 +91,7 @@ does it denote the taint wrapper.)
 ### 2.8. Operators & symbols
 ```
 ->  ==  !=  <=  >=  <  >  =  +  -  *  /  %  !  &&  ||  ?  =>
-(  )  {  }  [  ]  ,  :  . 
+(  )  {  }  [  ]  ,  :  .
 ```
 `=>` is the match-arm operator (see §5 grammar). Lone `&` and `|` are
 lexical errors. No bitwise operators in v0.3 (each bitwise operator

@@ -85,7 +85,7 @@
 ### 2.8. Toán tử và ký hiệu
 ```
 ->  ==  !=  <=  >=  <  >  =  +  -  *  /  %  !  &&  ||  ?  =>
-(  )  {  }  [  ]  ,  :  . 
+(  )  {  }  [  ]  ,  :  .
 ```
 `=>` là toán tử của vế match (xem ngữ pháp ở §5). `&` và `|` đứng đơn lẻ là
 lỗi từ vựng. Không có toán tử theo bit trong v0.3 (mỗi toán tử bitwise sẽ
