@@ -444,7 +444,7 @@ fn boot_core_of(boot: Boot) -> BootCore {
 }
 
 # boot_of_core(core) — the task-side rebuild (a fresh task table).
-fn boot_of_core(core: BootCore) -> Boot uses Conc {
+fn boot_of_core(core: BootCore) -> Boot uses Conc, IO {
     return Boot {
         ctx: core.ctx,
         tasks: [],
@@ -1180,7 +1180,7 @@ struct DbgState {
 
 # dbg_new() — the inactive state every non-DAP door starts with (the
 # channels exist but nobody ever arms the engine).
-fn dbg_new() -> DbgState uses Conc {
+fn dbg_new() -> DbgState uses Conc, IO {
     return DbgState {
         active: false,
         no_debug: false,
@@ -1194,8 +1194,8 @@ fn dbg_new() -> DbgState uses Conc {
         panic_line: 0,
         panic_tid: "",
         panic_snap: [],
-        events: chan_new(),
-        resume: chan_new()
+        events: hb_dbg_events(),
+        resume: hb_dbg_resume()
     }
 }
 
@@ -4069,9 +4069,40 @@ fn hb_sandbox_ok(path: str, root: str) -> bool uses Proc {
     return abs.starts_with(root + "/")
 }
 
+# The det trace names channels by creation order, and a native run
+# numbers the PROGRAM's channels from ch0. The interpreter's own
+# wiring — the debugger's events/resume pair, one per Boot, and every
+# spawned interpreted task rebuilds a Boot — would eat ids out of the
+# program's numbering and the parity law dies two ids at a time. The
+# interpreter banks its own channels high above the program's (the
+# set/restore pair below) and zeroes the sequence at the boot/program
+# boundary: the trace names channels as the program's own, the law a
+# native run starts with.
+extern "C" {
+    fn hl_det_chan_seq_set(v: int) -> int uses IO
+}
+
+# hb_dbg_events / hb_dbg_resume — the debugger's pair, banked above
+# the program's ids: a side channel never steals ch0, ch1, ch2 from
+# the run it wraps.
+fn hb_dbg_events() -> Chan[DbgEvent] uses Conc, IO {
+    let prev: int = hl_det_chan_seq_set(1000000)
+    let ch: Chan[DbgEvent] = chan_new()
+    let _drop: int = hl_det_chan_seq_set(prev)
+    return ch
+}
+
+fn hb_dbg_resume() -> Chan[DbgCmd] uses Conc, IO {
+    let prev: int = hl_det_chan_seq_set(1000000)
+    let ch: Chan[DbgCmd] = chan_new()
+    let _drop: int = hl_det_chan_seq_set(prev)
+    return ch
+}
+
 # hb_run_program(boot) -> int — the run protocol: panic handler
 # first, then the exit code (masked).
 fn hb_run_program(boot: Boot) -> int uses IO, Fs, Proc, Conc, Clock, Args, Exit, Rand, Net {
+    hl_det_chan_seq_set(0)
     let r: R = call_fn(boot, "main", [])
     if r.flow == FL_PANIC() {
         # The program's panic handler first (if declared), behind the
