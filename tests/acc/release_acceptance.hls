@@ -488,8 +488,24 @@ fn sec1(acc: Acc) -> void uses IO, Fs, Proc {
             check(acc, "on the eve the voice is still the candidate's ("
                 + head_v + ")", head_v == "1.0.0-rc.4", "")
         } else {
-            check(acc, "the release's voice is v1.0.0 (" + head_v + ")",
-                head_v == "1.0.0", "")
+            # The voice may move along the declared line (the patch
+            # releases the line carries); it may never leave it.
+            let decl: JsonValue = parse_json_or_null(read_or(
+                ".hls-lts.json", ""))
+            let line_tag: str = jget_str(decl, "base_tag")
+            let mut bare: str = line_tag
+            if bare.starts_with("v") {
+                bare = bare.slice(1, bare.len())
+            }
+            let parts: list[str] = bare.split(".")
+            let mut line_mm: str = ""
+            if parts.len() >= 2 {
+                line_mm = parts.get(0) + "." + parts.get(1)
+            }
+            check(acc, "the release's voice stays on the line (" + head_v
+                + " on " + line_tag + ")",
+                line_mm != "" && head_v.starts_with(line_mm + ".")
+                && !head_v.contains("-"), "")
         }
     }
 }
@@ -563,9 +579,20 @@ fn sec3(acc: Acc) -> void uses IO, Fs, Proc {
         let tag_sha: str = git(".", ["rev-parse", "v1.0.0^{commit}"]).out.trim()
         check(acc, "the base sha is the commit the tag names",
             jget_str(decl, "base_sha") == tag_sha && tag_sha != "", "")
-        let branch_sha: str = git(".", ["rev-parse", "release/1.0^{commit}"]).out.trim()
+        # a fresh clone carries the line only as origin/release/1.0 —
+        # the local branch first, the remote-tracking twin second.
+        # --verify --quiet: a bare rev-parse echoes an unresolved
+        # argument back on stdout, and the echo is not a sha.
+        let branch_sha: str = git(".", ["rev-parse", "--verify",
+            "--quiet", "refs/heads/release/1.0^{commit}"]).out.trim()
+        let remote_sha: str = git(".", ["rev-parse", "--verify",
+            "--quiet", "refs/remotes/origin/release/1.0^{commit}"
+            ]).out.trim()
         check(acc, "the branch stands where the release stands",
-            branch_sha == tag_sha, "")
+            branch_sha == tag_sha
+            || (branch_sha == "" && remote_sha == tag_sha),
+            "local=" + branch_sha + " origin=" + remote_sha
+            + " tag=" + tag_sha)
         check(acc, "the declaration records the day it opened",
             jget_str(decl, "created") != "", "")
         # the clock: windows read off the base commit's day
@@ -707,9 +734,11 @@ fn sec5(acc: Acc) -> void uses IO, Fs, Proc {
             }
             i = i + 1
         }
+        # the record's head is the voice's own section — the voice
+        # itself is bound to the markers in section 1
         check(acc, "the release record's head section is the release's "
             + "own (" + head_line + ")",
-            head_line.contains("[v1.0.0]") && head_line.contains("LTS release"), "")
+            head_line.contains("[v" + head_version() + "]"), "")
         if file_exists("ROADMAP.md") {
             let rows: list[RRow] = roadmap_rows()
             check(acc, "the roadmap's last row is ticked",

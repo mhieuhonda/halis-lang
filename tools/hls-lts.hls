@@ -648,10 +648,17 @@ fn tags_on(repo: str, branch: str) -> list[str] uses Proc {
     return out
 }
 
-# commits(repo, base, head) — rev-list --reverse, oldest first.
+# commits(repo, base, head) — rev-list --reverse, oldest first. The
+# exit code is law: git's stderr (a refused rev-range names its
+# grievance on stderr) never parses as history — a failed walk
+# reads as no history, and the callers that must know say so
+# through resolve_branch first.
 fn commits(repo: str, base: str, head: str) -> list[str] uses Proc {
     let p: GitOut = git_run(repo, ["rev-list", "--reverse",
     base + ".." + head])
+    if p.code != 0 {
+        return[]
+    }
     let out: list[str] = []
     let lines: list[str] = p.out.split("\n")
     let mut i: int = 0
@@ -664,8 +671,28 @@ fn commits(repo: str, base: str, head: str) -> list[str] uses Proc {
     return out
 }
 
+# resolve_branch(repo, branch) — the ref the declared line's branch
+# lives at: the local branch first, then its remote-tracking twin (a
+# fresh clone carries release/1.0 only as origin/release/1.0), ""
+# when neither resolves. Every reader of the declared branch goes
+# through here — a line the clone cannot see fails closed, it never
+# audits clean on git's stderr.
+fn resolve_branch(repo: str, branch: str) -> str uses Proc {
+    if rev_parse(repo, "refs/heads/" + branch) != "" {
+        return "refs/heads/" + branch
+    }
+    if rev_parse(repo, "refs/remotes/origin/" + branch) != "" {
+        return "refs/remotes/origin/" + branch
+    }
+    return ""
+}
+
 fn branch_sha(repo: str, branch: str) -> str uses Proc {
-    return rev_parse(repo, branch)
+    let line_ref: str = resolve_branch(repo, branch)
+    if line_ref == "" {
+        return ""
+    }
+    return rev_parse(repo, line_ref)
 }
 
 fn has_branch(repo: str, branch: str) -> bool uses Proc {
@@ -1464,8 +1491,9 @@ fn cmd_status(argv: list[str]) -> int uses IO, Fs, Proc {
     }
     let branch: str = json_str_value(json_object_get(pol, "branch"))
     let base_sha: str = json_str_value(json_object_get(pol, "base_sha"))
-    let commit_list: list[str] = commits(repo, base_sha, branch)
-    let all_tags: list[str] = tags_on(repo, branch)
+    let line_ref: str = resolve_branch(repo, branch)
+    let commit_list: list[str] = commits(repo, base_sha, line_ref)
+    let all_tags: list[str] = tags_on(repo, line_ref)
     let tags: list[str] = []
     let mut t: int = 0
     while t < all_tags.len() {
@@ -1496,9 +1524,16 @@ fn cmd_status(argv: list[str]) -> int uses IO, Fs, Proc {
         + json_str_value(json_object_get(pol, "base_tag")) + " ("
         + safe_prefix(base_sha, 12) + ")")
         println(win_line)
-        println("commits since base: " + commit_list.len().to_str())
+        if line_ref == "" {
+            println("commits since base: the branch '" + branch
+            + "' cannot be resolved in this clone (fail-closed)")
+        } else {
+            println("commits since base: " + commit_list.len().to_str())
+        }
         let mut tag_line: str = "(none yet)"
-        if tags.len() > 0 {
+        if line_ref == "" {
+            tag_line = "the branch cannot be resolved in this clone"
+        } else if tags.len() > 0 {
             tag_line = ""
             let mut i: int = 0
             while i < tags.len() {
@@ -1785,6 +1820,14 @@ fn cmd_tag_patch(argv: list[str]) -> int uses IO, Fs, Proc {
     let base: SemVer = tag_version(json_str_value(json_object_get(pol,
     "base_tag")))
 
+    let line_ref: str = resolve_branch(repo, branch)
+    if line_ref == "" {
+        return die("tag-patch: branch '" + branch + "' cannot be "
+        + "resolved in this clone (neither refs/heads/" + branch
+        + " nor refs/remotes/origin/" + branch + ") — no release "
+        + "is cut from a line the clone cannot see (fail-closed)")
+    }
+
     # The window gate: no release is cut from a dead line.
     let at: Day = resolve_at(argv)
     if !at.ok {
@@ -1809,7 +1852,7 @@ fn cmd_tag_patch(argv: list[str]) -> int uses IO, Fs, Proc {
 
     # The last LTS tag on the branch: same major.minor, highest patch.
     let lts_tags: list[TagEntry] = []
-    let all: list[str] = tags_on(repo, branch)
+    let all: list[str] = tags_on(repo, line_ref)
     let mut t: int = 0
     while t < all.len() {
         let v: SemVer = tag_version(all.get(t))
@@ -1891,7 +1934,7 @@ fn cmd_tag_patch(argv: list[str]) -> int uses IO, Fs, Proc {
     # carries at least one marked backport since the previous tag.
     if phase == phase_security() {
         let mut marked: int = 0
-        let cl: list[str] = commits(repo, since_sha, branch)
+        let cl: list[str] = commits(repo, since_sha, line_ref)
         let mut ci: int = 0
         while ci < cl.len() {
             let tr: str = trailer_sha(message_of(repo, cl.get(ci)))
@@ -1928,7 +1971,7 @@ fn cmd_tag_patch(argv: list[str]) -> int uses IO, Fs, Proc {
     + json_str_value(json_object_get(pol, "base_tag")) + ")\n\nPatch "
     + "release on the " + branch + " LTS branch (backport-only "
     + "policy).\n"
-    git_run(repo, ["tag", "-a", want, branch, "-m", msg])
+    git_run(repo, ["tag", "-a", want, line_ref, "-m", msg])
     println("tag-patch: tagged " + want + " at " + branch + " ("
     + branch_sha(repo, branch).slice(0, 12) + ")")
     return 0
@@ -1950,7 +1993,16 @@ fn audit_violations(repo: str, pol: JsonValue) -> list[str] uses Proc {
         + "(fail-closed)")
     }
 
-    let cl: list[str] = commits(repo, base_sha, branch)
+    let line_ref: str = resolve_branch(repo, branch)
+    if line_ref == "" {
+        violations.push("the LTS branch '" + branch + "' cannot be "
+        + "resolved in this clone (neither refs/heads/" + branch
+        + " nor refs/remotes/origin/" + branch + " exists) — the "
+        + "audit refuses to bless a line it cannot see "
+        + "(fail-closed)")
+    }
+
+    let cl: list[str] = commits(repo, base_sha, line_ref)
     let mut i: int = 0
     while i < cl.len() {
         let sha: str = cl.get(i)
@@ -2034,7 +2086,7 @@ fn audit_violations(repo: str, pol: JsonValue) -> list[str] uses Proc {
     let base: SemVer = tag_version(json_str_value(json_object_get(pol,
     "base_tag")))
     let chain: list[ChainEntry] = []
-    let all: list[str] = tags_on(repo, branch)
+    let all: list[str] = tags_on(repo, line_ref)
     let mut t: int = 0
     while t < all.len() {
         let tag: str = all.get(t)
@@ -2153,8 +2205,9 @@ fn cmd_audit(argv: list[str]) -> int uses IO, Fs, Proc {
     println("audit: branch " + branch + " (base "
     + json_str_value(json_object_get(pol, "base_tag")) + ") — "
     + commits(repo, json_str_value(json_object_get(pol, "base_sha")),
-    branch).len().to_str() + " commit(s), "
-    + tags_on(repo, branch).len().to_str() + " tag(s)")
+    resolve_branch(repo, branch)).len().to_str() + " commit(s), "
+    + tags_on(repo, resolve_branch(repo, branch)).len().to_str()
+    + " tag(s)")
     if violations.len() > 0 {
         println("audit: " + violations.len().to_str() + " violation(s):")
         let mut i: int = 0
