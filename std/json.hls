@@ -322,19 +322,28 @@ fn jsonp_parse_string(p: JsonParser) -> JsonValue {
     # consume opening quote
     p.pos = p.pos + 1
     let chars: list[str] = []
-    let n: int = p.src.len()
+    let src: str = p.src
+    let n: int = src.len()
+    let mut start: int = p.pos
     while p.pos < n {
-        let c: int = p.src.byte_at(p.pos)
+        let c: int = src.byte_at(p.pos)
         if c == 34 {
+            let end: int = p.pos
             p.pos = p.pos + 1
-            # Deep-scan-19 fix (MEDIUM, quadratic concat): use str_join
-            # for O(n) assembly. The previous `out = out + chars.get(i)`
-            # was O(n²) for an n-byte string value (a 1 MB string took
-            # ~10^12 char-copies). The dead `parts` binding is removed.
+            if chars.len() == 0 {
+                return json_str(src.slice(start, end))
+            }
+            if start < end {
+                chars.push(src.slice(start, end))
+            }
             return json_str(str_join(chars, ""))
         }
         if c == 92 {
-            # escape
+            # Copy ordinary text in spans. Only decoded escapes need
+            # separate pieces; UTF-8 bytes within a span pass unchanged.
+            if start < p.pos {
+                chars.push(src.slice(start, p.pos))
+            }
             p.pos = p.pos + 1
             if p.pos >= n {
                 jsonp_err(p, "unterminated string escape")
@@ -444,11 +453,11 @@ fn jsonp_parse_string(p: JsonParser) -> JsonValue {
                 jsonp_err(p, "invalid escape sequence")
             }
             p.pos = p.pos + 1
+            start = p.pos
         } else {
             if c < 32 {
                 jsonp_err(p, "unescaped control character in string")
             }
-            chars.push(p.src.slice(p.pos, p.pos + 1))
             p.pos = p.pos + 1
         }
     }
@@ -733,55 +742,48 @@ fn jsonp_hex_digit(n: int) -> str {
     return chr(97 + (n - 10))
 }
 
-# encode_json_string(s) returns s as a quoted JSON string literal.
-#
-# Stage 32 (v0.51.0-alpha): O(n) implementation. The previous
-# `r = r + out.get(j)` accumulating concat was quadratic — each
-# byte of the input was re-copied on every iteration. The new
-# implementation joins the per-byte chunk list once via str_join
-# (single allocation, single copy per chunk).
+# Encode plain spans and escape sequences, then assemble the literal once.
 fn jsonp_encode_string(s: str) -> str {
     let out: list[str] = []
-    out.push(chr(34)) # "
+    out.push("\"")
     let n: int = s.len()
+    let mut start: int = 0
     let mut i: int = 0
     while i < n {
         let b: int = s.byte_at(i)
+        if b >= 32 && b != 34 && b != 92 {
+            i = i + 1
+            continue
+        }
+        if start < i {
+            out.push(s.slice(start, i))
+        }
         if b == 34 {
-            out.push(chr(92))
-            out.push(chr(34))
+            out.push("\\\"")
         } else if b == 92 {
-            out.push(chr(92))
-            out.push(chr(92))
+            out.push("\\\\")
         } else if b == 10 {
-            out.push(chr(92))
-            out.push(chr(110))
+            out.push("\\n")
         } else if b == 9 {
-            out.push(chr(92))
-            out.push(chr(116))
+            out.push("\\t")
         } else if b == 13 {
-            out.push(chr(92))
-            out.push(chr(114))
+            out.push("\\r")
         } else if b == 8 {
-            out.push(chr(92))
-            out.push(chr(98))
+            out.push("\\b")
         } else if b == 12 {
-            out.push(chr(92))
-            out.push(chr(102))
-        } else if b < 32 {
-            # \u00XX
-            out.push(chr(92))
-            out.push(chr(117))
-            out.push(chr(48))
-            out.push(chr(48))
+            out.push("\\f")
+        } else {
+            out.push("\\u00")
             out.push(jsonp_hex_digit(b / 16))
             out.push(jsonp_hex_digit(b % 16))
-        } else {
-            out.push(s.slice(i, i + 1))
         }
         i = i + 1
+        start = i
     }
-    out.push(chr(34))
+    if start < n {
+        out.push(s.slice(start, n))
+    }
+    out.push("\"")
     return str_join(out, "")
 }
 
