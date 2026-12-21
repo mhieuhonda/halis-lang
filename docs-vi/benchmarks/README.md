@@ -121,6 +121,18 @@ So với `2c39c83`, bảng dưới ghi trung vị của 11 lượt chạy xen k�
 | `full-width` | 291 ms | 133 ms |
 | `cutoff-full-width` | 209 ms | 89 ms |
 
+## Truy cập danh sách có kiểm tra biên
+
+Biên dịch [`sieve.hls`](../../benchmarks/sieve.hls) ở cả hai cây mã nguồn và chạy cùng tải thử:
+
+```sh
+bin/hlc benchmarks/sieve.hls bin/sieve.c
+cc -O3 -o bin/sieve bin/sieve.c -lm -pthread
+bin/sieve 5000000 20
+```
+
+Trên Windows Server x64 (Xeon Platinum 8171M, MinGW GCC 16.2), trung vị của 11 lượt chạy xen kẽ giảm từ 1.146 ms ở `2fe8b7e` xuống 1.017 ms. Cả hai bản đều cho tổng kiểm tra `6970260`. Bài sàng đo đường đọc và ghi `list[bool]` có kiểm tra biên.
+
 ## So sánh hai phiên bản
 
 Dựng hai bản bằng cùng trình biên dịch, cờ tối ưu, tập lệnh đích và dữ liệu thử. Đối chiếu kết quả chương trình trước. Đo thời gian chạy riêng với thời gian biên dịch, luân phiên thứ tự chạy hai bản và ghi trung vị cùng số mẫu. Kèm dữ liệu đầu vào và thông tin máy để phép đo có thể chạy lại.

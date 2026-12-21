@@ -1780,36 +1780,36 @@ static void hl_list_push_bool(hl_list* l, bool v) {
     l->len++;
 }
 static int64_t hl_list_get_i64(hl_list* l, int64_t i, int64_t line) {
-    if (i < 0 || i >= l->len) hl_die_line("array access out of bounds", line);
+    if ((uint64_t)i >= (uint64_t)l->len) hl_die_line("array access out of bounds", line);
     return ((int64_t*)l->items)[i];
 }
 static int64_t hl_list_get_i64_unchecked(hl_list* l, int64_t i) {
     return ((int64_t*)l->items)[i];
 }
 static double hl_list_get_f64(hl_list* l, int64_t i, int64_t line) {
-    if (i < 0 || i >= l->len) hl_die_line("array access out of bounds", line);
+    if ((uint64_t)i >= (uint64_t)l->len) hl_die_line("array access out of bounds", line);
     return ((double*)l->items)[i];
 }
 static double hl_list_get_f64_unchecked(hl_list* l, int64_t i) {
     return ((double*)l->items)[i];
 }
 static bool hl_list_get_bool(hl_list* l, int64_t i, int64_t line) {
-    if (i < 0 || i >= l->len) hl_die_line("array access out of bounds", line);
+    if ((uint64_t)i >= (uint64_t)l->len) hl_die_line("array access out of bounds", line);
     return ((bool*)l->items)[i];
 }
 static bool hl_list_get_bool_unchecked(hl_list* l, int64_t i) {
     return ((bool*)l->items)[i];
 }
 static void hl_list_set_i64(hl_list* l, int64_t i, int64_t v, int64_t line) {
-    if (i < 0 || i >= l->len) hl_die_line("array access out of bounds", line);
+    if ((uint64_t)i >= (uint64_t)l->len) hl_die_line("array access out of bounds", line);
     ((int64_t*)l->items)[i] = v;
 }
 static void hl_list_set_f64(hl_list* l, int64_t i, double v, int64_t line) {
-    if (i < 0 || i >= l->len) hl_die_line("array access out of bounds", line);
+    if ((uint64_t)i >= (uint64_t)l->len) hl_die_line("array access out of bounds", line);
     ((double*)l->items)[i] = v;
 }
 static void hl_list_set_bool(hl_list* l, int64_t i, bool v, int64_t line) {
-    if (i < 0 || i >= l->len) hl_die_line("array access out of bounds", line);
+    if ((uint64_t)i >= (uint64_t)l->len) hl_die_line("array access out of bounds", line);
     ((bool*)l->items)[i] = v;
 }
 
@@ -1870,7 +1870,7 @@ static void hl_list_push(hl_list* l, void* v) {
 static int64_t hl_list_len(hl_list* l) { return l->len; }
 
 static void* hl_list_get(hl_list* l, int64_t i, int64_t line) {
-    if (i < 0 || i >= l->len) hl_die_line("array access out of bounds", line);
+    if ((uint64_t)i >= (uint64_t)l->len) hl_die_line("array access out of bounds", line);
     return l->items[i];
 }
 
@@ -1881,7 +1881,7 @@ static void* hl_list_get_unchecked(hl_list* l, int64_t i) {
 // hl_list_set: v arrives OWNED (the caller transferred one retain).
 // Store first, then release the old item so self-assignment is safe.
 static void hl_list_set(hl_list* l, int64_t i, void* v, int64_t line) {
-    if (i < 0 || i >= l->len) hl_die_line("array access out of bounds", line);
+    if ((uint64_t)i >= (uint64_t)l->len) hl_die_line("array access out of bounds", line);
     void* old = l->items[i];
     l->items[i] = v;
     if (l->elem_free) l->elem_free(old);
@@ -6834,7 +6834,7 @@ static const hl_str HLC_LIT_3299 = { HL_RC_IMMORTAL, 51L, "static void hl_list_p
 static const hl_str HLC_LIT_3300 = { HL_RC_IMMORTAL, 71L, "        bool* nb = (bool*)realloc(l->items, (size_t)nc * sizeof(bool));" };
 static const hl_str HLC_LIT_3301 = { HL_RC_IMMORTAL, 34L, "    ((bool*)l->items)[l->len] = v;" };
 static const hl_str HLC_LIT_3302 = { HL_RC_IMMORTAL, 69L, "static int64_t hl_list_get_i64(hl_list* l, int64_t i, int64_t line) {" };
-static const hl_str HLC_LIT_3303 = { HL_RC_IMMORTAL, 78L, "    if (i < 0 || i >= l->len) hl_die_line(\"array access out of bounds\", line);" };
+static const hl_str HLC_LIT_3303 = { HL_RC_IMMORTAL, 89L, "    if ((uint64_t)i >= (uint64_t)l->len) hl_die_line(\"array access out of bounds\", line);" };
 static const hl_str HLC_LIT_3304 = { HL_RC_IMMORTAL, 35L, "    return ((int64_t*)l->items)[i];" };
 static const hl_str HLC_LIT_3305 = { HL_RC_IMMORTAL, 65L, "static int64_t hl_list_get_i64_unchecked(hl_list* l, int64_t i) {" };
 static const hl_str HLC_LIT_3306 = { HL_RC_IMMORTAL, 68L, "static double hl_list_get_f64(hl_list* l, int64_t i, int64_t line) {" };

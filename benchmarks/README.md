@@ -121,6 +121,18 @@ Against `2c39c83`, the updated benchmark produced the following medians over 11 
 | `full-width` | 291 ms | 133 ms |
 | `cutoff-full-width` | 209 ms | 89 ms |
 
+## Checked list access
+
+Build [`sieve.hls`](sieve.hls) in both checkouts and run the same workload:
+
+```sh
+bin/hlc benchmarks/sieve.hls bin/sieve.c
+cc -O3 -o bin/sieve bin/sieve.c -lm -pthread
+bin/sieve 5000000 20
+```
+
+On Windows Server x64 (Xeon Platinum 8171M, MinGW GCC 16.2), the median wall time of 11 interleaved runs fell from 1,146 ms at `2fe8b7e` to 1,017 ms. Both builds produced the count checksum `6970260`. The sieve exercises checked `list[bool]` reads and writes.
+
 ## Compare two revisions
 
 Build both revisions with the same compiler, optimization flags, target features, and workload. Compare the program outputs first. Time the compiled programs separately from compilation, alternate which revision runs first, and report the median and sample count. Keep the workload input and host information with the result so someone else can repeat the comparison.
