@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/halis-logo.jpg" alt="Halis" width="112">
+  <img src="docs/halis-logo.jpg" alt="Halis" width="144">
 </p>
 
-# Halis
+<h1 align="center">Halis</h1>
 
 Halis is a compiled language with checked arithmetic, explicit effects, and a compiler written in Halis. Its default backend emits C, which GCC or Clang turns into a native executable. There is no garbage collector.
 

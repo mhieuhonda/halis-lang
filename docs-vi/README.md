@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../docs/halis-logo.jpg" alt="Halis" width="112">
+  <img src="../docs/halis-logo.jpg" alt="Halis" width="144">
 </p>
 
-# Halis
+<h1 align="center">Halis</h1>
 
 Halis là ngôn ngữ biên dịch có kiểm tra số học, khai báo hiệu ứng tường minh và trình biên dịch viết bằng chính Halis. Backend mặc định sinh mã C để GCC hoặc Clang tạo chương trình chạy trực tiếp trên máy. Halis không dùng bộ gom rác.
 
