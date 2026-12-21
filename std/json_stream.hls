@@ -570,19 +570,28 @@ fn json_reader_push_utf8(chars: list[str], cp: int) -> void {
 #                      caller should call feed and retry).
 # Sets r.err on a parse error (and r.pos is left at the error byte).
 fn json_reader_try_parse_string(mut r: JsonReader) -> Option[str] {
-    let n: int = r.buf.len()
+    let buf: str = r.buf
+    let n: int = buf.len()
     # Skip the opening quote.
     # (Caller guarantees r.buf.byte_at(r.pos) == 34 ('"').)
     let start: int = r.pos
     let mut p: int = r.pos + 1
-    let chars: list[str] = []
+    # Copy ordinary bytes in spans; decoded escapes form separate pieces.
+    let mut plain_start: int = p
+    let mut parts: list[str] = []
     let mut hit_max: bool = false
     while p < n {
-        let c: int = r.buf.byte_at(p)
+        let c: int = buf.byte_at(p)
         if c == 34 {
             # Closing quote.
             r.pos = p + 1
-            return Option.Some(str_join(chars, ""))
+            if parts.len() == 0 {
+                return Option.Some(buf.slice(plain_start, p))
+            }
+            if plain_start < p {
+                parts.push(buf.slice(plain_start, p))
+            }
+            return Option.Some(str_join(parts, ""))
         }
         if c == 92 {
             # Backslash escape. Need at least 2 bytes (backslash + escape char).
@@ -593,30 +602,33 @@ fn json_reader_try_parse_string(mut r: JsonReader) -> Option[str] {
                 }
                 return Option.None
             }
-            let e: int = r.buf.byte_at(p + 1)
+            if plain_start < p {
+                parts.push(buf.slice(plain_start, p))
+            }
+            let e: int = buf.byte_at(p + 1)
             if e == 110 {
-                chars.push(chr(10))
+                parts.push(chr(10))
                 p = p + 2
             } else if e == 116 {
-                chars.push(chr(9))
+                parts.push(chr(9))
                 p = p + 2
             } else if e == 114 {
-                chars.push(chr(13))
+                parts.push(chr(13))
                 p = p + 2
             } else if e == 34 {
-                chars.push(chr(34))
+                parts.push(chr(34))
                 p = p + 2
             } else if e == 92 {
-                chars.push(chr(92))
+                parts.push(chr(92))
                 p = p + 2
             } else if e == 47 {
-                chars.push(chr(47))
+                parts.push(chr(47))
                 p = p + 2
             } else if e == 98 {
-                chars.push(chr(8))
+                parts.push(chr(8))
                 p = p + 2
             } else if e == 102 {
-                chars.push(chr(12))
+                parts.push(chr(12))
                 p = p + 2
             } else if e == 117 {
                 # \uXXXX — need 6 bytes total (backslash, u, 4 hex).
@@ -629,7 +641,7 @@ fn json_reader_try_parse_string(mut r: JsonReader) -> Option[str] {
                 let mut code: int = 0
                 let mut k: int = 0
                 while k < 4 {
-                    let hd: int = json_reader_hex_digit(r.buf.byte_at(p + 2 + k))
+                    let hd: int = json_reader_hex_digit(buf.byte_at(p + 2 + k))
                     if hd < 0 {
                         json_reader_set_err(r, "json: invalid hex digit in \\u escape")
                         return Option.None
@@ -647,14 +659,14 @@ fn json_reader_try_parse_string(mut r: JsonReader) -> Option[str] {
                         }
                         return Option.None
                     }
-                    if r.buf.byte_at(p + 6) != 92 || r.buf.byte_at(p + 7) != 117 {
+                    if buf.byte_at(p + 6) != 92 || buf.byte_at(p + 7) != 117 {
                         json_reader_set_err(r, "json: high surrogate not followed by \\uLOW")
                         return Option.None
                     }
                     let mut low: int = 0
                     let mut k2: int = 0
                     while k2 < 4 {
-                        let hd2: int = json_reader_hex_digit(r.buf.byte_at(p + 8 + k2))
+                        let hd2: int = json_reader_hex_digit(buf.byte_at(p + 8 + k2))
                         if hd2 < 0 {
                             json_reader_set_err(r, "json: invalid hex digit in low surrogate")
                             return Option.None
@@ -667,25 +679,25 @@ fn json_reader_try_parse_string(mut r: JsonReader) -> Option[str] {
                         return Option.None
                     }
                     let cp: int = 65536 + (code - 55296) * 1024 + (low - 56320)
-                    json_reader_push_utf8(chars, cp)
+                    json_reader_push_utf8(parts, cp)
                     p = p + 12
                 } else if code >= 56320 && code <= 57343 {
                     json_reader_set_err(r, "json: low surrogate without preceding high surrogate")
                     return Option.None
                 } else {
-                    json_reader_push_utf8(chars, code)
+                    json_reader_push_utf8(parts, code)
                     p = p + 6
                 }
             } else {
                 json_reader_set_err(r, "json: invalid escape sequence '\\" + chr(e) + "'")
                 return Option.None
             }
+            plain_start = p
         } else {
             if c < 32 {
                 json_reader_set_err(r, "json: unescaped control character in string")
                 return Option.None
             }
-            chars.push(r.buf.slice(p, p + 1))
             p = p + 1
         }
         # Check the max_token_size bound. The string's byte length
