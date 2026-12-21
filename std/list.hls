@@ -16,7 +16,7 @@
 #   list_concat_str / list_concat_int / list_concat_float
 #   list_max_int / list_min_int
 #   list_max_float / list_min_float
-#   list_sort_int_asc / list_sort_int_desc  (stable merge sort)
+#   list_sort_int_asc / list_sort_int_desc  (stable integer sort)
 #   list_dedup_sorted_int  (collapse runs of equal ints)
 #   list_take_int / list_drop_int   (slice helpers)
 #   list_equal_str / list_equal_int  (deep equality)
@@ -400,11 +400,124 @@ fn list_mergesort_int(xs: list[int], desc: bool) -> list[int] {
     return src
 }
 
+fn list_radixsort_int(xs: list[int], desc: bool) -> list[int] {
+    let n: int = xs.len()
+    if n == 0 {
+        return []
+    }
+    # Uniform bytes cannot change the order. This is especially useful
+    # when the values use only part of the signed 64-bit range.
+    let first: int = xs.get(0)
+    let mut previous_value: int = first
+    let mut in_order: bool = true
+    let mut varying: int = 0
+    let mut magnitude_bits: int = 0
+    let mut i: int = 0
+    while i < n {
+        let value: int = xs.get(i)
+        varying = int_or(varying, int_xor(first, value))
+        magnitude_bits = int_or(magnitude_bits, int_xor(value, int_sar(value, 63)))
+        if in_order && ((desc && previous_value < value) || (!desc && previous_value > value)) {
+            in_order = false
+        }
+        previous_value = value
+        i = i + 1
+    }
+    if in_order {
+        return list_take_int(xs, n)
+    }
+
+    # Keep one sign bit beyond the largest significant bit. Higher bytes
+    # only repeat that sign even when both positive and negative values occur.
+    let last_shift: int = ((64 - int_clz(magnitude_bits)) / 8) * 8
+    let offsets: list[int] = []
+    let mut bucket: int = 0
+    while bucket < 256 {
+        offsets.push(0)
+        bucket = bucket + 1
+    }
+    let mut src: list[int] = xs
+    let mut dst: list[int] = []
+    let spare: list[int] = []
+
+    let mut first_pass: bool = true
+    let mut shift: int = 0
+    while shift <= last_shift {
+        if int_and(int_shr(varying, shift), 255) != 0 {
+            # Flip the sign bit in the highest retained byte for signed
+            # ordering. Complement each byte for stable descending order.
+            let mut byte_mask: int = 0
+            if shift == last_shift {
+                byte_mask = 128
+            }
+            if desc {
+                byte_mask = int_xor(byte_mask, 255)
+            }
+            bucket = 0
+            while bucket < 256 {
+                offsets.set(bucket, 0)
+                bucket = bucket + 1
+            }
+
+            i = 0
+            while i < n {
+                let digit: int = int_and(int_shr(src.get(i), shift), 255)
+                offsets.set(digit, offsets.get(digit) + 1)
+                i = i + 1
+            }
+            let mut start: int = 0
+            bucket = 0
+            while bucket < 256 {
+                let digit: int = int_xor(bucket, byte_mask)
+                let count: int = offsets.get(digit)
+                offsets.set(digit, start)
+                start = start + count
+                bucket = bucket + 1
+            }
+
+            # Walking the source forward keeps the order within each bucket.
+            if dst.len() == 0 {
+                i = 0
+                while i < n {
+                    dst.push(0)
+                    i = i + 1
+                }
+            }
+            i = 0
+            while i < n {
+                let value: int = src.get(i)
+                let digit: int = int_and(int_shr(value, shift), 255)
+                let position: int = offsets.get(digit)
+                dst.set(position, value)
+                offsets.set(digit, position + 1)
+                i = i + 1
+            }
+            let previous: list[int] = src
+            src = dst
+            if first_pass {
+                dst = spare
+                first_pass = false
+            } else {
+                dst = previous
+            }
+        }
+        shift = shift + 8
+    }
+    return src
+}
+
+# Avoid the fixed bucket overhead on small lists.
 fn list_sort_int_asc(xs: list[int]) -> list[int] {
+    if xs.len() >= 4096 {
+        return list_radixsort_int(xs, false)
+    }
     return list_mergesort_int(xs, false)
 }
 
 fn list_sort_int_desc(xs: list[int]) -> list[int] {
+    if xs.len() >= 4096 {
+        return list_radixsort_int(xs, true)
+    }
     return list_mergesort_int(xs, true)
 }
 

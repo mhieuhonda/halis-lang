@@ -108,6 +108,19 @@ The benchmark sorts 16,385 integers 96 times, except `small-random`, which sorts
 
 Checksums matched in both revisions.
 
+The `full-width` and `cutoff-full-width` modes exercise signed values across the 64-bit range. The latter sorts 4,096 integers 384 times, at the size where the standard-library sort starts using radix passes.
+
+Against `2c39c83`, the updated benchmark produced the following medians over 11 interleaved runs with the same Windows toolchain. Checksums matched in both revisions.
+
+| Workload | Before radix passes | After |
+| --- | ---: | ---: |
+| `ordered` | 30 ms | 30 ms |
+| `nearly-ordered` | 144 ms | 85 ms |
+| `random` | 310 ms | 100 ms |
+| `small-random` | 136 ms | 122 ms |
+| `full-width` | 291 ms | 133 ms |
+| `cutoff-full-width` | 209 ms | 89 ms |
+
 ## Compare two revisions
 
 Build both revisions with the same compiler, optimization flags, target features, and workload. Compare the program outputs first. Time the compiled programs separately from compilation, alternate which revision runs first, and report the median and sample count. Keep the workload input and host information with the result so someone else can repeat the comparison.

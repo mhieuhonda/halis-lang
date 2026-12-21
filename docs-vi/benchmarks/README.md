@@ -108,6 +108,19 @@ Bài thử sắp xếp 16.385 số nguyên 96 lần. Riêng `small-random` sắp
 
 Kết quả kiểm tra đầu ra khớp giữa hai bản.
 
+Hai tải thử `full-width` và `cutoff-full-width` dùng số nguyên có dấu trên toàn dải 64 bit. `cutoff-full-width` sắp xếp 4.096 số 384 lần; đây là kích thước mà thư viện chuẩn bắt đầu dùng radix sort.
+
+So với `2c39c83`, bảng dưới ghi trung vị của 11 lượt chạy xen kẽ với cùng bộ công cụ trên Windows. Kết quả kiểm tra đầu ra khớp giữa hai bản.
+
+| Tải thử | Trước radix sort | Sau |
+| --- | ---: | ---: |
+| `ordered` | 30 ms | 30 ms |
+| `nearly-ordered` | 144 ms | 85 ms |
+| `random` | 310 ms | 100 ms |
+| `small-random` | 136 ms | 122 ms |
+| `full-width` | 291 ms | 133 ms |
+| `cutoff-full-width` | 209 ms | 89 ms |
+
 ## So sánh hai phiên bản
 
 Dựng hai bản bằng cùng trình biên dịch, cờ tối ưu, tập lệnh đích và dữ liệu thử. Đối chiếu kết quả chương trình trước. Đo thời gian chạy riêng với thời gian biên dịch, luân phiên thứ tự chạy hai bản và ghi trung vị cùng số mẫu. Kèm dữ liệu đầu vào và thông tin máy để phép đo có thể chạy lại.
