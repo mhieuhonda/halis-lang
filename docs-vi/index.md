@@ -1,6 +1,6 @@
-# Tài liệu tiếng Việt — Halis
+# Tài liệu Halis
 
-Thư mục này giữ bản dịch tiếng Việt của toàn bộ tài liệu Markdown trong repo. Tài liệu tiếng Anh vẫn là nguồn chân lý: khi có khác biệt, ưu tiên bản gốc tại gốc repo.
+Bắt đầu với [giới thiệu Halis](README.md) hoặc [hướng dẫn cài đặt](installation.md). Khi cần đối chiếu một quy tắc ngôn ngữ hay chính sách, ưu tiên tài liệu gốc tiếng Anh.
 
 | Bản dịch | Tài liệu gốc | Nội dung |
 | --- | --- | --- |
@@ -15,9 +15,3 @@ Thư mục này giữ bản dịch tiếng Việt của toàn bộ tài liệu M
 | [installation.md](installation.md) | [installation.md](../installation.md) | Hướng dẫn cài đặt chi tiết cho từng nền tảng |
 | [benchmarks/README.md](benchmarks/README.md) | [benchmarks/README.md](../benchmarks/README.md) | Bộ benchmark và cách chạy, số liệu đối chiếu |
 | [editors/vscode/halis/README.md](editors/vscode/halis/README.md) | [editors/vscode/halis/README.md](../editors/vscode/halis/README.md) | Extension VS Code: cài đặt và sử dụng |
-
-## Quy ước dịch
-
-- **Khối mã giữ nguyên từng byte.** Mọi ví dụ code — kể cả comment tiếng Anh bên trong — được giữ đúng như bản gốc để luôn khớp với upstream và copy-paste được. Comment trong code là một phần của chương trình mẫu.
-- **Thuật ngữ kỹ thuật** được dịch theo thông lệ tài liệu tiếng Việt; từ không có tên gọi tiếng Việt thông dụng (compiler có dịch, nhưng snapshot, bootstrap, freestanding, taint, sandbox…) được giữ nguyên tiếng Anh. Tên công cụ, tên hàm, tên kiểu, tên file không dịch.
-- **Liên kết** trỏ đến bản tiếng Việt nếu có, ngược lại trỏ về tài liệu tiếng Anh gốc.
