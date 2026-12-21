@@ -4396,7 +4396,7 @@ struct CapRes {
     err: str
 }
 
-fn hb_spawn_child(prog: str, cargs: list[str]) -> CapRes uses Proc {
+fn hb_open_probe(prog: str, cargs: list[str]) -> Child uses Proc {
     let mut c: Command = command_new(prog)
     let mut i: int = 0
     while i < cargs.len() {
@@ -4405,7 +4405,11 @@ fn hb_spawn_child(prog: str, cargs: list[str]) -> CapRes uses Proc {
     }
     c = command_stdout(c, stdio_pipe())
     c = command_stderr(c, stdio_pipe())
-    let ch: Child = command_spawn(c)
+    return command_spawn(c)
+}
+
+fn hb_spawn_child(prog: str, cargs: list[str]) -> CapRes uses Proc {
+    let ch: Child = hb_open_probe(prog, cargs)
     # Alternate reads so a child flooding one pipe while blocked on
     # the other cannot deadlock (64 KB pipe buffers).
     let mut out: str = ""
@@ -4436,6 +4440,18 @@ fn hb_spawn_child(prog: str, cargs: list[str]) -> CapRes uses Proc {
     return CapRes {
         code: code, out: out, err: err
     }
+}
+
+# Large IR can fill stdout while a blocking stderr read waits for EOF.
+# Drain the probe's two pipes independently so neither can stall the other.
+fn hb_capture_emit(prog: str, cargs: list[str]) -> CapRes uses Proc, Conc {
+    let ch: Child = hb_open_probe(prog, cargs)
+    let stderr: Task[str] = spawn(hb_drain, clone(ch), 2)
+    let out: str = hb_drain(ch, 1)
+    let err: str = stderr.join()
+    child_close_stdout(ch)
+    child_close_stderr(ch)
+    return CapRes { code: child_wait(ch), out: out, err: err }
 }
 
 # stdio_pipe() — the Stdio pipe selector for std.process.
@@ -5207,7 +5223,7 @@ fn hb_main_inner(argv: list[str]) -> int uses IO, Fs, Proc, Conc, Clock, Args, E
         env_set("HLBOOT_TARGET_TRIPLE", target_triple)
         env_set("HLBOOT_TARGET_FEATURE", target_feature)
         let cargs4: list[str] = ["--probe-emit", emit_mode, path]
-        let res4: CapRes = hb_spawn_child(argv.get(0), cargs4)
+        let res4: CapRes = hb_capture_emit(argv.get(0), cargs4)
         if res4.code != 0 {
             let mut msg4: str = hb_first_line(res4.err)
             if msg4.starts_with("panic: ") {
