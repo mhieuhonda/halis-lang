@@ -87,6 +87,27 @@ bin/parse_tokens /path/to/baseline/src/hlc/runtime.hls
 
 On the same host and with the same measurement setup, parsing took 2,357 ms before and 2,307 ms after, with 1,321,500 expression nodes in both runs. Full C emission for `src/hlc.hls` stayed within about 1% of baseline across two runs of the comparison; the parser measurement isolates a smaller part of that work.
 
+## Integer sorting
+
+Build [`sort_int.hls`](collections/sort_int.hls) in both checkouts:
+
+```sh
+bin/hlc benchmarks/collections/sort_int.hls bin/sort_int.c
+cc -O2 -o bin/sort_int bin/sort_int.c -lm -pthread
+bin/sort_int ordered
+```
+
+The benchmark sorts 16,385 integers 96 times, except `small-random`, which sorts 512 integers 3,072 times. The `nearly-ordered` input has its last element out of order. Against `e0d11ee`, on the same Windows Server x64 host with MinGW GCC 16.2 (`-O2`), the median of 11 alternating runs including startup was:
+
+| Workload | Before | After |
+| --- | ---: | ---: |
+| `ordered` | 149 ms | 29 ms |
+| `nearly-ordered` | 156 ms | 148 ms |
+| `random` | 291 ms | 289 ms |
+| `small-random` | 143 ms | 117 ms |
+
+Checksums matched in both revisions.
+
 ## Compare two revisions
 
 Build both revisions with the same compiler, optimization flags, target features, and workload. Compare the program outputs first. Time the compiled programs separately from compilation, alternate which revision runs first, and report the median and sample count. Keep the workload input and host information with the result so someone else can repeat the comparison.

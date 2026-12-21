@@ -87,6 +87,27 @@ bin/parse_tokens /path/to/baseline/src/hlc/runtime.hls
 
 Với cùng máy và cách đo ở trên, thời gian phân tích cú pháp giảm từ 2.357 ms xuống 2.307 ms. Cả hai bản đều cho 1.321.500 nút biểu thức. Thời gian sinh toàn bộ mã C cho `src/hlc.hls` chỉ dao động khoảng 1% so với bản gốc qua hai đợt đo; bài thử parser chỉ đo một phần của quy trình đó.
 
+## Sắp xếp số nguyên
+
+Biên dịch [`sort_int.hls`](../../benchmarks/collections/sort_int.hls) ở cả hai cây mã nguồn:
+
+```sh
+bin/hlc benchmarks/collections/sort_int.hls bin/sort_int.c
+cc -O2 -o bin/sort_int bin/sort_int.c -lm -pthread
+bin/sort_int ordered
+```
+
+Bài thử sắp xếp 16.385 số nguyên 96 lần. Riêng `small-random` sắp xếp 512 số nguyên 3.072 lần. Với `nearly-ordered`, chỉ phần tử cuối cùng bị lệch thứ tự. So với `e0d11ee` trên cùng máy Windows Server x64 và MinGW GCC 16.2 (`-O2`), trung vị của 11 lượt chạy luân phiên, tính cả thời gian khởi động, là:
+
+| Tải thử | Trước | Sau |
+| --- | ---: | ---: |
+| `ordered` | 149 ms | 29 ms |
+| `nearly-ordered` | 156 ms | 148 ms |
+| `random` | 291 ms | 289 ms |
+| `small-random` | 143 ms | 117 ms |
+
+Kết quả kiểm tra đầu ra khớp giữa hai bản.
+
 ## So sánh hai phiên bản
 
 Dựng hai bản bằng cùng trình biên dịch, cờ tối ưu, tập lệnh đích và dữ liệu thử. Đối chiếu kết quả chương trình trước. Đo thời gian chạy riêng với thời gian biên dịch, luân phiên thứ tự chạy hai bản và ghi trung vị cùng số mẫu. Kèm dữ liệu đầu vào và thông tin máy để phép đo có thể chạy lại.
