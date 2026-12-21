@@ -55,19 +55,28 @@ fn str_find_ch(t: str, ch: int) -> int {
 # exactly (the parser folds `-`+2^63 into int64 min; anything larger has
 # no int64 representation at all).
 fn int_lit_over_range(t: str) -> bool {
-    # Compare digit strings against "9223372036854775808" (2^63).
     let lim: str = "9223372036854775808"
-    let s: str = t
-    let mut si: int = 0
-    # strip leading zeros
-    while si + 1 < s.len() && s.byte_at(si) == 48 {
-        si = si + 1
+    let n: int = t.len()
+    if n < lim.len() {
+        return false
     }
-    let s2: str = s.slice(si, s.len())
-    if s2.len() != lim.len() {
-        return s2.len() > lim.len()
+    let mut start: int = 0
+    while start < n && t.byte_at(start) == 48 {
+        start = start + 1
     }
-    return s2 > lim
+    if n - start != lim.len() {
+        return n - start > lim.len()
+    }
+    let mut i: int = 0
+    while i < lim.len() {
+        let digit: int = t.byte_at(start + i)
+        let limit: int = lim.byte_at(i)
+        if digit != limit {
+            return digit > limit
+        }
+        i = i + 1
+    }
+    return false
 }
 
 fn lex(ctx: Ctx) -> void {
@@ -210,10 +219,19 @@ fn lex(ctx: Ctx) -> void {
             i = i + 1
             col = col + 1
             let parts: list[str] = []
+            let mut start: int = i
             let mut closed: bool = false
             while i < n {
                 let ch: int = src.byte_at(i)
                 if ch == 34 {
+                    if parts.len() == 0 {
+                        ctx.toks.push(mk_tok("str", src.slice(start, i), ln, cl))
+                    } else {
+                        if start < i {
+                            parts.push(src.slice(start, i))
+                        }
+                        ctx.toks.push(mk_tok("str", join(parts, ""), ln, cl))
+                    }
                     i = i + 1
                     col = col + 1
                     closed = true
@@ -223,7 +241,9 @@ fn lex(ctx: Ctx) -> void {
                     if i + 1 >= n {
                         lex_err("unterminated string", ln, cl)
                     }
-                    # BUG-020 fix: `e` is never reassigned — remove misleading `mut`.
+                    if start < i {
+                        parts.push(src.slice(start, i))
+                    }
                     let e: int = src.byte_at(i + 1)
                     if e == 110 {
                         parts.push(chr(10))
@@ -238,17 +258,13 @@ fn lex(ctx: Ctx) -> void {
                     }
                     i = i + 2
                     col = col + 2
+                    start = i
                 } else {
                     if ch < 32 {
                         lex_err("string contains invalid control character", ln, col)
                     }
-                    # Run-scan: take the whole plain run in ONE slice. The
-                    # old loop pushed one 1-byte string per byte — a
-                    # 60-byte runtime template line paid 60 header+data
-                    # allocs and 60 list pushes before the join; this
-                    # takes the run wholesale (escapes still cut it up,
-                    # and the control-char and closing-quote bytes stop
-                    # it, so every token value is byte-identical).
+                    # Scan plain text ahead; copy it only at an escape or
+                    # the closing quote, preserving byte-based columns.
                     let rs: int = i
                     i = i + 1
                     while i < n {
@@ -258,14 +274,12 @@ fn lex(ctx: Ctx) -> void {
                         }
                         i = i + 1
                     }
-                    parts.push(src.slice(rs, i))
                     col = col + (i - rs)
                 }
             }
             if !closed {
                 lex_err("unterminated string", ln, cl)
             }
-            ctx.toks.push(mk_tok("str", join(parts, ""), ln, cl))
         } else {
             # operator / symbol — try two-char first. Byte compares, not
             # a two-byte slice + eight string equalities: a slice cost a
