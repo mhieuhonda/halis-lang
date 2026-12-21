@@ -11366,16 +11366,27 @@ int64_t usf_str_find_ch(hl_str* u_t_p, int64_t u_ch_p) {
 bool usf_int_lit_over_range(hl_str* u_t_p) {
     hl_str* u_t __attribute__((cleanup(hl_cleanup_str))) = u_t_p;
     hl_str* u_lim __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_58;
-    hl_str* u_s __attribute__((cleanup(hl_cleanup_str))) = hl_retain(u_t);
-    int64_t u_si = 0;
-    while (((hl_add_i64(u_si, 1, 63L) < hl_str_len(u_s)) && (hl_str_byte_at(u_s, u_si) == 48))) {
-        u_si = hl_add_i64(u_si, 1, 64L);
+    int64_t u_n = hl_str_len(u_t);
+    if ((u_n < hl_str_len(u_lim))) {
+        return false;
     }
-    hl_str* u_s2 __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_s, u_si, hl_str_len(u_s));
-    if ((hl_str_len(u_s2) != hl_str_len(u_lim))) {
-        return (hl_str_len(u_s2) > hl_str_len(u_lim));
+    int64_t u_start = 0;
+    while (((u_start < u_n) && (hl_str_byte_at(u_t, u_start) == 48))) {
+        u_start = hl_add_i64(u_start, 1, 65L);
     }
-    return (hl_str_cmp(u_s2, u_lim) > 0);
+    if ((hl_sub_i64(u_n, u_start, 67L) != hl_str_len(u_lim))) {
+        return (hl_sub_i64(u_n, u_start, 68L) > hl_str_len(u_lim));
+    }
+    int64_t u_i = 0;
+    while ((u_i < hl_str_len(u_lim))) {
+        int64_t u_digit = hl_str_byte_at(u_t, hl_add_i64(u_start, u_i, 72L));
+        int64_t u_limit = hl_str_byte_at(u_lim, u_i);
+        if ((u_digit != u_limit)) {
+            return (u_digit > u_limit);
+        }
+        u_i = hl_add_i64(u_i, 1, 77L);
+    }
+    return false;
 }
 
 void usf_lex(Ctx* u_ctx_p) {
@@ -11388,40 +11399,40 @@ void usf_lex(Ctx* u_ctx_p) {
     while ((u_i < u_n)) {
         int64_t u_c = hl_str_byte_at(u_src, u_i);
         if (((u_c == 32) || (u_c == 9))) {
-            u_col = hl_add_i64(u_col, 1, 84L);
-            u_i = hl_add_i64(u_i, 1, 85L);
+            u_col = hl_add_i64(u_col, 1, 93L);
+            u_i = hl_add_i64(u_i, 1, 94L);
         } else {
             if ((u_c == 13)) {
-                if (((hl_add_i64(u_i, 1, 87L) < u_n) && (hl_str_byte_at(u_src, hl_add_i64(u_i, 1, 87L)) == 10))) {
-                    u_col = hl_add_i64(u_col, 1, 88L);
+                if (((hl_add_i64(u_i, 1, 96L) < u_n) && (hl_str_byte_at(u_src, hl_add_i64(u_i, 1, 96L)) == 10))) {
+                    u_col = hl_add_i64(u_col, 1, 97L);
                 } else {
-                    u_line = hl_add_i64(u_line, 1, 90L);
+                    u_line = hl_add_i64(u_line, 1, 99L);
                     u_col = 1;
                 }
-                u_i = hl_add_i64(u_i, 1, 93L);
+                u_i = hl_add_i64(u_i, 1, 102L);
             } else {
                 if ((u_c == 10)) {
-                    u_line = hl_add_i64(u_line, 1, 95L);
+                    u_line = hl_add_i64(u_line, 1, 104L);
                     u_col = 1;
-                    u_i = hl_add_i64(u_i, 1, 97L);
+                    u_i = hl_add_i64(u_i, 1, 106L);
                 } else {
                     if ((u_c == 35)) {
-                        if (((hl_add_i64(u_i, 1, 105L) < u_n) && (hl_str_byte_at(u_src, hl_add_i64(u_i, 1, 105L)) == 91))) {
+                        if (((hl_add_i64(u_i, 1, 114L) < u_n) && (hl_str_byte_at(u_src, hl_add_i64(u_i, 1, 114L)) == 91))) {
                             hl_list_push((u_ctx)->f_toks, usf_mk_tok((hl_str*)&HLC_LIT_59, (hl_str*)&HLC_LIT_60, u_line, u_col));
-                            u_col = hl_add_i64(u_col, 1, 107L);
-                            u_i = hl_add_i64(u_i, 1, 108L);
+                            u_col = hl_add_i64(u_col, 1, 116L);
+                            u_i = hl_add_i64(u_i, 1, 117L);
                         } else {
-                            if ((((hl_add_i64(u_i, 2, 109L) < u_n) && (hl_str_byte_at(u_src, hl_add_i64(u_i, 1, 109L)) == 33)) && (hl_str_byte_at(u_src, hl_add_i64(u_i, 2, 109L)) == 91))) {
+                            if ((((hl_add_i64(u_i, 2, 118L) < u_n) && (hl_str_byte_at(u_src, hl_add_i64(u_i, 1, 118L)) == 33)) && (hl_str_byte_at(u_src, hl_add_i64(u_i, 2, 118L)) == 91))) {
                                 hl_list_push((u_ctx)->f_toks, usf_mk_tok((hl_str*)&HLC_LIT_59, (hl_str*)&HLC_LIT_60, u_line, u_col));
-                                u_col = hl_add_i64(u_col, 1, 117L);
-                                u_i = hl_add_i64(u_i, 1, 118L);
+                                u_col = hl_add_i64(u_col, 1, 126L);
+                                u_i = hl_add_i64(u_i, 1, 127L);
                                 hl_list_push((u_ctx)->f_toks, usf_mk_tok((hl_str*)&HLC_LIT_59, (hl_str*)&HLC_LIT_61, u_line, u_col));
-                                u_col = hl_add_i64(u_col, 1, 120L);
-                                u_i = hl_add_i64(u_i, 1, 121L);
+                                u_col = hl_add_i64(u_col, 1, 129L);
+                                u_i = hl_add_i64(u_i, 1, 130L);
                             } else {
                                 while ((((u_i < u_n) && (hl_str_byte_at(u_src, u_i) != 10)) && (hl_str_byte_at(u_src, u_i) != 13))) {
-                                    u_i = hl_add_i64(u_i, 1, 132L);
-                                    u_col = hl_add_i64(u_col, 1, 133L);
+                                    u_i = hl_add_i64(u_i, 1, 141L);
+                                    u_col = hl_add_i64(u_col, 1, 142L);
                                 }
                             }
                         }
@@ -11429,7 +11440,7 @@ void usf_lex(Ctx* u_ctx_p) {
                         if (usf_is_ident_start(u_c)) {
                             int64_t u_j = u_i;
                             while (((u_j < u_n) && usf_is_ident_char(hl_str_byte_at(u_src, u_j)))) {
-                                u_j = hl_add_i64(u_j, 1, 139L);
+                                u_j = hl_add_i64(u_j, 1, 148L);
                             }
                             hl_str* u_word __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_src, u_i, u_j);
                             if (usf_is_keyword(hl_retain(u_word))) {
@@ -11437,38 +11448,38 @@ void usf_lex(Ctx* u_ctx_p) {
                             } else {
                                 hl_list_push((u_ctx)->f_toks, usf_mk_tok((hl_str*)&HLC_LIT_63, hl_retain(u_word), u_line, u_col));
                             }
-                            u_col = hl_add_i64(u_col, hl_sub_i64(u_j, u_i, 147L), 147L);
+                            u_col = hl_add_i64(u_col, hl_sub_i64(u_j, u_i, 156L), 156L);
                             u_i = u_j;
                         } else {
                             if (usf_is_digit(u_c)) {
                                 int64_t u_j_2 = u_i;
                                 while (((u_j_2 < u_n) && (usf_is_digit(hl_str_byte_at(u_src, u_j_2)) || (hl_str_byte_at(u_src, u_j_2) == 95)))) {
-                                    u_j_2 = hl_add_i64(u_j_2, 1, 152L);
+                                    u_j_2 = hl_add_i64(u_j_2, 1, 161L);
                                 }
                                 bool u_is_f = false;
-                                if (((((u_j_2 < u_n) && (hl_str_byte_at(u_src, u_j_2) == 46)) && (hl_add_i64(u_j_2, 1, 155L) < u_n)) && usf_is_digit(hl_str_byte_at(u_src, hl_add_i64(u_j_2, 1, 155L))))) {
+                                if (((((u_j_2 < u_n) && (hl_str_byte_at(u_src, u_j_2) == 46)) && (hl_add_i64(u_j_2, 1, 164L) < u_n)) && usf_is_digit(hl_str_byte_at(u_src, hl_add_i64(u_j_2, 1, 164L))))) {
                                     u_is_f = true;
-                                    u_j_2 = hl_add_i64(u_j_2, 1, 157L);
+                                    u_j_2 = hl_add_i64(u_j_2, 1, 166L);
                                     while (((u_j_2 < u_n) && (usf_is_digit(hl_str_byte_at(u_src, u_j_2)) || (hl_str_byte_at(u_src, u_j_2) == 95)))) {
-                                        u_j_2 = hl_add_i64(u_j_2, 1, 159L);
+                                        u_j_2 = hl_add_i64(u_j_2, 1, 168L);
                                     }
                                 }
                                 if (((u_j_2 < u_n) && ((hl_str_byte_at(u_src, u_j_2) == 101) || (hl_str_byte_at(u_src, u_j_2) == 69)))) {
-                                    int64_t u_k = hl_add_i64(u_j_2, 1, 167L);
+                                    int64_t u_k = hl_add_i64(u_j_2, 1, 176L);
                                     if (((u_k < u_n) && ((hl_str_byte_at(u_src, u_k) == 43) || (hl_str_byte_at(u_src, u_k) == 45)))) {
-                                        u_k = hl_add_i64(u_k, 1, 169L);
+                                        u_k = hl_add_i64(u_k, 1, 178L);
                                     }
                                     if (((u_k < u_n) && usf_is_digit(hl_str_byte_at(u_src, u_k)))) {
                                         u_is_f = true;
                                         u_j_2 = u_k;
                                         while (((u_j_2 < u_n) && (usf_is_digit(hl_str_byte_at(u_src, u_j_2)) || (hl_str_byte_at(u_src, u_j_2) == 95)))) {
-                                            u_j_2 = hl_add_i64(u_j_2, 1, 175L);
+                                            u_j_2 = hl_add_i64(u_j_2, 1, 184L);
                                         }
                                     }
                                 }
                                 if (((u_j_2 < u_n) && usf_is_ident_start(hl_str_byte_at(u_src, u_j_2)))) {
                                     hl_str* hlc_h_124 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_64;
-                                    hl_str* hlc_h_125 __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_src, u_i, hl_add_i64(u_j_2, 1, 183L));
+                                    hl_str* hlc_h_125 __attribute__((cleanup(hl_cleanup_str))) = hl_str_slice(u_src, u_i, hl_add_i64(u_j_2, 1, 192L));
                                     hl_str* hlc_h_126 __attribute__((cleanup(hl_cleanup_str))) = hl_str_concat_grow(hlc_h_124, hlc_h_125);
                                     hl_str* hlc_h_127 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_65;
                                     usf_lex_err(hl_str_concat_grow(hlc_h_126, hlc_h_127), u_line, u_col);
@@ -11489,32 +11500,45 @@ void usf_lex(Ctx* u_ctx_p) {
                                     }
                                     hl_list_push((u_ctx)->f_toks, usf_mk_tok((hl_str*)&HLC_LIT_45, hl_retain(u_text), u_line, u_col));
                                 }
-                                u_col = hl_add_i64(u_col, hl_sub_i64(u_j_2, u_i, 204L), 204L);
+                                u_col = hl_add_i64(u_col, hl_sub_i64(u_j_2, u_i, 213L), 213L);
                                 u_i = u_j_2;
                             } else {
                                 if ((u_c == 34)) {
                                     int64_t u_ln = u_line;
                                     int64_t u_cl = u_col;
-                                    u_i = hl_add_i64(u_i, 1, 210L);
-                                    u_col = hl_add_i64(u_col, 1, 211L);
+                                    u_i = hl_add_i64(u_i, 1, 219L);
+                                    u_col = hl_add_i64(u_col, 1, 220L);
                                     hl_list* u_parts __attribute__((cleanup(hl_cleanup_list))) = ({
     hl_list* hlc_ll_132 = hl_list_new(hl_str_release);
     hlc_ll_132;
 });
+                                    int64_t u_start = u_i;
                                     bool u_closed = false;
                                     while ((u_i < u_n)) {
                                         int64_t u_ch = hl_str_byte_at(u_src, u_i);
                                         if ((u_ch == 34)) {
-                                            u_i = hl_add_i64(u_i, 1, 217L);
-                                            u_col = hl_add_i64(u_col, 1, 218L);
+                                            if ((hl_list_len(u_parts) == 0)) {
+                                                hl_list_push((u_ctx)->f_toks, usf_mk_tok((hl_str*)&HLC_LIT_48, hl_str_slice(u_src, u_start, u_i), u_ln, u_cl));
+                                            } else {
+                                                if ((u_start < u_i)) {
+                                                    hl_list_push(u_parts, hl_str_slice(u_src, u_start, u_i));
+                                                }
+                                                hl_str* hlc_h_133 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
+                                                hl_list_push((u_ctx)->f_toks, usf_mk_tok((hl_str*)&HLC_LIT_48, hl_str_join(u_parts, hlc_h_133), u_ln, u_cl));
+                                            }
+                                            u_i = hl_add_i64(u_i, 1, 235L);
+                                            u_col = hl_add_i64(u_col, 1, 236L);
                                             u_closed = true;
                                             break;
                                         }
                                         if ((u_ch == 92)) {
-                                            if ((hl_add_i64(u_i, 1, 223L) >= u_n)) {
+                                            if ((hl_add_i64(u_i, 1, 241L) >= u_n)) {
                                                 usf_lex_err((hl_str*)&HLC_LIT_68, u_ln, u_cl);
                                             }
-                                            int64_t u_e = hl_str_byte_at(u_src, hl_add_i64(u_i, 1, 227L));
+                                            if ((u_start < u_i)) {
+                                                hl_list_push(u_parts, hl_str_slice(u_src, u_start, u_i));
+                                            }
+                                            int64_t u_e = hl_str_byte_at(u_src, hl_add_i64(u_i, 1, 247L));
                                             if ((u_e == 110)) {
                                                 hl_list_push(u_parts, hl_chr(10));
                                             } else {
@@ -11527,51 +11551,49 @@ void usf_lex(Ctx* u_ctx_p) {
                                                         if ((u_e == 34)) {
                                                             hl_list_push(u_parts, hl_chr(34));
                                                         } else {
-                                                            hl_str* hlc_h_133 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_69;
-                                                            hl_str* hlc_h_134 __attribute__((cleanup(hl_cleanup_str))) = hl_chr(u_e);
-                                                            usf_lex_err(hl_str_concat_grow(hlc_h_133, hlc_h_134), u_ln, u_col);
+                                                            hl_str* hlc_h_134 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_69;
+                                                            hl_str* hlc_h_135 __attribute__((cleanup(hl_cleanup_str))) = hl_chr(u_e);
+                                                            usf_lex_err(hl_str_concat_grow(hlc_h_134, hlc_h_135), u_ln, u_col);
                                                         }
                                                     }
                                                 }
                                             }
-                                            u_i = hl_add_i64(u_i, 2, 239L);
-                                            u_col = hl_add_i64(u_col, 2, 240L);
+                                            u_i = hl_add_i64(u_i, 2, 259L);
+                                            u_col = hl_add_i64(u_col, 2, 260L);
+                                            u_start = u_i;
                                         } else {
                                             if ((u_ch < 32)) {
                                                 usf_lex_err((hl_str*)&HLC_LIT_70, u_ln, u_col);
                                             }
                                             int64_t u_rs = u_i;
-                                            u_i = hl_add_i64(u_i, 1, 253L);
+                                            u_i = hl_add_i64(u_i, 1, 269L);
                                             while ((u_i < u_n)) {
                                                 int64_t u_rc = hl_str_byte_at(u_src, u_i);
                                                 if ((((u_rc == 34) || (u_rc == 92)) || (u_rc < 32))) {
                                                     break;
                                                 }
-                                                u_i = hl_add_i64(u_i, 1, 259L);
+                                                u_i = hl_add_i64(u_i, 1, 275L);
                                             }
-                                            hl_list_push(u_parts, hl_str_slice(u_src, u_rs, u_i));
-                                            u_col = hl_add_i64(u_col, hl_sub_i64(u_i, u_rs, 262L), 262L);
+                                            u_col = hl_add_i64(u_col, hl_sub_i64(u_i, u_rs, 277L), 277L);
                                         }
                                     }
                                     if ((!u_closed)) {
                                         usf_lex_err((hl_str*)&HLC_LIT_68, u_ln, u_cl);
                                     }
-                                    hl_str* hlc_h_135 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_1;
-                                    hl_list_push((u_ctx)->f_toks, usf_mk_tok((hl_str*)&HLC_LIT_48, hl_str_join(u_parts, hlc_h_135), u_ln, u_cl));
                                 } else {
-                                    int64_t u_c2 = hl_neg_i64(1, 276L);
-                                    if ((hl_add_i64(u_i, 2, 277L) <= u_n)) {
-                                        u_c2 = hl_str_byte_at(u_src, hl_add_i64(u_i, 1, 278L));
+                                    int64_t u_c2 = hl_neg_i64(1, 290L);
+                                    if ((hl_add_i64(u_i, 2, 291L) <= u_n)) {
+                                        u_c2 = hl_str_byte_at(u_src, hl_add_i64(u_i, 1, 292L));
                                     }
                                     if ((((((((((u_c == 45) && (u_c2 == 62)) || ((u_c == 61) && (u_c2 == 61))) || ((u_c == 33) && (u_c2 == 61))) || ((u_c == 60) && (u_c2 == 61))) || ((u_c == 62) && (u_c2 == 61))) || ((u_c == 38) && (u_c2 == 38))) || ((u_c == 124) && (u_c2 == 124))) || ((u_c == 61) && (u_c2 == 62)))) {
-                                        hl_list_push((u_ctx)->f_toks, usf_mk_tok((hl_str*)&HLC_LIT_59, hl_str_slice(u_src, u_i, hl_add_i64(u_i, 2, 283L)), u_line, u_col));
-                                        u_i = hl_add_i64(u_i, 2, 284L);
-                                        u_col = hl_add_i64(u_col, 2, 285L);
+                                        hl_list_push((u_ctx)->f_toks, usf_mk_tok((hl_str*)&HLC_LIT_59, hl_str_slice(u_src, u_i, hl_add_i64(u_i, 2, 297L)), u_line, u_col));
+                                        u_i = hl_add_i64(u_i, 2, 298L);
+                                        u_col = hl_add_i64(u_col, 2, 299L);
                                     } else {
                                         if ((((((((((((((((((((u_c == 40) || (u_c == 41)) || (u_c == 123)) || (u_c == 125)) || (u_c == 91)) || (u_c == 93)) || (u_c == 44)) || (u_c == 58)) || (u_c == 46)) || (u_c == 60)) || (u_c == 62)) || (u_c == 43)) || (u_c == 45)) || (u_c == 42)) || (u_c == 47)) || (u_c == 37)) || (u_c == 33)) || (u_c == 61)) || (u_c == 63))) {
                                             hl_list_push((u_ctx)->f_toks, usf_mk_tok((hl_str*)&HLC_LIT_59, hl_chr(u_c), u_line, u_col));
-                                            u_i = hl_add_i64(u_i, 1, 288L);
-                                            u_col = hl_add_i64(u_col, 1, 289L);
+                                            u_i = hl_add_i64(u_i, 1, 302L);
+                                            u_col = hl_add_i64(u_col, 1, 303L);
                                         } else {
                                             hl_str* hlc_h_136 __attribute__((cleanup(hl_cleanup_str))) = (hl_str*)&HLC_LIT_71;
                                             hl_str* hlc_h_137 __attribute__((cleanup(hl_cleanup_str))) = usf_chr_quoted(u_c);
