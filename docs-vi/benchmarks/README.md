@@ -48,6 +48,29 @@ bin/text_spans json-decode
 
 Kết quả kiểm tra đầu ra khớp ở mọi cặp. Đây là số đo cho dữ liệu có trường văn bản dài; mức chênh lệch sẽ khác với dữ liệu ngắn hoặc có nhiều ký tự thoát.
 
+### Đọc JSON từ luồng và tách chuỗi
+
+Chạy `bin/text_spans json-stream` để đọc 1.500 chuỗi JSON dài có ký tự thoát bằng `JsonReader`. Chạy `bin/text_spans split` để tách một chuỗi khoảng 66 KB theo `::` 1.500 lần. So với `eb86f1a` trên Windows Server x64 (Xeon Platinum 8171M, MinGW GCC 16.2, `-O2`), trung vị của 11 lượt chạy luân phiên, tính cả thời gian khởi động tiến trình, là:
+
+| Tải thử | Trước | Sau |
+| --- | ---: | ---: |
+| `json-stream` | 1.541 ms | 74 ms |
+| `split` | 467 ms | 115 ms |
+
+Hai bản cho cùng kết quả kiểm tra đầu ra. Số đo `split` áp dụng cho chuỗi dài có dấu phân cách thưa.
+
+## Phân tích cú pháp từ token có sẵn
+
+[`parse_tokens.hls`](../../benchmarks/front_end/parse_tokens.hls) tách token một lần, rồi phân tích cú pháp 100 lần trên cùng dãy token. Chương trình in tổng số nút biểu thức. Chép tệp benchmark sang cả hai cây mã nguồn và dùng cùng một tệp đầu vào cho cả hai bản:
+
+```sh
+bin/hlc benchmarks/front_end/parse_tokens.hls bin/parse_tokens.c
+cc -O2 -o bin/parse_tokens bin/parse_tokens.c -lm -pthread
+bin/parse_tokens /path/to/baseline/src/hlc/runtime.hls
+```
+
+Với cùng máy và cách đo ở trên, thời gian phân tích cú pháp giảm từ 2.357 ms xuống 2.307 ms. Cả hai bản đều cho 1.321.500 nút biểu thức. Thời gian sinh toàn bộ mã C cho `src/hlc.hls` chỉ dao động khoảng 1% so với bản gốc qua hai đợt đo; bài thử parser chỉ đo một phần của quy trình đó.
+
 ## So sánh hai phiên bản
 
 Dựng hai bản bằng cùng trình biên dịch, cờ tối ưu, tập lệnh đích và dữ liệu thử. Đối chiếu kết quả chương trình trước. Đo thời gian chạy riêng với thời gian biên dịch, luân phiên thứ tự chạy hai bản và ghi trung vị cùng số mẫu. Kèm dữ liệu đầu vào và thông tin máy để phép đo có thể chạy lại.

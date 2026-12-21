@@ -48,6 +48,29 @@ In a December 2026 comparison against `b1cc48c` on Windows Server x64 (Xeon Plat
 
 Checksums agreed in each pair. These cases stress long strings; they do not represent a general speedup for every JSON or CSV input.
 
+### Streaming JSON and string splitting
+
+Run `bin/text_spans json-stream` to read 1,500 long JSON strings with embedded escapes through `JsonReader`. Run `bin/text_spans split` to split a roughly 66 KB string on `::` 1,500 times. Against `eb86f1a`, on Windows Server x64 (Xeon Platinum 8171M, MinGW GCC 16.2, `-O2`), the median of 11 alternating runs, including process startup, was:
+
+| Workload | Before | After |
+| --- | ---: | ---: |
+| `json-stream` | 1,541 ms | 74 ms |
+| `split` | 467 ms | 115 ms |
+
+Both workloads produced the same checksums in both revisions. The split result applies to sparse separators in long strings.
+
+## Parse from pre-lexed tokens
+
+[`parse_tokens.hls`](front_end/parse_tokens.hls) lexes one file, then parses its tokens 100 times. It reports the total number of expression nodes. Copy the benchmark to both checkouts and use the same input file for each binary:
+
+```sh
+bin/hlc benchmarks/front_end/parse_tokens.hls bin/parse_tokens.c
+cc -O2 -o bin/parse_tokens bin/parse_tokens.c -lm -pthread
+bin/parse_tokens /path/to/baseline/src/hlc/runtime.hls
+```
+
+On the same host and with the same measurement setup, parsing took 2,357 ms before and 2,307 ms after, with 1,321,500 expression nodes in both runs. Full C emission for `src/hlc.hls` stayed within about 1% of baseline across two runs of the comparison; the parser measurement isolates a smaller part of that work.
+
 ## Compare two revisions
 
 Build both revisions with the same compiler, optimization flags, target features, and workload. Compare the program outputs first. Time the compiled programs separately from compilation, alternate which revision runs first, and report the median and sample count. Keep the workload input and host information with the result so someone else can repeat the comparison.
