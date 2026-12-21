@@ -133,6 +133,26 @@ bin/sieve 5000000 20
 
 Trên Windows Server x64 (Xeon Platinum 8171M, MinGW GCC 16.2), trung vị của 11 lượt chạy xen kẽ giảm từ 1.146 ms ở `2fe8b7e` xuống 1.017 ms. Cả hai bản đều cho tổng kiểm tra `6970260`. Bài sàng đo đường đọc và ghi `list[bool]` có kiểm tra biên.
 
+## Phép lấy dư số nguyên
+
+Biên dịch [`remainder.hls`](../../benchmarks/arithmetic/remainder.hls) ở cả hai cây mã nguồn:
+
+```sh
+bin/hlc benchmarks/arithmetic/remainder.hls bin/remainder.c
+cc -O3 -o bin/remainder bin/remainder.c -lm -pthread
+bin/remainder positive 80000000
+bin/remainder mixed 80000000
+```
+
+So với `7f9f4e5` trên Windows Server x64 (Xeon Platinum 8171M, MinGW GCC 16.2), trung vị của 11 lượt chạy xen kẽ là:
+
+| Tải thử | Trước | Sau |
+| --- | ---: | ---: |
+| `positive` (mỗi lượt dùng kết quả không âm của lượt trước) | 284 ms | 258 ms |
+| `mixed` (duyệt số bị chia gồm cả âm lẫn dương) | 121 ms | 128 ms |
+
+Kết quả kiểm tra đầu ra khớp. Vòng lặp phụ thuộc vào kết quả trước giảm độ trễ; lượt duyệt dữ liệu trộn dấu chậm hơn trên máy thử. Đợt đo riêng với `-O2` qua chín mẫu cho kết quả 290 → 265 ms với `positive` và 154 → 156 ms với `mixed`.
+
 ## So sánh hai phiên bản
 
 Dựng hai bản bằng cùng trình biên dịch, cờ tối ưu, tập lệnh đích và dữ liệu thử. Đối chiếu kết quả chương trình trước. Đo thời gian chạy riêng với thời gian biên dịch, luân phiên thứ tự chạy hai bản và ghi trung vị cùng số mẫu. Kèm dữ liệu đầu vào và thông tin máy để phép đo có thể chạy lại.

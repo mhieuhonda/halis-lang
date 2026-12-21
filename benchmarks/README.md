@@ -133,6 +133,26 @@ bin/sieve 5000000 20
 
 On Windows Server x64 (Xeon Platinum 8171M, MinGW GCC 16.2), the median wall time of 11 interleaved runs fell from 1,146 ms at `2fe8b7e` to 1,017 ms. Both builds produced the count checksum `6970260`. The sieve exercises checked `list[bool]` reads and writes.
 
+## Integer remainder
+
+Build [`remainder.hls`](arithmetic/remainder.hls) in both checkouts:
+
+```sh
+bin/hlc benchmarks/arithmetic/remainder.hls bin/remainder.c
+cc -O3 -o bin/remainder bin/remainder.c -lm -pthread
+bin/remainder positive 80000000
+bin/remainder mixed 80000000
+```
+
+Against `7f9f4e5`, on Windows Server x64 (Xeon Platinum 8171M, MinGW GCC 16.2), the median of 11 interleaved runs was:
+
+| Workload | Before | After |
+| --- | ---: | ---: |
+| `positive` (dependent nonnegative recurrence) | 284 ms | 258 ms |
+| `mixed` (a scan of positive and negative dividends) | 121 ms | 128 ms |
+
+Both checksums matched. The optimization lowers latency on the dependent recurrence; the mixed-sign scan took longer on this host. A separate nine-sample `-O2` run measured 290 → 265 ms for `positive` and 154 → 156 ms for `mixed`.
+
 ## Compare two revisions
 
 Build both revisions with the same compiler, optimization flags, target features, and workload. Compare the program outputs first. Time the compiled programs separately from compilation, alternate which revision runs first, and report the median and sample count. Keep the workload input and host information with the result so someone else can repeat the comparison.
