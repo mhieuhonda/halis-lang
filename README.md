@@ -1,4 +1,6 @@
-<img src="docs/halis-logo.jpg" alt="Halis" width="112" align="right">
+<p align="center">
+  <img src="docs/halis-logo.jpg" alt="Halis" width="112">
+</p>
 
 # Halis
 
