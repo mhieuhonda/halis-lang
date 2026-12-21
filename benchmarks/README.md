@@ -59,6 +59,22 @@ Run `bin/text_spans json-stream` to read 1,500 long JSON strings with embedded e
 
 Both workloads produced the same checksums in both revisions. The split result applies to sparse separators in long strings.
 
+### ASCII case conversion and substring counting
+
+[`scan.hls`](strings/scan.hls) runs each scan over a 32 KiB string 128 times. Copy it to both checkouts and build it with `bin/hlc benchmarks/strings/scan.hls bin/str_scan.c` followed by `cc -O2 -o bin/str_scan bin/str_scan.c -lm -pthread`. Pass the workload name to `bin/str_scan`.
+
+Against `408c196`, on the same Windows Server x64 host and toolchain, the median of 11 alternating runs (including startup) was:
+
+| Workload | Before | After |
+| --- | ---: | ---: |
+| `lower-sparse` (one change every 1,024 bytes) | 681 ms | 28 ms |
+| `lower-dense` (every byte changes) | 721 ms | 719 ms |
+| `upper-unchanged` (already uppercase) | 693 ms | 18 ms |
+| `count-prefix` (129-byte needle with a repeated prefix) | 422 ms | 31 ms |
+| `count-byte` (single-byte needle) | 432 ms | 12 ms |
+
+Checksums matched for all five workloads.
+
 ## Parse from pre-lexed tokens
 
 [`parse_tokens.hls`](front_end/parse_tokens.hls) lexes one file, then parses its tokens 100 times. It reports the total number of expression nodes. Copy the benchmark to both checkouts and use the same input file for each binary:

@@ -59,6 +59,22 @@ Chạy `bin/text_spans json-stream` để đọc 1.500 chuỗi JSON dài có ký
 
 Hai bản cho cùng kết quả kiểm tra đầu ra. Số đo `split` áp dụng cho chuỗi dài có dấu phân cách thưa.
 
+### Đổi hoa/thường ASCII và đếm chuỗi con
+
+[`scan.hls`](../../benchmarks/strings/scan.hls) chạy mỗi tải thử 128 lần trên chuỗi 32 KiB. Chép tệp sang cả hai cây mã nguồn và chạy `bin/hlc benchmarks/strings/scan.hls bin/str_scan.c`, rồi `cc -O2 -o bin/str_scan bin/str_scan.c -lm -pthread`. Truyền tên tải thử cho `bin/str_scan`.
+
+So với `408c196` trên cùng máy Windows Server x64 và bộ công cụ ở trên, trung vị của 11 lượt chạy luân phiên, tính cả thời gian khởi động, là:
+
+| Tải thử | Trước | Sau |
+| --- | ---: | ---: |
+| `lower-sparse` (đổi 1 byte mỗi 1.024 byte) | 681 ms | 28 ms |
+| `lower-dense` (đổi mọi byte) | 721 ms | 719 ms |
+| `upper-unchanged` (đã viết hoa) | 693 ms | 18 ms |
+| `count-prefix` (mẫu 129 byte có tiền tố lặp) | 422 ms | 31 ms |
+| `count-byte` (mẫu 1 byte) | 432 ms | 12 ms |
+
+Cả năm tải thử đều cho cùng kết quả kiểm tra đầu ra.
+
 ## Phân tích cú pháp từ token có sẵn
 
 [`parse_tokens.hls`](../../benchmarks/front_end/parse_tokens.hls) tách token một lần, rồi phân tích cú pháp 100 lần trên cùng dãy token. Chương trình in tổng số nút biểu thức. Chép tệp benchmark sang cả hai cây mã nguồn và dùng cùng một tệp đầu vào cho cả hai bản:
