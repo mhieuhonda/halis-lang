@@ -740,13 +740,14 @@ fn json_reader_try_parse_string(mut r: JsonReader) -> Option[str] {
 # At end-of-buffer, if not finished, returns None (need more input).
 # If finished, finalizes the number with what we have.
 fn json_reader_try_parse_number(mut r: JsonReader) -> Option[JsonToken] {
-    let n: int = r.buf.len()
+    let buf: str = r.buf
+    let n: int = buf.len()
     let start: int = r.pos
     let mut p: int = r.pos
     let mut is_float: bool = false
     let mut neg: bool = false
     # Sign.
-    if p < n && r.buf.byte_at(p) == 45 {
+    if p < n && buf.byte_at(p) == 45 {
         neg = true
         p = p + 1
     }
@@ -759,16 +760,22 @@ fn json_reader_try_parse_number(mut r: JsonReader) -> Option[JsonToken] {
         return Option.None
     }
     let int_start: int = p
-    let first_digit: int = r.buf.byte_at(p)
+    let first_digit: int = buf.byte_at(p)
+    let mut value: int = 0
     if first_digit == 48 {
         # Leading zero — RFC 8259 § 6 says "0123" is invalid.
         p = p + 1
     } else if first_digit >= 49 && first_digit <= 57 {
         # 1-9 — consume digits.
+        value = first_digit - 48
         p = p + 1
         while p < n {
-            let c: int = r.buf.byte_at(p)
+            let c: int = buf.byte_at(p)
             if c >= 48 && c <= 57 {
+                # Match the document parser's fast path for up to 18 digits.
+                if p - int_start < 18 {
+                    value = value * 10 + (c - 48)
+                }
                 p = p + 1
             } else {
                 break
@@ -780,7 +787,7 @@ fn json_reader_try_parse_number(mut r: JsonReader) -> Option[JsonToken] {
     }
     let int_end: int = p
     # Fractional part.
-    if p < n && r.buf.byte_at(p) == 46 {
+    if p < n && buf.byte_at(p) == 46 {
         is_float = true
         p = p + 1
         if p >= n {
@@ -792,12 +799,12 @@ fn json_reader_try_parse_number(mut r: JsonReader) -> Option[JsonToken] {
             return Option.None
         }
         # RFC 8259 § 6: frac = "." 1*DIGIT — at least one digit.
-        if r.buf.byte_at(p) < 48 || r.buf.byte_at(p) > 57 {
+        if buf.byte_at(p) < 48 || buf.byte_at(p) > 57 {
             json_reader_set_err(r, "json: number with '.' not followed by digit")
             return Option.None
         }
         while p < n {
-            let c: int = r.buf.byte_at(p)
+            let c: int = buf.byte_at(p)
             if c >= 48 && c <= 57 {
                 p = p + 1
             } else {
@@ -807,7 +814,7 @@ fn json_reader_try_parse_number(mut r: JsonReader) -> Option[JsonToken] {
     }
     # Exponent.
     if p < n {
-        let c: int = r.buf.byte_at(p)
+        let c: int = buf.byte_at(p)
         if c == 101 || c == 69 {
             is_float = true
             p = p + 1
@@ -819,7 +826,7 @@ fn json_reader_try_parse_number(mut r: JsonReader) -> Option[JsonToken] {
                 return Option.None
             }
             # Optional sign.
-            let s: int = r.buf.byte_at(p)
+            let s: int = buf.byte_at(p)
             if s == 43 || s == 45 {
                 p = p + 1
                 if p >= n {
@@ -831,12 +838,12 @@ fn json_reader_try_parse_number(mut r: JsonReader) -> Option[JsonToken] {
                 }
             }
             # RFC 8259 § 6: exp = ("e" | "E") ["+" | "-"] 1*DIGIT.
-            if r.buf.byte_at(p) < 48 || r.buf.byte_at(p) > 57 {
+            if buf.byte_at(p) < 48 || buf.byte_at(p) > 57 {
                 json_reader_set_err(r, "json: number with 'e' not followed by digit")
                 return Option.None
             }
             while p < n {
-                let c2: int = r.buf.byte_at(p)
+                let c2: int = buf.byte_at(p)
                 if c2 >= 48 && c2 <= 57 {
                     p = p + 1
                 } else {
@@ -864,34 +871,30 @@ fn json_reader_try_parse_number(mut r: JsonReader) -> Option[JsonToken] {
         json_reader_set_err(r, "json: number exceeds max_token_size")
         return Option.None
     }
-    let text: str = r.buf.slice(start, p)
     r.pos = p
     if is_float {
         # The text could be "1.5e10" — call to_float on the str.
         # NOTE: std.json's parser uses text.to_float() which uses
         # C's strtod — matches Stage 10-beta behaviour.
-        return Option.Some(JsonToken.Float(text.to_float()))
+        return Option.Some(JsonToken.Float(buf.slice(start, p).to_float()))
     }
-    # Integer range check (matches std.json — INT64_MIN is rejected).
-    let digits: str = r.buf.slice(int_start, int_end)
-    if digits.len() > 19 {
+    let int_digits: int = int_end - int_start
+    if int_digits < 19 {
+        if neg {
+            return Option.Some(JsonToken.Int(0 - value))
+        }
+        return Option.Some(JsonToken.Int(value))
+    }
+    if int_digits > 19 {
         json_reader_set_err(r, "json: integer out of int64 range (too many digits)")
         return Option.None
     }
-    if digits.len() == 19 {
-        if neg {
-            if digits > "9223372036854775808" {
-                json_reader_set_err(r, "json: integer out of int64 range")
-                return Option.None
-            }
-        } else {
-            if digits > "9223372036854775807" {
-                json_reader_set_err(r, "json: integer out of int64 range")
-                return Option.None
-            }
-        }
+    let digits: str = buf.slice(int_start, int_end)
+    if (neg && digits > "9223372036854775808") || (!neg && digits > "9223372036854775807") {
+        json_reader_set_err(r, "json: integer out of int64 range")
+        return Option.None
     }
-    return Option.Some(JsonToken.Int(text.to_int()))
+    return Option.Some(JsonToken.Int(buf.slice(start, p).to_int()))
 }
 
 # ============================================================================

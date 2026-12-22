@@ -467,22 +467,31 @@ fn jsonp_parse_string(p: JsonParser) -> JsonValue {
 
 fn jsonp_parse_number(p: JsonParser) -> JsonValue {
     let start: int = p.pos
-    let n: int = p.src.len()
+    let src: str = p.src
+    let n: int = src.len()
     let mut is_float: bool = false
-    let neg: bool = p.pos < n && p.src.byte_at(p.pos) == 45
+    let neg: bool = p.pos < n && src.byte_at(p.pos) == 45
     if neg {
         p.pos = p.pos + 1
     }
     let int_start: int = p.pos
-    while p.pos < n {
-        let c: int = p.src.byte_at(p.pos)
+    let mut pos: int = int_start
+    let mut value: int = 0
+    while pos < n {
+        let c: int = src.byte_at(pos)
         if c >= 48 && c <= 57 {
-            p.pos = p.pos + 1
+            # Any 18-digit magnitude fits in int64. Keep scanning longer
+            # inputs for grammar and diagnostics, but don't accumulate them.
+            if pos - int_start < 18 {
+                value = value * 10 + (c - 48)
+            }
+            pos = pos + 1
         } else {
             break
         }
     }
-    let int_digits: int = p.pos - int_start
+    p.pos = pos
+    let int_digits: int = pos - int_start
     let mut exp_start: int = -1
     if int_digits == 0 {
         # BUG (deep-scan-5): "-" alone reached to_int() and panicked with
@@ -495,11 +504,11 @@ fn jsonp_parse_number(p: JsonParser) -> JsonValue {
     # accepted them and silently stripped the leading zero (so
     # json_parse("0123") == 123, then json_stringify produced "123",
     # corrupting data on round-trip). Reject them now.
-    if int_digits > 1 && p.src.byte_at(int_start) == 48 {
+    if int_digits > 1 && src.byte_at(int_start) == 48 {
         jsonp_err(p, "invalid number (leading zero)")
         return json_int(0)
     }
-    if p.pos < n && p.src.byte_at(p.pos) == 46 {
+    if p.pos < n && src.byte_at(p.pos) == 46 {
         is_float = true
         p.pos = p.pos + 1
         # Deep-scan-20 fix: the fraction needs at least ONE digit —
@@ -508,30 +517,26 @@ fn jsonp_parse_number(p: JsonParser) -> JsonValue {
         # digit check below.
         let frac_start: int = p.pos
         while p.pos < n {
-            let c: int = p.src.byte_at(p.pos)
+            let c: int = src.byte_at(p.pos)
             if c >= 48 && c <= 57 {
                 p.pos = p.pos + 1
             } else {
                 break
             }
         }
-        if frac_start >= p.src.len() {
-            jsonp_err(p, "invalid number (fraction has no digits)")
-            return json_int(0)
-        }
-        if p.src.byte_at(frac_start) < 48 || p.src.byte_at(frac_start) > 57 {
+        if frac_start == p.pos {
             jsonp_err(p, "invalid number (fraction has no digits)")
             return json_int(0)
         }
     }
     # exponent
     if p.pos < n {
-        let c: int = p.src.byte_at(p.pos)
+        let c: int = src.byte_at(p.pos)
         if c == 101 || c == 69 {
             is_float = true
             p.pos = p.pos + 1
             if p.pos < n {
-                let s: int = p.src.byte_at(p.pos)
+                let s: int = src.byte_at(p.pos)
                 if s == 43 || s == 45 {
                     p.pos = p.pos + 1
                 }
@@ -540,7 +545,7 @@ fn jsonp_parse_number(p: JsonParser) -> JsonValue {
             # panicked with a raw conversion error. Require digits.
             exp_start = p.pos
             while p.pos < n {
-                let c2: int = p.src.byte_at(p.pos)
+                let c2: int = src.byte_at(p.pos)
                 if c2 >= 48 && c2 <= 57 {
                     p.pos = p.pos + 1
                 } else {
@@ -549,46 +554,33 @@ fn jsonp_parse_number(p: JsonParser) -> JsonValue {
             }
         }
     }
-    if is_float && p.err == "" && exp_start >= 0 {
-        # An exponent was scanned: the first char after e[+-] must be a
-        # digit ("1e" / "1e+" are malformed). exp_start can be == n when
-        # the input ends right after 'e' — bounds-check first.
-        if exp_start >= p.src.len() {
-            jsonp_err(p, "invalid number (exponent has no digits)")
-            return json_int(0)
-        }
-        if p.src.byte_at(exp_start) < 48 || p.src.byte_at(exp_start) > 57 {
-            jsonp_err(p, "invalid number (exponent has no digits)")
-            return json_int(0)
-        }
+    if exp_start >= 0 && exp_start == p.pos && p.err == "" {
+        jsonp_err(p, "invalid number (exponent has no digits)")
+        return json_int(0)
     }
-    let text: str = p.src.slice(start, p.pos)
     if is_float {
-        return json_float(text.to_float())
+        return json_float(src.slice(start, p.pos).to_float())
+    }
+    if int_digits < 19 {
+        if neg {
+            return json_int(0 - value)
+        }
+        return json_int(value)
     }
     # BUG (deep-scan-5): "9223372036854775808" reached to_int() and
     # panicked with a raw "integer too large" (no JSON context/position).
     # Range-check by length + lexicographic comparison (same-length
     # digit strings compare numerically as bytes).
-    let digits: str = p.src.slice(int_start, p.pos)
-    if digits.len() > 19 {
+    if int_digits > 19 {
         jsonp_err(p, "integer out of int64 range")
         return json_int(0)
     }
-    if digits.len() == 19 {
-        if neg {
-            if digits > "9223372036854775808" {
-                jsonp_err(p, "integer out of int64 range")
-                return json_int(0)
-            }
-        } else {
-            if digits > "9223372036854775807" {
-                jsonp_err(p, "integer out of int64 range")
-                return json_int(0)
-            }
-        }
+    let digits: str = src.slice(int_start, p.pos)
+    if (neg && digits > "9223372036854775808") || (!neg && digits > "9223372036854775807") {
+        jsonp_err(p, "integer out of int64 range")
+        return json_int(0)
     }
-    return json_int(text.to_int())
+    return json_int(src.slice(start, p.pos).to_int())
 }
 
 fn jsonp_parse_array(p: JsonParser) -> JsonValue {
