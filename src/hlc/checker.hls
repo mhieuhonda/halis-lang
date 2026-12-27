@@ -1733,7 +1733,11 @@ fn escape_check_fn(ctx: Ctx, key: str) -> void {
     }
     let recs: list[EscRec] = []
     esc_collect_stmts(ctx, f.body, recs)
-    esc_walk_stmts(ctx, f.body, recs)
+    # The walk only classifies uses of the candidates; with none there
+    # is nothing it can record.
+    if recs.len() > 0 {
+        esc_walk_stmts(ctx, f.body, recs)
+    }
     esc_fold(recs)
     # Decide + record. esc_line/push_line are inside the reason strings.
     let mut i: int = 0
@@ -1981,13 +1985,26 @@ fn esc_walk_assign(ctx: Ctx, s: StmtN, recs: list[EscRec]) -> void {
 # index nodes re-derive the flag for their own children, so the ambient
 # flag only matters when an ident node is reached directly.
 fn esc_expr(ctx: Ctx, e: int, recs: list[EscRec], safe: bool, why: str) -> void {
+    esc_expr_in(ctx, e, recs, safe, why, "")
+}
+
+# esc_expr_in: esc_expr with the reason in two pieces — `why`, the
+# static part, and `who`, the callee a call-like position names (empty
+# when the reason is complete). The text is joined only when an escape
+# is actually found: building "receiver of 'f()'" at every call node
+# dominated the whole walk.
+fn esc_expr_in(ctx: Ctx, e: int, recs: list[EscRec], safe: bool, why: str, who: str) -> void {
     if e < 0 {
         return
     }
     let n: ExprN = ctx.exprs[e]
     if n.kind == "ident" {
         if !safe && esc_find(recs, n.name) >= 0 {
-            esc_esc_all(recs, n.name, why, n.line)
+            if who == "" {
+                esc_esc_all(recs, n.name, why, n.line)
+            } else {
+                esc_esc_all(recs, n.name, why + "'" + who + "()'", n.line)
+            }
         }
         return
     }
@@ -2003,15 +2020,15 @@ fn esc_expr(ctx: Ctx, e: int, recs: list[EscRec], safe: bool, why: str) -> void 
                 esc_flag_all(recs, ctx.exprs[n.left].name,
                     n.mop == "list.push", ctx.exprs[n.left].line)
             } else {
-                esc_expr(ctx, n.left, recs, false, "receiver of '" + mname + "()'")
+                esc_expr_in(ctx, n.left, recs, false, "receiver of ", mname)
             }
         } else {
             # User method or non-list builtin: the receiver escapes.
-            esc_expr(ctx, n.left, recs, false, "receiver of '" + mname + "()'")
+            esc_expr_in(ctx, n.left, recs, false, "receiver of ", mname)
         }
         let mut i: int = 0
         while i < n.args.len() {
-            esc_expr(ctx, n.args.get(i), recs, false, "argument of '" + mname + "()'")
+            esc_expr_in(ctx, n.args.get(i), recs, false, "argument of ", mname)
             i = i + 1
         }
         return
@@ -2039,14 +2056,15 @@ fn esc_expr(ctx: Ctx, e: int, recs: list[EscRec], safe: bool, why: str) -> void 
             esc_expr(ctx, n.args.get(0), recs, true, "len() argument")
             let mut li: int = 1
             while li < n.args.len() {
-                esc_expr(ctx, n.args.get(li), recs, false, "argument of call 'len()'")
+                esc_expr_in(ctx, n.args.get(li), recs, false, "argument of call ", "len")
                 li = li + 1
             }
             return
         }
+        let cname: str = n.name
         let mut i: int = 0
         while i < n.args.len() {
-            esc_expr(ctx, n.args.get(i), recs, false, "argument of call '" + n.name + "()'")
+            esc_expr_in(ctx, n.args.get(i), recs, false, "argument of call ", cname)
             i = i + 1
         }
         return
@@ -2081,14 +2099,14 @@ fn esc_expr(ctx: Ctx, e: int, recs: list[EscRec], safe: bool, why: str) -> void 
     # Generic children: bin (left/right), un (left), qmark (left),
     # field (left), fieldcall (left + args), enumlit (args = payloads).
     if n.left >= 0 {
-        esc_expr(ctx, n.left, recs, false, why)
+        esc_expr_in(ctx, n.left, recs, false, why, who)
     }
     if n.right >= 0 {
-        esc_expr(ctx, n.right, recs, false, why)
+        esc_expr_in(ctx, n.right, recs, false, why, who)
     }
     let mut i: int = 0
     while i < n.args.len() {
-        esc_expr(ctx, n.args.get(i), recs, false, why)
+        esc_expr_in(ctx, n.args.get(i), recs, false, why, who)
         i = i + 1
     }
 }
@@ -2954,6 +2972,13 @@ fn check_program(ctx: Ctx) -> void uses Fs {
 # (they're abstract, not instantiated).
 fn collect_insts(ctx: Ctx, t: str) -> void {
     if t == "" || t == "int" || t == "float" || t == "bool" || t == "str" || t == "void" || t == "never" {
+        return
+    }
+    # Every wrapper below is spelled `Name[...]`, and a bare name has
+    # no type args, so it can never be an instantiation — the common
+    # `Ctx` / `ExprN` expression types stop here instead of paying for
+    # the eight prefix probes, the map lookups and a dummy StructInfo.
+    if !t.contains("[") {
         return
     }
     if is_list_t(t) {
