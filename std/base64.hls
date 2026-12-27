@@ -95,6 +95,8 @@ fn b64_encode_with(s: str, url_safe: bool) -> str {
         return ""
     }
     let out: list[str] = []
+    # One string per distinct 6-bit value, built the first time it is met.
+    let table: list[str] = []
     let mut i: int = 0
     while i + 3 <= n {
         let b0: int = s.byte_at(i)
@@ -102,18 +104,18 @@ fn b64_encode_with(s: str, url_safe: bool) -> str {
         let b2: int = s.byte_at(i + 2)
         # 24-bit triple: b0 * 65536 + b1 * 256 + b2  (no overflow at 2^24-1)
         let t: int = b0 * 65536 + b1 * 256 + b2
-        out.push(b64_or_url(t / 262144, url_safe))         # bits 23..18
-        out.push(b64_or_url(t / 4096 % 64, url_safe))      # bits 17..12
-        out.push(b64_or_url(t / 64 % 64, url_safe))        # bits 11..6
-        out.push(b64_or_url(t % 64, url_safe))             # bits 5..0
+        out.push(b64_symbol(table, t / 262144, url_safe))         # bits 23..18
+        out.push(b64_symbol(table, t / 4096 % 64, url_safe))      # bits 17..12
+        out.push(b64_symbol(table, t / 64 % 64, url_safe))        # bits 11..6
+        out.push(b64_symbol(table, t % 64, url_safe))             # bits 5..0
         i = i + 3
     }
     let rem: int = n - i
     if rem == 1 {
         let b0: int = s.byte_at(i)
         let t: int = b0 * 65536
-        out.push(b64_or_url(t / 262144, url_safe))
-        out.push(b64_or_url(t / 4096 % 64, url_safe))
+        out.push(b64_symbol(table, t / 262144, url_safe))
+        out.push(b64_symbol(table, t / 4096 % 64, url_safe))
         if !url_safe {
             out.push("=")
             out.push("=")
@@ -122,9 +124,9 @@ fn b64_encode_with(s: str, url_safe: bool) -> str {
         let b0: int = s.byte_at(i)
         let b1: int = s.byte_at(i + 1)
         let t: int = b0 * 65536 + b1 * 256
-        out.push(b64_or_url(t / 262144, url_safe))
-        out.push(b64_or_url(t / 4096 % 64, url_safe))
-        out.push(b64_or_url(t / 64 % 64, url_safe))
+        out.push(b64_symbol(table, t / 262144, url_safe))
+        out.push(b64_symbol(table, t / 4096 % 64, url_safe))
+        out.push(b64_symbol(table, t / 64 % 64, url_safe))
         if !url_safe {
             out.push("=")
         }
@@ -137,6 +139,25 @@ fn b64_or_url(idx: int, url_safe: bool) -> str {
         return b64url_char(idx)
     }
     return b64_char(idx)
+}
+
+# b64_symbol(table, idx, url_safe) returns the alphabet character for the
+# 6-bit value idx, remembering it in table (empty at the first call) so
+# that encoding a long input allocates each of the 64 symbols once.
+fn b64_symbol(table: list[str], idx: int, url_safe: bool) -> str {
+    if idx < 0 {
+        return b64_or_url(idx, url_safe)
+    }
+    while table.len() <= idx {
+        table.push("")
+    }
+    let sym: str = table.get(idx)
+    if sym != "" {
+        return sym
+    }
+    let made: str = b64_or_url(idx, url_safe)
+    table.set(idx, made)
+    return made
 }
 
 # base64_decode(s) decodes a standard Base64 string (with or without padding)
@@ -156,6 +177,7 @@ fn b64_decode_with(s: str, url_safe: bool) -> str {
         return ""
     }
     let out: list[str] = []
+    let table: list[str] = []
     let mut i: int = 0
     while i + 4 <= n {
         let c0: int = b64_pick(s.byte_at(i),     url_safe)
@@ -187,12 +209,12 @@ fn b64_decode_with(s: str, url_safe: bool) -> str {
             panic("base64_decode: padding in invalid position")
         }
         let t: int = c0 * 262144 + c1 * 4096 + c2 * 64 + c3
-        out.push(chr(t / 65536 % 256))
+        out.push(str_byte_unit(table, t / 65536 % 256))
         if !has_pad_2 {
-            out.push(chr(t / 256 % 256))
+            out.push(str_byte_unit(table, t / 256 % 256))
         }
         if !has_pad_3 {
-            out.push(chr(t % 256))
+            out.push(str_byte_unit(table, t % 256))
         }
         # BUG (deep-scan-5): padding is only valid in the FINAL block —
         # "Zg==Zg==" (data after padding) was accepted and decoded. RFC
@@ -218,7 +240,7 @@ fn b64_decode_with(s: str, url_safe: bool) -> str {
             panic("base64_decode: invalid character")
         }
         let t: int = c0 * 262144 + c1 * 4096
-        out.push(chr(t / 65536 % 256))
+        out.push(str_byte_unit(table, t / 65536 % 256))
     } else if rem == 3 {
         if s.byte_at(i) == 61 || s.byte_at(i + 1) == 61 || s.byte_at(i + 2) == 61 {
             panic("base64_decode: incorrect padding")
@@ -230,8 +252,8 @@ fn b64_decode_with(s: str, url_safe: bool) -> str {
             panic("base64_decode: invalid character")
         }
         let t: int = c0 * 262144 + c1 * 4096 + c2 * 64
-        out.push(chr(t / 65536 % 256))
-        out.push(chr(t / 256 % 256))
+        out.push(str_byte_unit(table, t / 65536 % 256))
+        out.push(str_byte_unit(table, t / 256 % 256))
     } else if rem == 1 {
         panic("base64_decode: length not a multiple of 4")
     }
