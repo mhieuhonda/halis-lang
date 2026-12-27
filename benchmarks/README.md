@@ -87,6 +87,40 @@ bin/parse_tokens /path/to/baseline/src/hlc/runtime.hls
 
 On the same host and with the same measurement setup, parsing took 2,357 ms before and 2,307 ms after, with 1,321,500 expression nodes in both runs. Full C emission for `src/hlc.hls` stayed within about 1% of baseline across two runs of the comparison; the parser measurement isolates a smaller part of that work.
 
+## Dense ASCII case conversion
+
+Build [`scan.hls`](strings/scan.hls) in both checkouts as above. Against `e18c4af`, on Linux x86-64 (Intel Xeon, GCC 14.2, `-O2`), the median of interleaved runs was:
+
+| Workload | Before | After |
+| --- | ---: | ---: |
+| `lower-dense` | 227 ms | 5.7 ms |
+| `lower-sparse` | 4.1 ms | 4.0 ms |
+| `upper-unchanged` | 2.3 ms | 2.3 ms |
+| `count-prefix` | 9.3 ms | 9.3 ms |
+| `count-byte` | 2.3 ms | 2.3 ms |
+
+Checksums matched in both revisions. The conversion no longer builds one string per changed byte: it reuses one string per distinct converted byte, appends into a single buffer, and emits a run of the same letter through `str_repeat`, which is what removes the cost of a long run of one letter. On mixed text where neighbouring bytes differ the two revisions time the same.
+
+## Byte codecs
+
+Build [`codec.hls`](strings/codec.hls) in both checkouts:
+
+```sh
+bin/hlc benchmarks/strings/codec.hls bin/codec.c
+cc -O2 -o bin/codec bin/codec.c -lm -pthread
+bin/codec base64 4
+bin/codec hex 4
+```
+
+The workload encodes and decodes one MiB that covers every byte value, four rounds. Against `e18c4af`, on the same host and toolchain, the median of 7 interleaved runs was:
+
+| Workload | Before | After |
+| --- | ---: | ---: |
+| `base64` | 546 ms | 229 ms |
+| `hex` | 721 ms | 304 ms |
+
+Checksums matched in both revisions. The encoders and decoders keep one string per distinct output byte (`str_byte_unit`) instead of calling `chr` per byte; the remaining cost is one list push per byte and the final join.
+
 ## Integer sorting
 
 Build [`sort_int.hls`](collections/sort_int.hls) in both checkouts:

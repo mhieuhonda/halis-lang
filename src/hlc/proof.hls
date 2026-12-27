@@ -767,6 +767,13 @@ facts_lenhi: map[str, str], nz: map[str, bool], depth: int) -> void {
 # are keyed by variable NAME, and a list reached through an alias
 # (`let ys = xs`) or a stashed reference shrinks just the same, so the
 # answer is program-wide, not per receiver.
+#
+# A subtree that answers false at depth d does so at every smaller
+# depth too (nothing under it reached the depth cap), so that answer
+# is recorded in ctx.shrink_no and reused: every while body is walked
+# up to seven times by annotate_stmts, each time asking the same
+# questions. A true answer is not recorded — it may come from the depth
+# cap — and costs one short-circuiting walk.
 fn expr_may_shrink_len(ctx: Ctx, e: int, depth: int) -> bool {
     if e < 0 {
         return false
@@ -774,6 +781,23 @@ fn expr_may_shrink_len(ctx: Ctx, e: int, depth: int) -> bool {
     if depth > 64 {
         return true
     }
+    if e < ctx.shrink_no.len() && ctx.shrink_no.get(e) > depth {
+        return false
+    }
+    if expr_shrink_walk(ctx, e, depth) {
+        return true
+    }
+    while ctx.shrink_no.len() <= e {
+        ctx.shrink_no.push(0)
+    }
+    if ctx.shrink_no.get(e) <= depth {
+        ctx.shrink_no.set(e, depth + 1)
+    }
+    return false
+}
+
+# expr_shrink_walk: the un-memoised body of expr_may_shrink_len.
+fn expr_shrink_walk(ctx: Ctx, e: int, depth: int) -> bool {
     let n: ExprN = ctx.exprs[e]
     if n.kind == "method" && n.mop == "list.pop" {
         return true
@@ -904,6 +928,12 @@ fn compute_len_shrink_summaries(ctx: Ctx) -> void {
             fi = fi + 1
         }
         round = round + 1
+        # A summary that flipped to "may shrink" invalidates the
+        # recorded no-shrink answers of the round: start the next one
+        # (and the annotation passes) from a clean slate.
+        if changed {
+            ctx.shrink_no = []
+        }
     }
 }
 
