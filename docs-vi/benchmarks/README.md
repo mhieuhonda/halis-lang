@@ -133,6 +133,40 @@ bin/sieve 5000000 20
 
 Trên Windows Server x64 (Xeon Platinum 8171M, MinGW GCC 16.2), trung vị của 11 lượt chạy xen kẽ giảm từ 1.146 ms ở `2fe8b7e` xuống 1.017 ms. Cả hai bản đều cho tổng kiểm tra `6970260`. Bài sàng đo đường đọc và ghi `list[bool]` có kiểm tra biên.
 
+## Đổi hoa/thường ASCII trên đầu vào dày
+
+Build [`scan.hls`](../../benchmarks/strings/scan.hls) ở cả hai bản như phần trên. Trên `e18c4af`, Linux x86-64 (Intel Xeon, GCC 14.2, `-O2`), trung vị của các lần chạy xen kẽ:
+
+| Workload | Trước | Sau |
+| --- | ---: | ---: |
+| `lower-dense` | 227 ms | 5.7 ms |
+| `lower-sparse` | 4.1 ms | 4.0 ms |
+| `upper-unchanged` | 2.3 ms | 2.3 ms |
+| `count-prefix` | 9.3 ms | 9.3 ms |
+| `count-byte` | 2.3 ms | 2.3 ms |
+
+Checksum khớp ở cả hai bản. Hàm không còn tạo một chuỗi cho mỗi byte đổi: nó dùng lại một chuỗi cho mỗi giá trị byte kết quả, nối vào một bộ đệm duy nhất và phát một đoạn lặp cùng chữ qua `str_repeat`. Với văn bản lẫn lộn mà các byte kề nhau khác nhau, hai bản mất thời gian bằng nhau.
+
+## Bộ mã hóa byte
+
+Build [`codec.hls`](../../benchmarks/strings/codec.hls) ở cả hai bản:
+
+```sh
+bin/hlc benchmarks/strings/codec.hls bin/codec.c
+cc -O2 -o bin/codec bin/codec.c -lm -pthread
+bin/codec base64 4
+bin/codec hex 4
+```
+
+Workload mã hóa rồi giải mã 1 MiB phủ mọi giá trị byte, bốn vòng. Trên `e18c4af`, cùng máy và toolchain, trung vị của 7 lần chạy xen kẽ:
+
+| Workload | Trước | Sau |
+| --- | ---: | ---: |
+| `base64` | 546 ms | 229 ms |
+| `hex` | 721 ms | 304 ms |
+
+Checksum khớp ở cả hai bản. Encoder và decoder giữ một chuỗi cho mỗi byte kết quả khác nhau (`str_byte_unit`) thay vì gọi `chr` cho từng byte; phần chi phí còn lại là một lần push list cho mỗi byte và lần join cuối.
+
 ## Phép lấy dư số nguyên
 
 Biên dịch [`remainder.hls`](../../benchmarks/arithmetic/remainder.hls) ở cả hai cây mã nguồn:
